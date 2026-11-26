@@ -1,0 +1,6 @@
+{
+  "appId": "com.custom.wechatsimulator",
+  "appName": "微信模拟器",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
