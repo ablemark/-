@@ -68,9 +68,10 @@ function normalizeImageFields(obj) {
   if (!obj || typeof obj !== 'object') return obj;
   if (Array.isArray(obj)) return obj.map(normalizeImageFields);
   const copy = { ...obj };
-  ['avatar', 'src', 'wallpaperImg'].forEach(k => {
+  ['avatar', 'src', 'wallpaperImg', 'image'].forEach(k => {
     if (copy[k]) copy[k] = maybeFileToDataUri(copy[k]);
   });
+  if (Array.isArray(copy.images)) copy.images = copy.images.map(maybeFileToDataUri);
   if (Array.isArray(copy.members)) copy.members = copy.members.map(normalizeImageFields);
   if (Array.isArray(copy.messages)) copy.messages = copy.messages.map(normalizeImageFields);
   return copy;
@@ -113,6 +114,7 @@ function getApiDocs() {
       { method: 'GET', path: '/api/health', desc: 'Check app status, theme, fontSize, activeChatId' },
       { method: 'GET', path: '/api/docs', desc: 'Return this machine-readable API schema' },
       { method: 'GET', path: '/api/state', desc: 'Get full simulator state, chats, members, and active messages' },
+      { method: 'GET', path: '/api/stickers', desc: 'List or search built-in 100 stickers by keyword (?q=奶龙)', query: '?q=keyword' },
       { method: 'POST', path: '/api/chats', desc: 'Create single chat or group chat', body: '{ name, isGroup?, groupCount?, avatar?, members? }' },
       { method: 'POST', path: '/api/chats/select', desc: 'Switch active chat or tab', body: '{ chatId? | name? | tab? }' },
       { method: 'POST', path: '/api/chats/clear', desc: 'Clear all messages in a chat', body: '{ chatId? | name? }' },
@@ -124,6 +126,11 @@ function getApiDocs() {
       { method: 'PATCH', path: '/api/profile/me', desc: 'Update my profile (supports local file path for avatar)', body: '{ name?, wxid?, avatar?, patSuffix?, walletBalance? }' },
       { method: 'PATCH', path: '/api/profile/chat', desc: 'Update target chat or group member profile', body: '{ chatId?, memberId?, memberName?, name?, avatar?, patSuffix?, pinned?, muted?, unread?, groupCount?, wallpaper?, wallpaperImg? }' },
       { method: 'PATCH', path: '/api/appearance', desc: 'Update theme, fontSize, and statusBar', body: '{ theme?: "dark"|"light", fontSize?: 12.5..22, statusBar?: {...} }' },
+      { method: 'GET', path: '/api/moments', desc: 'List all Moments or filter by friend (?author=王老师(导))' },
+      { method: 'POST', path: '/api/moments', desc: 'Publish a Moment as any friend/me (supports 1-9 local image paths)', body: '{ author?, text, images?, time?, location?, likes?, comments? }' },
+      { method: 'POST', path: '/api/moments/open', desc: 'Open full Moments feed or a specific friend Moments page before screenshot', body: '{ author?: "王老师(导)" }' },
+      { method: 'POST', path: '/api/moments/comment', desc: 'Add a comment/reply to a Moment', body: '{ momentId?, user, replyTo?, text }' },
+      { method: 'DELETE', path: '/api/moments/:id', desc: 'Delete a Moment by id' },
       { method: 'POST', path: '/api/screenshot', desc: 'Capture clean mobile-sized PNG screenshot of phone screen (zero editor UI)', body: '{ savePath?: "C:\\\\path\\\\out.png" }' }
     ]
   };
@@ -153,6 +160,11 @@ function startApiServer() {
       }
       if (req.method === 'GET' && pathname === '/api/state') {
         const result = await sendToRenderer('getState', {});
+        return sendJson(res, 200, result);
+      }
+      if (req.method === 'GET' && pathname === '/api/stickers') {
+        const q = urlObj.searchParams.get('q') || '';
+        const result = await sendToRenderer('getStickers', { q });
         return sendJson(res, 200, result);
       }
       if (req.method === 'POST' && pathname === '/api/chats') {
@@ -210,6 +222,31 @@ function startApiServer() {
         const body = await readJsonBody(req);
         const result = await sendToRenderer('updateAppearance', body);
         return sendJson(res, 200, result);
+      }
+      if (req.method === 'GET' && pathname === '/api/moments') {
+        const author = urlObj.searchParams.get('author') || '';
+        const result = await sendToRenderer('getMoments', { author });
+        return sendJson(res, 200, result);
+      }
+      if (req.method === 'POST' && pathname === '/api/moments') {
+        const body = normalizeImageFields(await readJsonBody(req));
+        const result = await sendToRenderer('postMoment', body);
+        return sendJson(res, 200, result);
+      }
+      if (req.method === 'POST' && pathname === '/api/moments/open') {
+        const body = await readJsonBody(req);
+        const result = await sendToRenderer('openMoments', body);
+        return sendJson(res, 200, result);
+      }
+      if (req.method === 'POST' && pathname === '/api/moments/comment') {
+        const body = await readJsonBody(req);
+        const result = await sendToRenderer('addMomentComment', body);
+        return sendJson(res, result.ok ? 200 : 404, result);
+      }
+      if (req.method === 'DELETE' && pathname.startsWith('/api/moments/')) {
+        const id = decodeURIComponent(pathname.slice('/api/moments/'.length));
+        const result = await sendToRenderer('deleteMoment', { id });
+        return sendJson(res, result.ok ? 200 : 404, result);
       }
       if (req.method === 'POST' && pathname === '/api/screenshot') {
         const body = await readJsonBody(req);
