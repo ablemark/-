@@ -244,6 +244,14 @@
         padding-top: 0 !important;
         padding-bottom: 0 !important;
       }
+    /* v3.0 Privacy Mask & Device Notch/Island Styles */
+    .wx-privacy-avatars [data-edit-person] img { filter: blur(5.5px) !important; }
+    .wx-privacy-names #btnHeaderTitleClick,
+    .wx-privacy-names [data-edit-person].cursor-pointer.text-\[11\.5px\] { filter: blur(4px) !important; }
+    .wx-privacy-numbers .wx-mask-num { filter: blur(4px) !important; }
+    .wx-device-island { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); width: 92px; height: 22px; border-radius: 999px; background: #0A0A0C; z-index: 35; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,0.45); }
+    .wx-device-punchhole { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 13px; height: 13px; border-radius: 999px; background: #0A0A0C; z-index: 35; pointer-events: none; box-shadow: inset 0 0 2px rgba(255,255,255,0.25); }
+    .wx-msg-row-draggable.drag-over-top { border-top: 2px solid #07C160; }
       .editor-sidebar {
         position: fixed;
         inset: 0;
@@ -463,20 +471,42 @@
   <div class="studio-shell">
     <!-- Phone Stage -->
     <div class="phone-stage">
-      <!-- Top Studio Bar (Desktop, hidden in Clean Mode) -->
-      <div class="hide-in-clean hidden md:flex items-center justify-between w-full max-w-[393px] mb-2 text-xs text-gray-300 gap-2">
-        <div class="flex items-center gap-1.5 min-w-0">
-          <span class="inline-flex items-center gap-1.5 font-medium text-white whitespace-nowrap">
-            <span class="w-2 h-2 rounded-full bg-[#07C160]"></span>
-            微信模拟器
-          </span>
-          <span class="text-gray-500 truncate">点头像/气泡可改</span>
+      <!-- Top Studio Bar (Desktop Style A: Clean Undo/Redo + Slots + Unified Export Menu) -->
+      <div class="hide-in-clean hidden md:flex items-center justify-between w-full max-w-[393px] mb-2 text-xs text-gray-300 gap-1.5 relative z-30">
+        <div class="flex items-center gap-1">
+          <button id="btnTopUndo" type="button" title="撤销 (Ctrl+Z)" class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-gray-200 transition">↶</button>
+          <button id="btnTopRedo" type="button" title="重做 (Ctrl+Y)" class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-gray-200 transition">↷</button>
+          <div class="relative">
+            <button id="btnTopSlotMenu" type="button" class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-gray-200 whitespace-nowrap transition">槽位 ▾</button>
+            <div id="topSlotDropdown" class="hidden absolute left-0 top-full mt-1.5 w-44 rounded-xl bg-[#1F232A] border border-white/15 shadow-2xl p-1.5 space-y-1 z-50">
+              <div class="px-2 py-1 text-[10.5px] text-gray-400">多场景快捷槽位</div>
+              <div class="grid grid-cols-2 gap-1">
+                <button type="button" data-top-slot-load="1" class="px-2 py-1.5 rounded bg-white/5 hover:bg-white/15 text-left text-[11px] text-white">读 槽位1</button>
+                <button type="button" data-top-slot-save="1" class="px-2 py-1.5 rounded bg-white/5 hover:bg-[#07C160]/25 text-right text-[11px] text-[#07C160]">存入1</button>
+                <button type="button" data-top-slot-load="2" class="px-2 py-1.5 rounded bg-white/5 hover:bg-white/15 text-left text-[11px] text-white">读 槽位2</button>
+                <button type="button" data-top-slot-save="2" class="px-2 py-1.5 rounded bg-white/5 hover:bg-[#07C160]/25 text-right text-[11px] text-[#07C160]">存入2</button>
+                <button type="button" data-top-slot-load="3" class="px-2 py-1.5 rounded bg-white/5 hover:bg-white/15 text-left text-[11px] text-white">读 槽位3</button>
+                <button type="button" data-top-slot-save="3" class="px-2 py-1.5 rounded bg-white/5 hover:bg-[#07C160]/25 text-right text-[11px] text-[#07C160]">存入3</button>
+                <button type="button" data-top-slot-load="4" class="px-2 py-1.5 rounded bg-white/5 hover:bg-white/15 text-left text-[11px] text-white">读 槽位4</button>
+                <button type="button" data-top-slot-save="4" class="px-2 py-1.5 rounded bg-white/5 hover:bg-[#07C160]/25 text-right text-[11px] text-[#07C160]">存入4</button>
+              </div>
+            </div>
+          </div>
+          <button id="btnToggleTheme" type="button" class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-gray-200 whitespace-nowrap transition">浅色</button>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btnScreenshotTop" type="button" class="px-2.5 py-1 rounded-md bg-[#07C160] hover:bg-[#06AD56] text-white font-medium whitespace-nowrap transition">一键截图</button>
-          <button id="btnToggleTheme" type="button" class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-gray-200 whitespace-nowrap transition">浅色</button>
-          <button id="btnToggleFrame" type="button" class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-gray-200 whitespace-nowrap transition">无边框</button>
-          <button id="btnEnterClean" type="button" class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-gray-200 whitespace-nowrap transition">纯净预览</button>
+          <button id="btnToggleFrame" type="button" class="hidden">无边框</button>
+          <button id="btnEnterClean" type="button" class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-gray-200 whitespace-nowrap transition">纯净</button>
+          <div class="relative flex items-center">
+            <button id="btnScreenshotTop" type="button" class="px-2.5 py-1 rounded-l-md bg-[#07C160] hover:bg-[#06AD56] text-white font-medium whitespace-nowrap transition">截图</button>
+            <button id="btnTopExportMenu" type="button" class="px-1.5 py-1 rounded-r-md bg-[#06A853] hover:bg-[#059449] text-white border-l border-white/20 transition" title="更多导出方式">▾</button>
+            <div id="topExportDropdown" class="hidden absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-[#1F232A] border border-white/15 shadow-2xl p-1.5 space-y-1 z-50">
+              <button type="button" id="btnExpSingle" class="w-full px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-left text-xs text-white flex items-center justify-between"><span>截取当前屏</span><span class="text-[10px] text-gray-400">PNG</span></button>
+              <button type="button" id="btnExpLong" class="w-full px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-left text-xs text-white flex items-center justify-between"><span>整段对话长截图</span><span class="text-[10px] text-[#07C160]">长图</span></button>
+              <button type="button" id="btnExpGif" class="w-full px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-left text-xs text-white flex items-center justify-between"><span>导出动态片段</span><span class="text-[10px] text-amber-400">GIF</span></button>
+              <button type="button" id="btnExpVideo" class="w-full px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-left text-xs text-white flex items-center justify-between"><span>导出对话录屏</span><span class="text-[10px] text-blue-400">WebM</span></button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -544,13 +574,13 @@
 
     <!-- Director / Editor Sidebar -->
     <aside id="editorSidebar" class="editor-sidebar hide-in-clean">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 shrink-0">
-        <div>
-          <h1 class="text-sm font-semibold text-white">对话导演与编辑面板</h1>
-          <p class="text-[11px] text-gray-400 mt-0.5">支持深浅色模式 · 微信原生表情 · 群聊定制</p>
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-white/10 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#07C160]"></span>
+          <h1 class="text-[13.5px] font-semibold text-white">微信创作工作台</h1>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="btnScreenshotSidebar" type="button" class="px-2.5 py-1 rounded-md bg-[#07C160] hover:bg-[#06AD56] text-white text-xs font-medium">一键截图</button>
+          <button id="btnScreenshotSidebar" type="button" class="md:hidden px-2.5 py-1 rounded-md bg-[#07C160] text-white text-xs font-medium">截图</button>
           <button id="btnMobileTheme" type="button" class="md:hidden px-2 py-1 rounded-md bg-white/10 text-gray-200 text-xs">深/浅</button>
           <button id="btnMobileClean" type="button" class="md:hidden px-2 py-1 rounded-md bg-white/10 text-gray-200 text-xs">纯净</button>
           <button id="btnCloseMobileEditor" type="button" class="md:hidden p-1.5 rounded-lg bg-white/10 text-gray-200">
@@ -559,12 +589,12 @@
         </div>
       </div>
 
-      <!-- Sidebar Tabs -->
+      <!-- Sidebar 4 Workflow Tabs (Style A) -->
       <div class="grid grid-cols-4 gap-1 p-2 bg-[#16181C] border-b border-white/10 shrink-0 text-xs">
-        <button data-ed-tab="compose" type="button" class="ed-tab-btn py-1.5 rounded-md font-medium transition bg-[#07C160] text-white">添加消息</button>
-        <button data-ed-tab="chat" type="button" class="ed-tab-btn py-1.5 rounded-md font-medium transition text-gray-400 hover:text-white">会话/群聊</button>
-        <button data-ed-tab="phone" type="button" class="ed-tab-btn py-1.5 rounded-md font-medium transition text-gray-400 hover:text-white">外观/状态</button>
-        <button data-ed-tab="me" type="button" class="ed-tab-btn py-1.5 rounded-md font-medium transition text-gray-400 hover:text-white">我的/备份</button>
+        <button data-ed-tab="compose" type="button" class="ed-tab-btn py-1.5 rounded-md font-medium transition bg-[#07C160] text-white">写对话</button>
+        <button data-ed-tab="scenes" type="button" class="ed-tab-btn py-1.5 rounded-md font-medium transition text-gray-400 hover:text-white">切页面</button>
+        <button data-ed-tab="chat" type="button" class="ed-tab-btn py-1.5 rounded-md font-medium transition text-gray-400 hover:text-white">管角色</button>
+        <button data-ed-tab="phone" type="button" class="ed-tab-btn py-1.5 rounded-md font-medium transition text-gray-400 hover:text-white">调外观</button>
       </div>
 
       <!-- Sidebar Body -->
@@ -1038,7 +1068,21 @@
         return createDefaultState();
       }
 
+      const HISTORY_UNDO = [];
+      const HISTORY_REDO = [];
+      let _isApplyingHistory = false;
+      function pushHistorySnapshot() {
+        if (_isApplyingHistory) return;
+        try {
+          const snap = JSON.stringify({ theme: state.theme, fontSize: state.fontSize, statusBar: state.statusBar, me: state.me, chats: state.chats, moments: state.moments });
+          if (HISTORY_UNDO.length && HISTORY_UNDO[HISTORY_UNDO.length - 1] === snap) return;
+          HISTORY_UNDO.push(snap);
+          if (HISTORY_UNDO.length > 30) HISTORY_UNDO.shift();
+          HISTORY_REDO.length = 0;
+        } catch (_) {}
+      }
       function saveState() {
+        pushHistorySnapshot();
         try {
           const toSave = Object.assign({}, state, {
             ui: Object.assign({}, state.ui, {
@@ -1549,6 +1593,53 @@
             <div class="mx-3 h-[0.5px]" style="background:var(--wx-divider);"></div>
             <div class="px-3 py-1 text-[10.5px]" style="color:var(--wx-subtext);">${m.isOfficial ? '公众号名片' : '个人名片'}</div>
           </div>`;
+        } else if (m.type === 'channels') {
+          const cardBg = 'var(--wx-surface)';
+          const chCover = m.thumb || m.image || '';
+          const chAv = m.authorAvatar || senderAvatar;
+          contentHtml = `<div data-edit-msg="${m.id}" style="--card-tail-color:${cardBg};background:${cardBg};color:var(--wx-text);border:0.5px solid var(--wx-border);" class="msg-editable ${isMe ? 'card-me' : 'card-other'} w-[166px] max-w-[54vw] overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
+            <div class="relative w-full h-[206px] bg-[#16191F] overflow-hidden">
+              ${chCover ? `<img src="${escapeHtml(chCover)}" alt="视频号" class="w-full h-full object-cover block" />` : `<div class="w-full h-full flex items-center justify-center" style="background:linear-gradient(155deg,#2B3342,#111419);"></div>`}
+              <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent flex items-center justify-center">
+                <div class="w-10 h-10 rounded-full bg-black/45 border border-white/75 flex items-center justify-center">
+                  <svg class="w-4 h-4 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+              </div>
+              <div class="absolute bottom-2 left-2 right-2 flex items-center gap-1.5 text-white">
+                <img src="${escapeHtml(chAv)}" alt="" class="w-5 h-5 rounded-full object-cover border border-white/50 shrink-0" />
+                <span class="text-[11px] font-medium truncate drop-shadow">${escapeHtml(m.author || '科研日常视频号')}</span>
+              </div>
+            </div>
+            <div class="px-2.5 py-2">
+              <div class="text-[12px] leading-snug line-clamp-2 mb-1.5">${escapeHtml(m.title || '点击观看精彩视频号动态')}</div>
+              <div class="flex items-center gap-1 text-[10px]" style="color:var(--wx-subtext);">
+                <span class="w-3.5 h-3.5 rounded-full bg-[#FA9D3B]/15 text-[#FA9D3B] flex items-center justify-center font-bold text-[9px]">✦</span>
+                <span>视频号</span>
+              </div>
+            </div>
+          </div>`;
+        } else if (m.type === 'music') {
+          const cardBg = 'var(--wx-surface)';
+          const mCover = m.thumb || m.image || '';
+          contentHtml = `<div data-edit-msg="${m.id}" style="--card-tail-color:${cardBg};background:${cardBg};color:var(--wx-text);border:0.5px solid var(--wx-border);" class="msg-editable ${isMe ? 'card-me' : 'card-other'} wx-msg-card overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
+            <div class="px-3 py-2.5 flex items-center gap-2.5">
+              <div class="flex-1 min-w-0">
+                <div class="text-[14px] font-medium truncate">${escapeHtml(m.title || '晴天')}</div>
+                <div class="text-[11.5px] truncate mt-1" style="color:var(--wx-subtext);">${escapeHtml(m.artist || m.desc || '周杰伦')}</div>
+              </div>
+              <div class="w-[46px] h-[46px] rounded-[5px] overflow-hidden relative shrink-0 bg-[#232730]">
+                ${mCover ? `<img src="${escapeHtml(mCover)}" alt="" class="w-full h-full object-cover block" />` : `<div class="w-full h-full flex items-center justify-center" style="background:linear-gradient(135deg,#07C160,#2563EB);"></div>`}
+                <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
+                  <div class="w-6 h-6 rounded-full bg-white/85 flex items-center justify-center"><svg class="w-3 h-3 text-[#111] ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+                </div>
+              </div>
+            </div>
+            <div class="mx-3 h-[0.5px]" style="background:var(--wx-divider);"></div>
+            <div class="px-3 py-1 text-[10.5px] flex items-center gap-1" style="color:var(--wx-subtext);">
+              <span class="text-[#07C160]">♪</span>
+              <span>${escapeHtml(m.sourceName || 'QQ音乐')}</span>
+            </div>
+          </div>`;
         }
 
         const quoteHtml = m.quote
@@ -1556,7 +1647,7 @@
           : '';
 
         return `
-          <div class="flex items-start gap-2.5 my-3 ${isMe ? 'flex-row-reverse' : ''}">
+          <div draggable="true" data-drag-msg="${m.id}" class="wx-msg-row-draggable flex items-start gap-2.5 my-3 ${isMe ? 'flex-row-reverse' : ''}">
             <div class="shrink-0 cursor-pointer active:opacity-80" data-edit-person="${escapeHtml(avatarClickPayload)}" title="点击修改头像和昵称">
               ${renderAvatarHtml(senderAvatar, 'w-[38px] h-[38px]')}
             </div>
@@ -1601,7 +1692,7 @@
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
               ${totalUnread > 0 ? `<span class="text-[12px] px-1.5 py-0.5 rounded-full leading-none font-medium" style="background:var(--wx-pill-bg);color:var(--wx-text);">${totalUnread}</span>` : ''}
             </button>
-            <button type="button" id="btnHeaderTitleClick" class="text-[16px] font-medium truncate max-w-[230px] text-center active:opacity-70" title="点击修改对话名称或设置">${escapeHtml(titleText)}</button>
+            <button type="button" id="btnHeaderTitleClick" class="text-[16px] font-medium leading-[1.45] py-1 truncate max-w-[230px] text-center active:opacity-70" title="点击修改对话名称或设置">${escapeHtml(titleText)}</button>
             <button type="button" id="btnOpenChatSettings" class="p-1.5 active:opacity-60 min-w-[56px] flex justify-end" title="聊天信息与设置">
               <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
             </button>
@@ -1615,7 +1706,19 @@
                 : chat.messages.map(m => renderMessageItemHtml(chat, m)).join('')
               }
             </div>
-            ${Number(chat.unreadJumpCount) > 0 ? `
+            ${chat.groupNotice && chat.groupNotice.show ? `
+              <div id="groupNoticeBanner" class="absolute top-2 left-2.5 right-2.5 z-20 rounded-xl p-3 shadow-lg border" style="background:var(--wx-surface);border-color:var(--wx-border);color:var(--wx-text);">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[12px] font-semibold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#FA9D3B]"></span>群公告</span>
+                  <span class="text-[10.5px]" style="color:var(--wx-subtext);">${escapeHtml(chat.groupNotice.author || '群主')} · ${escapeHtml(chat.groupNotice.time || '刚刚')}</span>
+                </div>
+                <div class="text-[12.5px] leading-relaxed" style="color:var(--wx-text);">${renderRichText(chat.groupNotice.text || '', false)}</div>
+                <div class="mt-2 pt-1.5 border-t flex justify-end" style="border-color:var(--wx-divider);">
+                  <button type="button" id="btnDismissGroupNotice" class="text-[11.5px] font-medium text-[#07C160]">我知道了</button>
+                </div>
+              </div>
+            ` : ''}
+                        ${Number(chat.unreadJumpCount) > 0 ? `
               <button type="button" id="btnUnreadJumpPill" class="absolute top-3 right-0 z-10 flex items-center gap-1 pl-3 pr-2.5 py-1.5 rounded-l-full shadow-md text-[12px] font-medium" style="background:var(--wx-surface);color:#07C160;border:0.5px solid var(--wx-border);border-right:none;">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
                 <span>${Number(chat.unreadJumpCount)}条新消息</span>
@@ -1720,34 +1823,47 @@
             </div>
           ` : ''}
 
-          <!-- Plus Feature Drawer -->
-          ${state.ui.showPlusDrawer ? `
-            <div class="shrink-0 border-t p-3.5 grid grid-cols-4 gap-3 text-center text-[11px] max-h-[246px] overflow-y-auto wx-scroll" style="background:var(--wx-drawer);border-color:var(--wx-border);color:var(--wx-subtext);">
-              ${[
-                ['image', '相册', '#E5E5E5', '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 19"/>'],
-                ['redpacket', '红包', '#EA5440', '<path d="M5 4a2 2 0 012-2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4zm7 5a2 2 0 100 4 2 2 0 000-4z"/>'],
-                ['transfer', '转账', '#FA9D3B', '<path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>'],
-                ['voice', '语音', '#07C160', '<path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4"/>'],
-                ['call', '音视频通话', '#07C160', '<path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>'],
-                ['time', '时间戳', '#7D90A9', '<circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/>'],
-                ['recall', '撤回提示', '#7D90A9', '<path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 010 10H9M3 10l4-4M3 10l4 4"/>'],
-                ['pat', '拍一拍', '#7D90A9', '<path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0"/>'],
-                ['link', '链接/小程序', '#576B95', '<path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>'],
-                ['file', '文件', '#3B82F6', '<path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>'],
-                ['location', '位置', '#07C160', '<path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/>'],
-                ['video', '视频', '#FA9D3B', '<rect x="3" y="5" width="18" height="14" rx="2"/><path fill="currentColor" stroke="none" d="M10 9l5 3-5 3V9z"/>'],
-                ['chatrecord', '聊天记录', '#7D90A9', '<path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6z"/>'],
-                ['contact', '个人名片', '#3B82F6', '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path stroke-linecap="round" d="M14 10h4M14 14h3M6.5 16c.6-1.2 1.6-1.8 2.5-1.8s1.9.6 2.5 1.8"/>']
-              ].map(([act, lbl, col, path]) => `
-                <button type="button" data-plus-act="${act}" class="flex flex-col items-center gap-1.5 active:opacity-70">
-                  <div class="w-13 h-13 w-[52px] h-[52px] rounded-2xl flex items-center justify-center" style="background:var(--wx-inputbox);color:${col === '#E5E5E5' ? 'var(--wx-text)' : col};">
-                    <svg class="w-6 h-6" fill="${act === 'redpacket' ? 'currentColor' : 'none'}" stroke="${act === 'redpacket' ? 'none' : 'currentColor'}" stroke-width="1.6" viewBox="0 0 24 24">${path}</svg>
-                  </div>
-                  <span>${lbl}</span>
-                </button>
-              `).join('')}
-            </div>
-          ` : ''}
+          <!-- Plus Feature Drawer (Real WeChat 2-Page Pagination: 8 per page) -->
+          ${state.ui.showPlusDrawer ? (() => {
+            const pPage = Number(state.ui.plusDrawerPage || 0);
+            const allPlus = [
+              ['image', '相册', '#E5E5E5', '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 19"/>'],
+              ['redpacket', '红包', '#EA5440', '<path d="M5 4a2 2 0 012-2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4zm7 5a2 2 0 100 4 2 2 0 000-4z"/>'],
+              ['transfer', '转账', '#FA9D3B', '<path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>'],
+              ['voice', '语音', '#07C160', '<path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4"/>'],
+              ['call', '音视频通话', '#07C160', '<path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>'],
+              ['time', '时间戳', '#7D90A9', '<circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/>'],
+              ['recall', '撤回提示', '#7D90A9', '<path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 010 10H9M3 10l4-4M3 10l4 4"/>'],
+              ['pat', '拍一拍', '#7D90A9', '<path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0"/>'],
+              ['link', '链接/小程序', '#576B95', '<path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>'],
+              ['file', '文件', '#3B82F6', '<path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>'],
+              ['location', '位置', '#07C160', '<path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/>'],
+              ['video', '视频', '#FA9D3B', '<rect x="3" y="5" width="18" height="14" rx="2"/><path fill="currentColor" stroke="none" d="M10 9l5 3-5 3V9z"/>'],
+              ['chatrecord', '聊天记录', '#7D90A9', '<path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6z"/>'],
+              ['contact', '个人名片', '#3B82F6', '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path stroke-linecap="round" d="M14 10h4M14 14h3M6.5 16c.6-1.2 1.6-1.8 2.5-1.8s1.9.6 2.5 1.8"/>'],
+              ['channels', '视频号', '#FA9D3B', '<circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 8.5l5.5 3.5-5.5 3.5v-7z"/>'],
+              ['music', '音乐', '#07C160', '<path stroke-linecap="round" stroke-linejoin="round" d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>']
+            ];
+            const pageItems = allPlus.slice(pPage * 8, pPage * 8 + 8);
+            return `
+            <div class="shrink-0 border-t px-4 pt-3.5 pb-2.5 select-none" style="background:var(--wx-drawer);border-color:var(--wx-border);color:var(--wx-subtext);">
+              <div class="grid grid-cols-4 gap-3 text-center text-[11px]">
+                ${pageItems.map(([act, lbl, col, path]) => `
+                  <button type="button" data-plus-act="${act}" class="flex flex-col items-center gap-1.5 active:opacity-70">
+                    <div class="w-[50px] h-[50px] rounded-2xl flex items-center justify-center" style="background:var(--wx-inputbox);color:${col === '#E5E5E5' ? 'var(--wx-text)' : col};">
+                      <svg class="w-6 h-6" fill="${act === 'redpacket' ? 'currentColor' : 'none'}" stroke="${act === 'redpacket' ? 'none' : 'currentColor'}" stroke-width="1.6" viewBox="0 0 24 24">${path}</svg>
+                    </div>
+                    <span>${lbl}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <div class="flex items-center justify-center gap-3 mt-3 pt-1">
+                <button type="button" data-plus-page="0" class="w-2 h-2 rounded-full transition ${pPage === 0 ? 'bg-[#07C160] scale-110' : 'bg-gray-500/40'}" title="常用功能"></button>
+                <button type="button" data-plus-page="1" class="w-2 h-2 rounded-full transition ${pPage === 1 ? 'bg-[#07C160] scale-110' : 'bg-gray-500/40'}" title="扩展卡片"></button>
+                <button type="button" data-plus-page="${pPage === 0 ? 1 : 0}" class="text-[10.5px] opacity-70 hover:opacity-100 ml-1">${pPage === 0 ? '更多卡片 ›' : '‹ 返回常用'}</button>
+              </div>
+            </div>`;
+          })() : ''}
         `;
       }
 
@@ -2316,9 +2432,192 @@
         `;
       }
 
+
+      function renderLockScreenView() {
+        const d = state.ui.detailPayload || {};
+        const timeText = d.time || state.statusBar.time || '22:48';
+        const dateText = d.date || '11月29日 星期日';
+        const items = Array.isArray(d.notifications) && d.notifications.length ? d.notifications : [
+          { title: '王老师(导)', text: '@我 明天一早9点答辩，PPT最终版发我确认一下', time: '现在' },
+          { title: '国家重点项目攻坚群', text: '陈师兄: [文件] 2026结题报告_终稿v3.pdf', time: '2分钟前' },
+          { title: '小师妹', text: '[红包] 攻坚辛苦了，抢个夜宵红包！', time: '5分钟前' }
+        ];
+        const bgStyle = d.wallpaper
+          ? `background-image:url('${escapeHtml(d.wallpaper)}');background-size:cover;background-position:center;`
+          : `background:radial-gradient(circle at 25% 18%, #3B4E7A 0%, #1B2338 52%, #0C101C 100%);`;
+        return `
+          <div class="flex-1 flex flex-col relative overflow-hidden text-white select-none" style="${bgStyle}">
+            <div class="absolute inset-0 bg-black/20 pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col flex-1 px-4 pt-6 pb-5">
+              <div class="flex items-center justify-between mb-3">
+                <button type="button" id="btnBackFromDetail" class="hide-in-clean text-xs px-2 py-1 rounded bg-white/15">返回</button>
+                <svg class="w-4 h-4 opacity-80 mx-auto" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a5 5 0 00-5 5v3H6a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2v-8a2 2 0 00-2-2h-1V7a5 5 0 00-5-5zm-3 8V7a3 3 0 116 0v3H9z"/></svg>
+                <span class="hide-in-clean w-10"></span>
+              </div>
+              <div class="text-center mb-6">
+                <div class="text-[14px] font-medium opacity-90 tracking-wide">${escapeHtml(dateText)}</div>
+                <div class="text-[64px] font-semibold leading-none tracking-tight mt-1">${escapeHtml(timeText)}</div>
+              </div>
+              <div class="space-y-2.5 flex-1 overflow-y-auto wx-scroll">
+                ${items.map(n => `
+                  <div class="rounded-2xl px-3.5 py-2.5 backdrop-blur-md border border-white/15 shadow-lg" style="background:rgba(28,32,42,0.68);">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-9 h-9 rounded-xl bg-[#07C160] flex items-center justify-center shrink-0 shadow-sm">
+                        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8.5 4C4.36 4 1 6.91 1 10.5c0 2.04 1.09 3.86 2.8 5.05L3 18.5l3.15-1.58c.74.2 1.53.33 2.35.33.36 0 .71-.03 1.06-.07A6.2 6.2 0 019.2 15c0-3.31 3.13-6 7-6 .28 0 .56.02.83.05C16.28 6.13 12.74 4 8.5 4zm7.7 6.5c-3.2 0-5.8 2.18-5.8 4.88 0 2.69 2.6 4.87 5.8 4.87.68 0 1.33-.1 1.94-.28L20.5 21.2l-.62-2.28c1.31-.94 2.12-2.29 2.12-3.54 0-2.7-2.6-4.88-5.8-4.88z"/></svg>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-[13.5px] font-semibold truncate">${escapeHtml(n.title || '微信')}</span>
+                          <span class="text-[11px] opacity-65 shrink-0">${escapeHtml(n.time || '现在')}</span>
+                        </div>
+                        <div class="text-[12.5px] opacity-90 leading-snug line-clamp-2 mt-0.5">${escapeHtml(n.text || '你收到了一条新消息')}</div>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="flex items-center justify-between px-6 pt-4 shrink-0">
+                <div class="w-11 h-11 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6l-1 6h3l-6 12 1-8H8l1-10z"/></svg>
+                </div>
+                <div class="w-11 h-11 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h2l1.5-2h7L17 7h2a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCallScreenView() {
+        const d = state.ui.detailPayload || {};
+        const name = d.name || (getActiveChat() ? getActiveChat().name : '王老师(导)');
+        const avatar = d.avatar || (getActiveChat() && getActiveChat().avatar ? getActiveChat().avatar : PRESET_AVATARS.wangLaoshi);
+        const callType = d.callType === 'video' ? 'video' : 'voice';
+        const status = d.status || 'connected'; // 'connected' | 'ringing' | 'calling'
+        const duration = d.duration || '08:26';
+        const statusLabel = status === 'ringing'
+          ? (callType === 'video' ? '邀请你视频通话...' : '邀请你语音通话...')
+          : (status === 'calling' ? '正在等待对方接受邀请...' : duration);
+        return `
+          <div class="flex-1 flex flex-col relative overflow-hidden text-white select-none bg-[#16181D]">
+            <img src="${escapeHtml(avatar)}" alt="" class="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-35 pointer-events-none" />
+            <div class="absolute inset-0 bg-black/45 pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col flex-1 px-6 pt-4 pb-10">
+              <div class="flex items-center justify-between">
+                <button type="button" id="btnBackFromDetail" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center active:opacity-70" title="最小化/返回">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <span class="text-[13px] opacity-85">${status === 'connected' ? escapeHtml(duration) : ''}</span>
+                <span class="w-9"></span>
+              </div>
+              <div class="flex flex-col items-center mt-14">
+                <img src="${escapeHtml(avatar)}" alt="" class="w-24 h-24 rounded-2xl object-cover shadow-2xl border border-white/15" />
+                <div class="text-[22px] font-semibold mt-4 tracking-wide">${escapeHtml(name)}</div>
+                <div class="text-[13.5px] opacity-75 mt-2">${escapeHtml(statusLabel)}</div>
+              </div>
+              <div class="mt-auto">
+                ${status === 'ringing' ? `
+                  <div class="flex items-center justify-around px-6">
+                    <button type="button" id="btnCallHangup" class="flex flex-col items-center gap-2">
+                      <span class="w-16 h-16 rounded-full bg-[#FA5151] flex items-center justify-center shadow-lg"><svg class="w-7 h-7 text-white rotate-[135deg]" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/></svg></span>
+                      <span class="text-xs opacity-85">挂断</span>
+                    </button>
+                    <button type="button" id="btnCallAccept" class="flex flex-col items-center gap-2">
+                      <span class="w-16 h-16 rounded-full bg-[#07C160] flex items-center justify-center shadow-lg"><svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/></svg></span>
+                      <span class="text-xs opacity-85">接听</span>
+                    </button>
+                  </div>
+                ` : `
+                  <div class="grid grid-cols-3 gap-4 items-center text-center">
+                    <div class="flex flex-col items-center gap-2">
+                      <span class="w-14 h-14 rounded-full bg-white/15 flex items-center justify-center"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4"/></svg></span>
+                      <span class="text-[11.5px] opacity-80">麦克风已开</span>
+                    </div>
+                    <button type="button" id="btnCallHangup" class="flex flex-col items-center gap-2">
+                      <span class="w-16 h-16 rounded-full bg-[#FA5151] flex items-center justify-center shadow-lg"><svg class="w-7 h-7 text-white rotate-[135deg]" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/></svg></span>
+                      <span class="text-[11.5px] opacity-80">挂断</span>
+                    </button>
+                    <div class="flex flex-col items-center gap-2">
+                      <span class="w-14 h-14 rounded-full bg-white text-[#111] flex items-center justify-center"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg></span>
+                      <span class="text-[11.5px] opacity-80">扬声器已开</span>
+                    </div>
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderChatSearchView() {
+        const d = state.ui.detailPayload || {};
+        const chat = resolveChat(d.chatId || d.name) || getActiveChat();
+        const q = String(d.query || '').trim();
+        const msgs = (chat ? chat.messages : []).filter(m => {
+          const text = String(m.content || m.title || m.fileName || m.transcript || '');
+          return q ? text.toLowerCase().includes(q.toLowerCase()) : !!text;
+        });
+        const highlight = (str) => {
+          const esc = escapeHtml(str);
+          if (!q) return esc;
+          const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+          return esc.replace(re, '<span class="text-[#07C160] font-semibold">$1</span>');
+        };
+        return `
+          <div class="flex-1 flex flex-col overflow-hidden" style="background:var(--wx-bg);color:var(--wx-text);">
+            <div class="shrink-0 px-3 py-2 flex items-center gap-2 border-b" style="background:var(--wx-header);border-color:var(--wx-border);">
+              <div class="flex-1 flex items-center gap-1.5 rounded-md px-2.5 py-1.5" style="background:var(--wx-inputbox);">
+                <svg class="w-4 h-4 opacity-50 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+                <input id="chatSearchInput" type="text" value="${escapeHtml(q)}" placeholder="搜索聊天记录" class="w-full text-[14px] bg-transparent outline-none" style="color:var(--wx-text);" />
+              </div>
+              <button type="button" id="btnBackFromDetail" class="text-[14px] px-1 shrink-0" style="color:var(--wx-link);">取消</button>
+            </div>
+            <div class="flex-1 overflow-y-auto wx-scroll" style="background:var(--wx-surface);">
+              <div class="px-4 py-2 text-[12px] border-b" style="color:var(--wx-subtext);border-color:var(--wx-divider);">
+                ${q ? `找到 ${msgs.length} 条与“${escapeHtml(q)}”相关的聊天记录` : `共 ${msgs.length} 条聊天记录`}
+              </div>
+              ${msgs.map(m => {
+                const isMe = m.sender === 'me';
+                let sName = isMe ? state.me.name : (chat ? chat.name : '对方');
+                let sAv = isMe ? state.me.avatar : (chat ? chat.avatar : PRESET_AVATARS.chenShixiong);
+                if (chat && chat.isGroup && !isMe) {
+                  const mem = (chat.members || []).find(x => x.id === m.sender);
+                  if (mem) { sName = mem.name; sAv = mem.avatar; }
+                }
+                const snippet = String(m.content || m.title || m.fileName || m.transcript || '');
+                return `
+                  <div class="px-4 py-3 flex items-start gap-3 border-b" style="border-color:var(--wx-divider);">
+                    ${renderAvatarHtml(sAv, 'w-10 h-10')}
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between text-[12px] mb-0.5" style="color:var(--wx-subtext);">
+                        <span class="truncate">${escapeHtml(sName)}</span>
+                        <span>今天</span>
+                      </div>
+                      <div class="text-[14px] leading-snug line-clamp-2">${highlight(snippet)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
       /* ===================== RENDER PHONE ===================== */
       function renderPhone() {
         renderStatusBar();
+        const pf = document.getElementById('phoneFrame');
+        if (pf) {
+          const pm = state.privacyMask || {};
+          pf.classList.toggle('wx-privacy-avatars', !!pm.avatars);
+          pf.classList.toggle('wx-privacy-names', !!pm.names);
+          pf.classList.toggle('wx-privacy-numbers', !!pm.numbers);
+          pf.classList.toggle('frameless', state.deviceStyle === 'none' || state.deviceStyle === 'classic');
+          let notchEl = document.getElementById('wxDeviceNotch');
+          if (!notchEl) { notchEl = document.createElement('div'); notchEl.id = 'wxDeviceNotch'; pf.appendChild(notchEl); }
+          notchEl.className = state.deviceStyle === 'island' ? 'wx-device-island' : (state.deviceStyle === 'punchhole' ? 'wx-device-punchhole' : 'hidden');
+        }
         const vp = document.getElementById('appViewport');
         const hi = document.getElementById('homeIndicatorWrap');
         hi.style.background = state.ui.subView === 'chat' ? 'var(--wx-inputbar)' : 'var(--wx-tabbar)';
@@ -2333,13 +2632,31 @@
         else if (state.ui.subView === 'transferDetail') html = renderTransferDetailView();
         else if (state.ui.subView === 'billDetail') html = renderBillDetailView();
         else if (state.ui.subView === 'chatrecordDetail') html = renderChatRecordDetailView();
+        else if (state.ui.subView === 'lockscreen') html = renderLockScreenView();
+        else if (state.ui.subView === 'callScreen') html = renderCallScreenView();
+        else if (state.ui.subView === 'chatSearch') html = renderChatSearchView();
         else {
           if (state.ui.tab === 'chats') html = renderChatsListView();
           else if (state.ui.tab === 'contacts') html = renderContactsView();
           else if (state.ui.tab === 'discover') html = renderDiscoverView();
           else if (state.ui.tab === 'me') html = renderMeView();
         }
-        vp.innerHTML = html;
+        const tb = state.ui.topBanner;
+        const bannerHtml = (tb && tb.show) ? `
+          <div id="topPushBanner" class="absolute top-2 left-2.5 right-2.5 z-40 rounded-2xl px-3 py-2.5 shadow-xl border border-white/15 backdrop-blur-md flex items-center gap-2.5 cursor-pointer" style="background:rgba(28,31,38,0.88);color:#FFFFFF;">
+            <div class="w-8 h-8 rounded-lg bg-[#07C160] flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8.5 4C4.36 4 1 6.91 1 10.5c0 2.04 1.09 3.86 2.8 5.05L3 18.5l3.15-1.58c.74.2 1.53.33 2.35.33.36 0 .71-.03 1.06-.07A6.2 6.2 0 019.2 15c0-3.31 3.13-6 7-6 .28 0 .56.02.83.05C16.28 6.13 12.74 4 8.5 4z"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[12.5px] font-semibold truncate">${escapeHtml(tb.title || '微信')}</span>
+                <span class="text-[10.5px] opacity-65 shrink-0">${escapeHtml(tb.time || '现在')}</span>
+              </div>
+              <div class="text-[12px] opacity-90 truncate">${escapeHtml(tb.text || '收到一条新消息')}</div>
+            </div>
+          </div>
+        ` : '';
+        vp.innerHTML = html + bannerHtml;
         bindPhoneEvents();
 
         if (state.ui.subView === 'chat') {
@@ -2885,7 +3202,7 @@
           };
           return;
         }
-        const titles = { redpacket: '发微信红包', transfer: '发微信转账', voice: '发语音消息', call: '插入音视频通话', time: '插入时间戳', system: '插入系统提示', link: '发链接 / 小程序卡片', file: '发文件卡片', location: '发位置卡片', video: '发视频消息', chatrecord: '发合并聊天记录', contact: '发个人名片' };
+        const titles = { redpacket: '发微信红包', transfer: '发微信转账', voice: '发语音消息', call: '插入音视频通话', time: '插入时间戳', system: '插入系统提示', link: '发链接 / 小程序卡片', file: '发文件卡片', location: '发位置卡片', video: '发视频消息', chatrecord: '发合并聊天记录', contact: '发个人名片', channels: '发视频号动态卡片', music: '发音乐分享卡片' };
         root.innerHTML = `
           <div class="rounded-t-2xl p-4 space-y-3" style="background:var(--wx-modal-bg);color:var(--wx-text);">
             <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--wx-divider);">
@@ -2934,6 +3251,15 @@
               <input id="qF1" type="text" value="陈师兄" placeholder="名片昵称" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
               <input id="qF2" type="text" value="wxid_chen_lab" placeholder="微信号（可选）" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
             ` : ''}
+            ${mode === 'channels' ? `
+              <input id="qF1" type="text" value="实验室凌晨两点的真实日常，科研人懂的都懂" placeholder="视频号动态标题" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
+              <input id="qF2" type="text" value="科研人日常" placeholder="视频号作者名" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
+            ` : ''}
+            ${mode === 'music' ? `
+              <input id="qF1" type="text" value="稻香" placeholder="歌曲名" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
+              <input id="qF2" type="text" value="周杰伦" placeholder="歌手 / 专辑" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
+              <input id="qF4" type="text" value="QQ音乐" placeholder="来源（QQ音乐 / 网易云音乐）" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
+            ` : ''}
             ${mode === 'system' ? `<input id="qF1" type="text" value="以上是打招呼的内容" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />` : ''}
             <button type="button" id="qConfirm" class="w-full py-2.5 rounded-lg bg-[#07C160] text-white text-sm font-medium">发送</button>
           </div>
@@ -2967,6 +3293,11 @@
             chat.messages.push({ id: uid('m'), type: 'chatrecord', sender, title: root.querySelector('#qF1').value.trim() || '群聊的聊天记录', items: rows });
           } else if (mode === 'contact') {
             chat.messages.push({ id: uid('m'), type: 'contact', sender, cardName: root.querySelector('#qF1').value.trim() || '好友', cardWxid: root.querySelector('#qF2').value.trim(), cardAvatar: PRESET_AVATARS.chenShixiong });
+          } else if (mode === 'channels') {
+            chat.messages.push({ id: uid('m'), type: 'channels', sender, title: root.querySelector('#qF1').value.trim() || '视频号动态', author: root.querySelector('#qF2').value.trim() || '视频号作者' });
+          } else if (mode === 'music') {
+            const srcName = (root.querySelector('#qF4') && root.querySelector('#qF4').value.trim()) || 'QQ音乐';
+            chat.messages.push({ id: uid('m'), type: 'music', sender, title: root.querySelector('#qF1').value.trim() || '晴天', artist: root.querySelector('#qF2').value.trim() || '周杰伦', sourceName: srcName });
           }
           state.ui.showPlusDrawer = false;
           saveState(); closePhoneModal(); renderAll();
@@ -3069,8 +3400,16 @@
             else senderOpts.push({ id: 'other', label: `对方 (${chat.name})` });
           }
           const t = state.ui.composerType || 'text';
+          const cMode = state.ui.composeMode || 'form';
           body.innerHTML = `
             <div class="space-y-3">
+              <!-- 3-Segment Input Mode Switcher -->
+              <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#14161A] border border-white/10 text-xs">
+                <button type="button" data-compose-mode="form" class="py-1.5 rounded-md font-medium transition ${cMode === 'form' ? 'bg-[#07C160] text-white' : 'text-gray-400 hover:text-white'}">单条表单</button>
+                <button type="button" data-compose-mode="script" class="py-1.5 rounded-md font-medium transition ${cMode === 'script' ? 'bg-[#07C160] text-white' : 'text-gray-400 hover:text-white'}">文本剧本</button>
+                <button type="button" data-compose-mode="json" class="py-1.5 rounded-md font-medium transition ${cMode === 'json' ? 'bg-[#07C160] text-white' : 'text-gray-400 hover:text-white'}">JSON 控制台</button>
+              </div>
+              <div class="${cMode === 'form' ? 'space-y-3' : 'hidden'}">
               <div>
                 <label class="ed-label">目标对话</label>
                 ${state.chats.length === 0 ? `
@@ -3163,30 +3502,76 @@
               ` : ''}
 
               ${(t !== 'image' && t !== 'sticker') ? `<button type="button" id="btnEdSubmitMsg" class="w-full py-2.5 rounded-lg bg-[#07C160] hover:bg-[#06AD56] text-white text-sm font-medium transition">添加到对话</button>` : ''}
-              <details class="pt-2 border-t border-white/10">
-                <summary class="text-xs text-gray-300 cursor-pointer select-none">批量剧本导入（一行一条快速生成对话）</summary>
-                <div class="mt-2 space-y-2">
-                  <textarea id="edBatchScript" rows="4" placeholder="格式示例（支持 我: / 对方: / 时间: / 系统:）：&#10;时间: 21:30&#10;对方: 今晚吃什么[微笑]&#10;我: 吃火锅吧[旺柴]" class="ed-input resize-none text-xs"></textarea>
-                  <button type="button" id="btnEdBatchImport" class="w-full py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs text-white font-medium">一键批量生成</button>
+              </div>
+              <div class="${cMode === 'script' ? 'space-y-3' : 'hidden'}">
+                <div class="text-[11.5px] text-gray-400 leading-relaxed">支持直接粘贴微信聊天文本（如 <code class="text-gray-200">陈师兄 21:10</code>）、<code class="text-gray-200">我: xxx</code> 或小说对白，自动识别角色与时间。</div>
+                <textarea id="edBatchScript" rows="10" placeholder="示例：&#10;时间: 21:30&#10;对方: 今晚吃什么[微笑]&#10;我: 吃火锅吧[旺柴]&#10;系统: &quot;陈师兄&quot;拍了拍你" class="ed-input resize-y text-xs leading-relaxed"></textarea>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="btnEdBatchImport" class="py-2 rounded-lg bg-[#07C160] hover:bg-[#06AD56] text-xs text-white font-semibold">智能解析并生成</button>
+                  <button type="button" id="btnEdAutoTime" class="py-2 rounded-lg bg-[#272B32] hover:bg-[#323741] text-xs text-gray-200 border border-[#383E48]">自动递增时间戳</button>
                 </div>
-              </details>
-              <details class="pt-2 border-t border-white/10" open>
-                <summary class="text-xs text-[#07C160] font-medium cursor-pointer select-none">手动输入 JSON 面板（消息 / 剧本 / 场景）</summary>
-                <div class="mt-2 space-y-2">
-                  <div class="flex flex-wrap gap-1">
-                    <button type="button" id="btnJsonTplMsg" class="px-2 py-1 rounded bg-[#272B32] hover:bg-[#323741] text-[11px] text-gray-200 border border-[#383E48]">消息示例</button>
-                    <button type="button" id="btnJsonTplScene" class="px-2 py-1 rounded bg-[#272B32] hover:bg-[#323741] text-[11px] text-gray-200 border border-[#383E48]">剧本示例</button>
-                    <button type="button" id="btnJsonLoadCurrent" class="px-2 py-1 rounded bg-[#272B32] hover:bg-[#323741] text-[11px] text-gray-200 border border-[#383E48]">读取当前场景</button>
-                    <button type="button" id="btnJsonFormat" class="px-2 py-1 rounded bg-[#272B32] hover:bg-[#323741] text-[11px] text-gray-200 border border-[#383E48]">格式化</button>
-                    <button type="button" id="btnJsonOpenBig" class="px-2 py-1 rounded bg-[#272B32] hover:bg-[#323741] text-[11px] text-[#07C160] border border-[#07C160]/40">大窗口编辑</button>
-                  </div>
-                  <textarea id="edManualJson" rows="6" spellcheck="false" placeholder='粘贴任意 JSON：&#10;1) 批量消息数组: [{"type":"text","sender":"other","content":"你好[微笑]"}]&#10;2) 单条消息对象: {"type":"file","sender":"me","fileName":"报告.pdf","fileSize":"3.2 MB"}&#10;3) 分镜剧本: {"steps":[{"action":"clear_chat"},{"action":"message",...}]}&#10;4) 完整场景备份: {"scene":{...}}' class="ed-input font-mono text-[11.5px] leading-relaxed resize-y"></textarea>
-                  <div id="edManualJsonStatus" class="text-[11px] hidden rounded px-2 py-1"></div>
-                  <button type="button" id="btnEdRunManualJson" class="w-full py-2 rounded-lg bg-[#07C160] hover:bg-[#06AD56] text-xs text-white font-semibold transition">执行 / 应用 JSON</button>
+              </div>
+              <div class="${cMode === 'json' ? 'space-y-2.5' : 'hidden'}">
+                <div class="flex flex-wrap gap-1">
+                  <button type="button" id="btnJsonTplMsg" class="px-2 py-1 rounded bg-[#272B32] hover:bg-[#323741] text-[11px] text-gray-200 border border-[#383E48]">消息示例</button>
+                  <button type="button" id="btnJsonTplScene" class="px-2 py-1 rounded bg-[#272B32] hover:bg-[#323741] text-[11px] text-gray-200 border border-[#383E48]">剧本示例</button>
+                  <button type="button" id="btnJsonLoadCurrent" class="px-2 py-1 rounded bg-[#272B32] hover:bg-[#323741] text-[11px] text-gray-200 border border-[#383E48]">读当前场景</button>
+                  <button type="button" id="btnJsonFormat" class="px-2 py-1 rounded bg-[#272B32] hover:bg-[#323741] text-[11px] text-gray-200 border border-[#383E48]">格式化</button>
+                  <button type="button" id="btnJsonOpenBig" class="px-2 py-1 rounded bg-[#272B32] hover:bg-[#323741] text-[11px] text-[#07C160] border border-[#07C160]/40">大窗口</button>
                 </div>
-              </details>
-              <div class="text-[11px] text-gray-500 leading-relaxed">
-                手机端隐藏入口：消息列表点左上角「··」或右上角「+」；聊天内点顶部联系人名即可切换身份或打开本面板（屏幕内无任何悬浮按钮）。
+                <textarea id="edManualJson" rows="12" spellcheck="false" placeholder='粘贴单条消息、消息数组 [...]、分镜剧本 {"steps":[...]} 或完整场景备份' class="ed-input font-mono text-[11.5px] leading-relaxed resize-y"></textarea>
+                <div id="edManualJsonStatus" class="text-[11px] hidden rounded px-2 py-1"></div>
+                <button type="button" id="btnEdRunManualJson" class="w-full py-2.5 rounded-lg bg-[#07C160] hover:bg-[#06AD56] text-xs text-white font-semibold transition">立即执行 / 应用 JSON</button>
+              </div>
+            </div>
+          `;
+        } else if (state.ui.activeEditorTab === 'scenes') {
+          body.innerHTML = `
+            <div class="space-y-4">
+              <div>
+                <div class="text-xs font-medium text-gray-300 mb-2">一键切换微信原生页面（切过去即可直接截图）</div>
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                  ${[
+                    ['chat', '当前对话', '💬'],
+                    ['chatsList', '消息列表', '📋'],
+                    ['moments', '朋友圈', '⭕'],
+                    ['lockscreen', '锁屏推送', '🔒'],
+                    ['callScreen', '通话中', '📞'],
+                    ['chatSearch', '搜索记录', '🔍'],
+                    ['redpacket', '红包详情', '🧧'],
+                    ['transfer', '转账详情', '💸'],
+                    ['bill', '账单详情', '🧾'],
+                    ['wallet', '我的零钱', '💰'],
+                    ['profile', '好友主页', '👤'],
+                    ['chatrecord', '合并记录', '🗂️']
+                  ].map(([k, lbl, ico]) => `
+                    <button type="button" data-scene-jump="${k}" class="py-2.5 px-2 rounded-xl bg-[#272B32] hover:bg-[#323741] border border-[#383E48] hover:border-[#07C160] flex flex-col items-center gap-1 transition text-gray-200">
+                      <span class="text-base leading-none">${ico}</span>
+                      <span class="text-[11px] font-medium">${lbl}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="pt-3 border-t border-white/10 space-y-2">
+                <div class="text-xs font-medium text-gray-300">页面氛围与弹窗叠加</div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <button type="button" id="scToggleGroupNotice" class="py-2 rounded-lg bg-[#272B32] hover:bg-[#323741] border border-[#383E48] text-gray-200">${chat && chat.groupNotice && chat.groupNotice.show ? '隐藏群公告' : '显示群公告浮层'}</button>
+                  <button type="button" id="scToggleTopBanner" class="py-2 rounded-lg bg-[#272B32] hover:bg-[#323741] border border-[#383E48] text-gray-200">${state.ui.topBanner && state.ui.topBanner.show ? '隐藏顶部推送' : '叠加顶部推送条'}</button>
+                </div>
+              </div>
+              <div class="pt-3 border-t border-white/10 space-y-2">
+                <div class="text-xs font-medium text-gray-300">朋友圈快捷操作</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="edBtnPostMoment" class="py-2 rounded-lg bg-[#07C160] hover:bg-[#06AD56] text-white text-xs font-medium">+ 发布朋友圈</button>
+                  <button type="button" id="edBtnOpenMoments" class="py-2 rounded-lg bg-[#272B32] hover:bg-[#323741] text-gray-200 text-xs border border-[#383E48]">打开朋友圈</button>
+                </div>
+                <div class="flex gap-1.5">
+                  <select id="edMomentFriendSelect" class="ed-input text-xs flex-1">
+                    <option value="">全部朋友圈</option>
+                    ${getAllPeopleList().map(p => `<option value="${escapeHtml(p.name)}" ${state.ui.momentsFilterAuthor === p.name ? 'selected' : ''}>${escapeHtml(p.name)} 的朋友圈</option>`).join('')}
+                  </select>
+                  <button type="button" id="edBtnShotFriendMoment" class="px-2.5 py-1.5 rounded-lg bg-[#07C160]/20 border border-[#07C160] text-[#07C160] text-xs font-medium whitespace-nowrap">截 TA 朋友圈</button>
+                </div>
               </div>
             </div>
           `;
@@ -3327,8 +3712,30 @@
                 <label class="flex items-center justify-between bg-[#272B32] px-3 py-2 rounded-lg cursor-pointer"><span>显示电量百分比</span><input id="edSbBatteryNum" type="checkbox" ${sb.showBatteryNum ? 'checked' : ''} class="accent-[#07C160]" /></label>
                 <label class="flex items-center justify-between bg-[#272B32] px-3 py-2 rounded-lg cursor-pointer"><span>充电中图标</span><input id="edSbCharging" type="checkbox" ${sb.charging ? 'checked' : ''} class="accent-[#07C160]" /></label>
               </div>
+            
+              <div class="pt-3 border-t border-white/10 space-y-2.5">
+                <label class="ed-label mb-0">机型外观装饰</label>
+                <div class="grid grid-cols-4 gap-1.5 text-[11px]">
+                  ${[['none','纯净'],['island','灵动岛'],['punchhole','居中挖孔'],['classic','经典无框']].map(([k, lbl]) => `
+                    <button type="button" data-ed-device="${k}" class="py-1.5 rounded-lg border ${(state.deviceStyle || 'none') === k ? 'bg-[#07C160]/20 border-[#07C160] text-[#07C160]' : 'bg-[#272B32] border-[#383E48] text-gray-300'}">${lbl}</button>
+                  `).join('')}
+                </div>
+                <label class="ed-label mb-0 pt-1">一键隐私打码（截图自动生效）</label>
+                <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                  <label class="flex items-center gap-1.5 bg-[#272B32] px-2 py-1.5 rounded-lg"><input id="edMaskAvatars" type="checkbox" ${state.privacyMask && state.privacyMask.avatars ? 'checked' : ''} class="accent-[#07C160]" /><span>头像</span></label>
+                  <label class="flex items-center gap-1.5 bg-[#272B32] px-2 py-1.5 rounded-lg"><input id="edMaskNames" type="checkbox" ${state.privacyMask && state.privacyMask.names ? 'checked' : ''} class="accent-[#07C160]" /><span>昵称</span></label>
+                  <label class="flex items-center gap-1.5 bg-[#272B32] px-2 py-1.5 rounded-lg"><input id="edMaskNumbers" type="checkbox" ${state.privacyMask && state.privacyMask.numbers ? 'checked' : ''} class="accent-[#07C160]" /><span>数字</span></label>
+                </div>
+              </div>
+              <div class="pt-3 border-t border-white/10 space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="btnExportJson" class="py-2 rounded-lg bg-[#272B32] text-xs text-gray-200 border border-[#383E48]">导出备份 JSON</button>
+                  <button type="button" id="btnImportJson" class="py-2 rounded-lg bg-[#272B32] text-xs text-gray-200 border border-[#383E48]">导入备份 JSON</button>
+                </div>
+                <button type="button" id="btnResetDemo" class="w-full py-2 rounded-lg bg-red-500/15 text-red-400 text-xs font-medium border border-red-500/30">恢复初始演示数据</button>
+              </div>
             </div>
-          `;
+`;
         } else if (state.ui.activeEditorTab === 'me') {
           body.innerHTML = `
             <div class="space-y-3.5">
@@ -3410,61 +3817,141 @@
         const btnHeaderTitleClick = vp.querySelector('#btnHeaderTitleClick');
         if (btnHeaderTitleClick) {
           btnHeaderTitleClick.onclick = () => {
-            const chat = getActiveChat();
-            if (!chat) return;
-            const roleOptions = [{ id: 'me', label: `我 (${state.me.name})` }];
-            if (chat.isGroup) (chat.members || []).forEach(mem => roleOptions.push({ id: mem.id, label: mem.name }));
-            else roleOptions.push({ id: 'other', label: chat.name });
+            const c = getActiveChat();
+            if (!c) return;
+            const roleOptions = [{ id: 'me', label: `我(${state.me.name})` }];
+            if (c.isGroup) (c.members || []).forEach(mem => roleOptions.push({ id: mem.id, label: mem.name }));
+            else roleOptions.push({ id: 'other', label: c.name });
             const root = document.getElementById('phoneModalRoot');
             root.classList.remove('hidden');
-            root.innerHTML = `
-              <div class="rounded-t-2xl p-4 space-y-3.5" style="background:var(--wx-modal-bg);color:var(--wx-text);">
-                <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--wx-divider);">
-                  <span class="text-[15px] font-semibold">快捷导演控制</span>
-                  <button type="button" id="qdClose" class="text-sm" style="color:var(--wx-subtext);">关闭</button>
-                </div>
-                <div>
-                  <div class="text-xs mb-2" style="color:var(--wx-subtext);">切换当前发送身份（下方输入框发送将使用此身份）</div>
-                  <div class="flex flex-wrap gap-1.5">
-                    ${roleOptions.map(r => `
-                      <button type="button" data-qd-sender="${escapeHtml(r.id)}" class="px-3 py-1.5 rounded-full text-xs font-medium ${state.ui.composerSender === r.id ? 'bg-[#07C160] text-white' : ''}" style="${state.ui.composerSender === r.id ? '' : 'background:var(--wx-modal-input);color:var(--wx-text);'}">${escapeHtml(r.label)}</button>
+            let qdTab = state.ui.qdTab || 'role';
+
+            function renderQdSheet() {
+              state.ui.qdTab = qdTab;
+              root.innerHTML = `
+                <div class="rounded-t-2xl p-4 space-y-3.5 max-h-[82%] flex flex-col" style="background:var(--wx-modal-bg);color:var(--wx-text);">
+                  <div class="flex items-center justify-between border-b pb-2 shrink-0" style="border-color:var(--wx-divider);">
+                    <span class="text-[15px] font-semibold">快捷工作台</span>
+                    <button type="button" id="qdClose" class="text-sm" style="color:var(--wx-subtext);">关闭</button>
+                  </div>
+                  <div class="grid grid-cols-4 gap-1 p-1 rounded-xl shrink-0 text-xs" style="background:var(--wx-modal-input);">
+                    ${[['role','身份'],['export','导出'],['scene','页面'],['tools','工具']].map(([k, lbl]) => `
+                      <button type="button" data-qd-tab="${k}" class="py-1.5 rounded-lg font-medium transition ${qdTab === k ? 'bg-[#07C160] text-white' : ''}" style="${qdTab === k ? '' : 'color:var(--wx-subtext);'}">${lbl}</button>
                     `).join('')}
                   </div>
+                  <div class="overflow-y-auto wx-scroll space-y-3">
+                    ${qdTab === 'role' ? `
+                      <div>
+                        <div class="text-xs mb-2" style="color:var(--wx-subtext);">当前发言身份（底部输入将以此身份发送）</div>
+                        <div class="flex flex-wrap gap-1.5">
+                          ${roleOptions.map(r => `<button type="button" data-qd-sender="${escapeHtml(r.id)}" class="px-3 py-1.5 rounded-full text-xs font-medium ${state.ui.composerSender === r.id ? 'bg-[#07C160] text-white' : ''}" style="${state.ui.composerSender === r.id ? '' : 'background:var(--wx-modal-input);color:var(--wx-text);'}">${escapeHtml(r.label)}</button>`).join('')}
+                        </div>
+                      </div>
+                      <div class="grid grid-cols-2 gap-2 text-xs">
+                        <button type="button" id="qdOpenFullEditor" class="py-2.5 rounded-xl font-medium" style="background:var(--wx-modal-input);">打开完整工作台</button>
+                        <button type="button" id="qdOpenSettings" class="py-2.5 rounded-xl font-medium" style="background:var(--wx-modal-input);">聊天与背景设置</button>
+                        <button type="button" id="qdToggleTyping" class="py-2.5 rounded-xl font-medium" style="background:var(--wx-modal-input);">${c.typing ? '关闭输入中状态' : '显示对方正在输入'}</button>
+                        <button type="button" id="qdToggleTheme" class="py-2.5 rounded-xl font-medium" style="background:var(--wx-modal-input);">切换${state.theme === 'dark' ? '浅色' : '深色'}模式</button>
+                      </div>
+                    ` : ''}
+                    ${qdTab === 'export' ? `
+                      <div class="grid grid-cols-2 gap-2.5 text-xs">
+                        <button type="button" id="qdTakeScreenshot" class="py-3.5 px-3 rounded-xl bg-[#07C160] text-white font-semibold flex flex-col items-center gap-1"><span class="text-lg">📷</span><span>截取当前屏 (PNG)</span></button>
+                        <button type="button" id="qdLongScreenshot" class="py-3.5 px-3 rounded-xl bg-[#10B981] text-white font-semibold flex flex-col items-center gap-1"><span class="text-lg">📜</span><span>整段对话长截图</span></button>
+                        <button type="button" id="qdExportGif" class="py-3.5 px-3 rounded-xl font-semibold flex flex-col items-center gap-1" style="background:var(--wx-modal-input);color:#07C160;"><span class="text-lg">🎞️</span><span>导出动图 (GIF)</span></button>
+                        <button type="button" id="qdRecordVideo" class="py-3.5 px-3 rounded-xl bg-[#3B82F6] text-white font-semibold flex flex-col items-center gap-1"><span class="text-lg">🎬</span><span>对话录屏 (WebM)</span></button>
+                      </div>
+                    ` : ''}
+                    ${qdTab === 'scene' ? `
+                      <div class="grid grid-cols-3 gap-2 text-xs">
+                        ${[
+                          ['moments','朋友圈','⭕'],['lockscreen','锁屏推送','🔒'],['callScreen','通话中','📞'],
+                          ['chatSearch','搜索记录','🔍'],['redpacket','红包详情','🧧'],['transfer','转账详情','💸'],
+                          ['bill','账单详情','🧾'],['wallet','我的零钱','💰'],['groupNotice','群公告','📢']
+                        ].map(([k, lbl, ico]) => `
+                          <button type="button" data-qd-scene="${k}" class="py-2.5 rounded-xl flex flex-col items-center gap-1 font-medium" style="background:var(--wx-modal-input);"><span class="text-base">${ico}</span><span class="text-[11px]">${lbl}</span></button>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+                    ${qdTab === 'tools' ? `
+                      <div class="grid grid-cols-2 gap-2 text-xs">
+                        <button type="button" id="qdUndo" class="py-2 rounded-xl" style="background:var(--wx-modal-input);">↶ 撤销上一步</button>
+                        <button type="button" id="qdRedo" class="py-2 rounded-xl" style="background:var(--wx-modal-input);">↷ 重做</button>
+                        <button type="button" id="qdToggleMask" class="py-2 rounded-xl" style="background:var(--wx-modal-input);">${state.privacyMask && state.privacyMask.avatars ? '关闭隐私打码' : '开启隐私打码'}</button>
+                        <button type="button" id="qdCycleNotch" class="py-2 rounded-xl" style="background:var(--wx-modal-input);">机型：${state.deviceStyle || '默认'}</button>
+                        <button type="button" id="qdAutoTime" class="py-2 rounded-xl" style="background:var(--wx-modal-input);">自动递增时间戳</button>
+                        <button type="button" id="qdOpenJsonModal" class="py-2 rounded-xl font-medium text-[#07C160]" style="background:var(--wx-modal-input);">手动 JSON 控制台</button>
+                      </div>
+                      <div class="pt-1 border-t" style="border-color:var(--wx-divider);">
+                        <div class="text-[11px] mb-1.5" style="color:var(--wx-subtext);">多场景快捷槽位</div>
+                        <div class="grid grid-cols-4 gap-1.5 text-[11px]">
+                          ${[1,2,3,4].map(n => `<div class="flex flex-col gap-1"><button type="button" data-slot-load="${n}" class="py-1 rounded font-medium" style="background:var(--wx-modal-input);">读${n}</button><button type="button" data-slot-save="${n}" class="py-0.5 rounded text-[10px] opacity-75" style="background:var(--wx-modal-input);">存${n}</button></div>`).join('')}
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <button type="button" id="qdTakeScreenshot" class="py-2.5 rounded-lg bg-[#07C160] text-white text-xs font-semibold">截取当前屏</button>
-                  <button type="button" id="qdLongScreenshot" class="py-2.5 rounded-lg bg-[#10B981] text-white text-xs font-semibold">整段对话长截图</button>
-                </div>
-                <button type="button" id="qdRecordVideo" class="w-full py-2 rounded-lg text-xs font-semibold text-white" style="background:#3B82F6;">导出对话录屏视频（WebM + 提示音）</button>
-                <button type="button" id="qdOpenJsonModal" class="w-full py-2 rounded-lg text-xs font-medium" style="background:var(--wx-modal-input);color:#07C160;">手动输入 JSON（粘贴消息 / 剧本 / 场景）</button>
-                <div class="grid grid-cols-2 gap-2 text-xs">
-                  <button type="button" id="qdOpenFullEditor" class="py-2.5 rounded-lg font-medium" style="background:var(--wx-modal-input);color:var(--wx-text);">打开完整编辑面板</button>
-                  <button type="button" id="qdOpenSettings" class="py-2.5 rounded-lg font-medium" style="background:var(--wx-modal-input);color:var(--wx-text);">聊天信息与背景设置</button>
-                  <button type="button" id="qdToggleTheme" class="py-2.5 rounded-lg font-medium" style="background:var(--wx-modal-input);color:var(--wx-text);">切换${state.theme === 'dark' ? '浅色' : '深色'}模式</button>
-                  <button type="button" id="qdToggleSb" class="py-2.5 rounded-lg font-medium" style="background:var(--wx-modal-input);color:var(--wx-text);">${state.statusBar.showStatusBar === false ? '显示' : '隐藏'}模拟状态栏</button>
-                </div>
-              </div>
-            `;
-            root.onclick = (e) => { if (e.target === root) closePhoneModal(); };
-            root.querySelector('#qdClose').onclick = closePhoneModal;
-            root.querySelectorAll('[data-qd-sender]').forEach(b => {
-              b.onclick = () => { state.ui.composerSender = b.dataset.qdSender; saveState(); closePhoneModal(); renderAll(); showToast('已切换发送身份'); };
-            });
-            root.querySelector('#qdTakeScreenshot').onclick = () => { closePhoneModal(); setTimeout(capturePhoneScreenshot, 120); };
-            const qdLong = root.querySelector('#qdLongScreenshot');
-            if (qdLong) qdLong.onclick = () => { closePhoneModal(); setTimeout(captureLongPhoneScreenshot, 120); };
-            const qdRec = root.querySelector('#qdRecordVideo');
-            if (qdRec) qdRec.onclick = () => { closePhoneModal(); setTimeout(() => window.wxSimAPI.recordChatVideo({ download: true }), 120); };
-            const qdJson = root.querySelector('#qdOpenJsonModal');
-            if (qdJson) qdJson.onclick = () => { closePhoneModal(); setTimeout(openJsonConsoleModal, 60); };
-            root.querySelector('#qdOpenFullEditor').onclick = () => { closePhoneModal(); document.getElementById('editorSidebar').classList.add('mobile-open'); };
-            root.querySelector('#qdOpenSettings').onclick = () => { closePhoneModal(); state.ui.subView = 'chatSettings'; renderPhone(); };
-            root.querySelector('#qdToggleTheme').onclick = () => { closePhoneModal(); setTheme(state.theme === 'dark' ? 'light' : 'dark'); };
-            root.querySelector('#qdToggleSb').onclick = () => { state.statusBar.showStatusBar = state.statusBar.showStatusBar === false; saveState(); closePhoneModal(); renderAll(); };
+              `;
+              root.onclick = (e) => { if (e.target === root) closePhoneModal(); };
+              root.querySelector('#qdClose').onclick = closePhoneModal;
+              root.querySelectorAll('[data-qd-tab]').forEach(b => { b.onclick = () => { qdTab = b.dataset.qdTab; renderQdSheet(); }; });
+              root.querySelectorAll('[data-qd-sender]').forEach(b => { b.onclick = () => { state.ui.composerSender = b.dataset.qdSender; saveState(); closePhoneModal(); renderAll(); showToast('已切换发送身份'); }; });
+              const bind = (id, fn) => { const el = root.querySelector(id); if (el) el.onclick = fn; };
+              bind('#qdOpenFullEditor', () => { closePhoneModal(); document.getElementById('editorSidebar').classList.add('mobile-open'); });
+              bind('#qdOpenSettings', () => { closePhoneModal(); state.ui.subView = 'chatSettings'; renderPhone(); });
+              bind('#qdToggleTyping', () => { c.typing = !c.typing; saveState(); closePhoneModal(); renderAll(); });
+              bind('#qdToggleTheme', () => { closePhoneModal(); setTheme(state.theme === 'dark' ? 'light' : 'dark'); });
+              bind('#qdTakeScreenshot', () => { closePhoneModal(); setTimeout(capturePhoneScreenshot, 120); });
+              bind('#qdLongScreenshot', () => { closePhoneModal(); setTimeout(captureLongPhoneScreenshot, 120); });
+              bind('#qdExportGif', () => { closePhoneModal(); setTimeout(() => window.wxSimAPI.exportChatGif({ download: true }), 120); });
+              bind('#qdRecordVideo', () => { closePhoneModal(); setTimeout(() => window.wxSimAPI.recordChatVideo({ download: true }), 120); });
+              bind('#qdUndo', () => { const r = window.wxSimAPI.undo(); showToast(r.ok ? '已撤销' : '无可撤销记录'); closePhoneModal(); });
+              bind('#qdRedo', () => { const r = window.wxSimAPI.redo(); showToast(r.ok ? '已重做' : '无可重做记录'); closePhoneModal(); });
+              bind('#qdAutoTime', () => { window.wxSimAPI.autoTimestamps({ everyN: 3, stepMinutes: 2 }); closePhoneModal(); showToast('已生成递增时间戳'); });
+              bind('#qdOpenJsonModal', () => { closePhoneModal(); setTimeout(openJsonConsoleModal, 60); });
+              bind('#qdToggleMask', () => { const cur = !!(state.privacyMask && state.privacyMask.avatars); window.wxSimAPI.updateAppearance({ privacyMask: { avatars: !cur, names: !cur, numbers: !cur } }); closePhoneModal(); showToast(!cur ? '已开启隐私打码' : '已关闭隐私打码'); });
+              bind('#qdCycleNotch', () => { const order = ['none','island','punchhole','classic']; const next = order[(order.indexOf(state.deviceStyle || 'none') + 1) % order.length]; window.wxSimAPI.updateAppearance({ deviceStyle: next }); closePhoneModal(); showToast('机型样式：' + next); });
+              root.querySelectorAll('[data-qd-scene]').forEach(b => {
+                b.onclick = () => {
+                  const k = b.dataset.qdScene;
+                  closePhoneModal();
+                  if (k === 'moments') window.wxSimAPI.openMoments({});
+                  else window.wxSimAPI.openDetail({ type: k });
+                };
+              });
+              root.querySelectorAll('[data-slot-save]').forEach(b => { b.onclick = () => { window.wxSimAPI.saveSlot(Number(b.dataset.slotSave)); showToast('已存入槽位 ' + b.dataset.slotSave); }; });
+              root.querySelectorAll('[data-slot-load]').forEach(b => { b.onclick = () => { const r = window.wxSimAPI.loadSlot(Number(b.dataset.slotLoad)); closePhoneModal(); showToast(r.ok ? ('已切换槽位 ' + b.dataset.slotLoad) : '该槽位暂无存档'); }; });
+            }
+            renderQdSheet();
           };
         }
 
         vp.querySelectorAll('[data-edit-msg]').forEach(el => { el.onclick = () => openMessageEditModal(el.dataset.editMsg); });
+        // Drag-and-drop message reordering
+        let dragMsgId = null;
+        vp.querySelectorAll('[data-drag-msg]').forEach(row => {
+          row.ondragstart = (e) => {
+            dragMsgId = row.dataset.dragMsg;
+            if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragMsgId); }
+          };
+          row.ondragover = (e) => { e.preventDefault(); row.classList.add('drag-over-top'); };
+          row.ondragleave = () => { row.classList.remove('drag-over-top'); };
+          row.ondrop = (e) => {
+            e.preventDefault();
+            row.classList.remove('drag-over-top');
+            const targetId = row.dataset.dragMsg;
+            if (!dragMsgId || dragMsgId === targetId) return;
+            const c = getActiveChat();
+            if (!c) return;
+            const fromI = c.messages.findIndex(x => x.id === dragMsgId);
+            const toI = c.messages.findIndex(x => x.id === targetId);
+            if (fromI >= 0 && toI >= 0) {
+              const [moved] = c.messages.splice(fromI, 1);
+              c.messages.splice(toI, 0, moved);
+              saveState(); renderAll(); showToast('已调整消息顺序');
+            }
+          };
+        });
 
         const btnCancelReply = vp.querySelector('#btnCancelReply');
         if (btnCancelReply) btnCancelReply.onclick = () => { state.ui.replyToMsgId = null; renderPhone(); };
@@ -3566,6 +4053,7 @@
         });
 
         // Plus Drawer
+        vp.querySelectorAll('[data-plus-page]').forEach(b => { b.onclick = () => { state.ui.plusDrawerPage = Number(b.dataset.plusPage) || 0; renderPhone(); }; });
         vp.querySelectorAll('[data-plus-act]').forEach(btn => {
           btn.onclick = () => {
             const act = btn.dataset.plusAct;
@@ -3630,7 +4118,23 @@
         if (btnBackFromProfile) btnBackFromProfile.onclick = () => { state.ui.subView = null; renderPhone(); };
         const btnBackFromDetail = vp.querySelector('#btnBackFromDetail');
         if (btnBackFromDetail) btnBackFromDetail.onclick = () => { state.ui.subView = state.ui.activeChatId ? 'chat' : null; renderPhone(); };
-        const btnUnreadJumpPill = vp.querySelector('#btnUnreadJumpPill');
+        const btnDismissGN = vp.querySelector('#btnDismissGroupNotice');
+        if (btnDismissGN) btnDismissGN.onclick = () => { const c = getActiveChat(); if (c && c.groupNotice) { c.groupNotice.show = false; saveState(); renderPhone(); } };
+        const topPushBanner = vp.querySelector('#topPushBanner');
+        if (topPushBanner) topPushBanner.onclick = () => { if (state.ui.topBanner) { state.ui.topBanner.show = false; renderPhone(); } };
+        const btnCallHangup = vp.querySelector('#btnCallHangup');
+        if (btnCallHangup) btnCallHangup.onclick = () => { state.ui.subView = state.ui.activeChatId ? 'chat' : null; renderPhone(); };
+        const btnCallAccept = vp.querySelector('#btnCallAccept');
+        if (btnCallAccept) btnCallAccept.onclick = () => { if (state.ui.detailPayload) { state.ui.detailPayload.status = 'connected'; state.ui.detailPayload.duration = '00:01'; renderPhone(); } };
+        const chatSearchInput = vp.querySelector('#chatSearchInput');
+        if (chatSearchInput) chatSearchInput.oninput = (e) => {
+          if (!state.ui.detailPayload) state.ui.detailPayload = {};
+          state.ui.detailPayload.query = e.target.value;
+          renderPhone();
+          const ni = document.getElementById('chatSearchInput');
+          if (ni) { ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); }
+        };
+                const btnUnreadJumpPill = vp.querySelector('#btnUnreadJumpPill');
         if (btnUnreadJumpPill) btnUnreadJumpPill.onclick = () => {
           const area = document.getElementById('chatScrollArea');
           if (area) area.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3868,6 +4372,47 @@
 
       function bindEditorEvents() {
         const body = document.getElementById('editorBody');
+        body.querySelectorAll('[data-compose-mode]').forEach(b => {
+          b.onclick = () => { state.ui.composeMode = b.dataset.composeMode; renderEditorSidebar(); };
+        });
+        const btnEdAutoTime = body.querySelector('#btnEdAutoTime');
+        if (btnEdAutoTime) btnEdAutoTime.onclick = () => { window.wxSimAPI.autoTimestamps({ everyN: 3, stepMinutes: 2 }); showToast('已自动生成递增时间戳'); };
+        body.querySelectorAll('[data-scene-jump]').forEach(b => {
+          b.onclick = () => {
+            const k = b.dataset.sceneJump;
+            if (k === 'chat') { state.ui.subView = 'chat'; renderPhone(); }
+            else if (k === 'chatsList') { state.ui.subView = null; state.ui.tab = 'chats'; renderPhone(); }
+            else if (k === 'moments') window.wxSimAPI.openMoments({});
+            else window.wxSimAPI.openDetail({ type: k });
+          };
+        });
+        const scGN = body.querySelector('#scToggleGroupNotice');
+        if (scGN) scGN.onclick = () => {
+          const c = getActiveChat();
+          if (!c) return;
+          const cur = !!(c.groupNotice && c.groupNotice.show);
+          window.wxSimAPI.openDetail({ type: 'groupNotice', show: !cur, text: (c.groupNotice && c.groupNotice.text) || '请大家今晚22:00前提交最终版材料。' });
+        };
+        const scTB = body.querySelector('#scToggleTopBanner');
+        if (scTB) scTB.onclick = () => {
+          const cur = !!(state.ui.topBanner && state.ui.topBanner.show);
+          window.wxSimAPI.updateAppearance({ topBanner: cur ? null : { show: true, title: '王老师(导)', text: '明早9点准时开组会，别忘带PPT', time: '现在' } });
+        };
+        body.querySelectorAll('[data-ed-device]').forEach(b => {
+          b.onclick = () => { window.wxSimAPI.updateAppearance({ deviceStyle: b.dataset.edDevice }); showToast('机型样式：' + b.dataset.edDevice); };
+        });
+        ['edMaskAvatars', 'edMaskNames', 'edMaskNumbers'].forEach(id => {
+          const el = body.querySelector('#' + id);
+          if (el) el.onchange = () => {
+            window.wxSimAPI.updateAppearance({
+              privacyMask: {
+                avatars: !!(body.querySelector('#edMaskAvatars') && body.querySelector('#edMaskAvatars').checked),
+                names: !!(body.querySelector('#edMaskNames') && body.querySelector('#edMaskNames').checked),
+                numbers: !!(body.querySelector('#edMaskNumbers') && body.querySelector('#edMaskNumbers').checked)
+              }
+            });
+          };
+        });
         const edQuickCreateFromCompose = body.querySelector('#edQuickCreateFromCompose');
         if (edQuickCreateFromCompose) edQuickCreateFromCompose.onclick = () => { document.getElementById('editorSidebar').classList.remove('mobile-open'); openQuickCreateModal('newChat'); };
         const edTargetChat = body.querySelector('#edTargetChat');
@@ -4354,6 +4899,14 @@
             scale: safeScale,
             logging: false,
             onclone: (clonedDoc) => {
+              const fixStyle = clonedDoc.createElement('style');
+              fixStyle.textContent = `
+                #btnHeaderTitleClick { overflow: visible !important; line-height: 1.5 !important; padding: 2px 4px 6px 4px !important; transform: translateY(-2px); }
+                #statusBar, #statusBar * { overflow: visible !important; }
+                #sbNotifIcons span { line-height: 1 !important; padding-bottom: 2px !important; }
+                .truncate { padding-bottom: 2px !important; line-height: 1.38 !important; }
+              `;
+              clonedDoc.head.appendChild(fixStyle);
               const cf = clonedDoc.getElementById('phoneFrame');
               if (cf) {
                 cf.style.margin = '0';
@@ -4458,6 +5011,14 @@
               windowHeight: Math.max(document.documentElement.clientHeight, Math.round(fRect.height)),
               scale, logging: false,
               onclone: (clonedDoc) => {
+                const fixStyle = clonedDoc.createElement('style');
+                fixStyle.textContent = `
+                  #btnHeaderTitleClick { overflow: visible !important; line-height: 1.5 !important; padding: 2px 4px 6px 4px !important; transform: translateY(-2px); }
+                  #statusBar, #statusBar * { overflow: visible !important; }
+                  #sbNotifIcons span { line-height: 1 !important; padding-bottom: 2px !important; }
+                  .truncate { padding-bottom: 2px !important; line-height: 1.38 !important; }
+                `;
+                clonedDoc.head.appendChild(fixStyle);
                 const cs = clonedDoc.getElementById('chatScrollArea');
                 if (cs) cs.scrollTop = pos;
               }
@@ -4505,6 +5066,37 @@
       }
 
       document.getElementById('btnScreenshotTop').addEventListener('click', capturePhoneScreenshot);
+      const btnTopUndo = document.getElementById('btnTopUndo');
+      if (btnTopUndo) btnTopUndo.addEventListener('click', () => { const r = window.wxSimAPI.undo(); showToast(r.ok ? '已撤销' : '无可撤销步骤'); });
+      const btnTopRedo = document.getElementById('btnTopRedo');
+      if (btnTopRedo) btnTopRedo.addEventListener('click', () => { const r = window.wxSimAPI.redo(); showToast(r.ok ? '已重做' : '无可重做步骤'); });
+      const topSlotDrop = document.getElementById('topSlotDropdown');
+      const topExpDrop = document.getElementById('topExportDropdown');
+      const btnTopSlotMenu = document.getElementById('btnTopSlotMenu');
+      const btnTopExportMenu = document.getElementById('btnTopExportMenu');
+      if (btnTopSlotMenu && topSlotDrop) {
+        btnTopSlotMenu.addEventListener('click', (e) => { e.stopPropagation(); topSlotDrop.classList.toggle('hidden'); if (topExpDrop) topExpDrop.classList.add('hidden'); });
+      }
+      if (btnTopExportMenu && topExpDrop) {
+        btnTopExportMenu.addEventListener('click', (e) => { e.stopPropagation(); topExpDrop.classList.toggle('hidden'); if (topSlotDrop) topSlotDrop.classList.add('hidden'); });
+      }
+      document.addEventListener('click', () => {
+        if (topSlotDrop) topSlotDrop.classList.add('hidden');
+        if (topExpDrop) topExpDrop.classList.add('hidden');
+      });
+      document.querySelectorAll('[data-top-slot-load]').forEach(b => b.addEventListener('click', () => {
+        const r = window.wxSimAPI.loadSlot(Number(b.dataset.topSlotLoad));
+        showToast(r.ok ? ('已切换到槽位 ' + b.dataset.topSlotLoad) : '该槽位暂无存档');
+      }));
+      document.querySelectorAll('[data-top-slot-save]').forEach(b => b.addEventListener('click', () => {
+        window.wxSimAPI.saveSlot(Number(b.dataset.topSlotSave));
+        showToast('已保存到槽位 ' + b.dataset.topSlotSave);
+      }));
+      const bindTopExp = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+      bindTopExp('btnExpSingle', capturePhoneScreenshot);
+      bindTopExp('btnExpLong', captureLongPhoneScreenshot);
+      bindTopExp('btnExpGif', () => window.wxSimAPI.exportChatGif({ download: true }));
+      bindTopExp('btnExpVideo', () => window.wxSimAPI.recordChatVideo({ download: true }));
       document.getElementById('btnScreenshotSidebar').addEventListener('click', () => {
         document.getElementById('editorSidebar').classList.remove('mobile-open');
         setTimeout(capturePhoneScreenshot, 140);
@@ -4698,6 +5290,7 @@
           const msg = { id: uid('m'), type };
           if (sender !== undefined) msg.sender = sender;
           if (p.failed) msg.failed = true;
+          if (p.pauseMs !== undefined) msg.pauseMs = Math.max(200, Math.min(8000, Number(p.pauseMs) || 1000));
 
           if (type === 'text') {
             msg.content = String(p.content || '');
@@ -4786,6 +5379,16 @@
             msg.cardWxid = String(p.cardWxid || p.wxid || '');
             msg.cardAvatar = String(p.cardAvatar || p.avatar || PRESET_AVATARS.chenShixiong);
             msg.isOfficial = !!p.isOfficial;
+          } else if (type === 'channels') {
+            msg.title = String(p.title || '视频号精彩动态');
+            msg.author = String(p.author || '科研日常视频号');
+            if (p.authorAvatar) msg.authorAvatar = String(p.authorAvatar);
+            if (p.thumb || p.image) msg.thumb = String(p.thumb || p.image);
+          } else if (type === 'music') {
+            msg.title = String(p.title || '晴天');
+            msg.artist = String(p.artist || p.desc || '周杰伦');
+            msg.sourceName = String(p.sourceName || 'QQ音乐');
+            if (p.thumb || p.image) msg.thumb = String(p.thumb || p.image);
           } else {
             return { ok: false, error: 'Unsupported message type: ' + type };
           }
@@ -4866,6 +5469,9 @@
           ['unread', 'groupCount', 'unreadJumpCount'].forEach(k => {
             if (p[k] !== undefined) chat[k] = Number(p[k]) || 0;
           });
+          if (p.groupNotice !== undefined) {
+            chat.groupNotice = p.groupNotice ? Object.assign({ show: true, author: '群主', time: '刚刚' }, p.groupNotice) : null;
+          }
           saveState(); renderAll();
           return { ok: true, chat };
         },
@@ -4885,6 +5491,11 @@
               if (p.ui[k] !== undefined) state.ui[k] = !!p.ui[k];
             });
           }
+          if (p.privacyMask && typeof p.privacyMask === 'object') {
+            state.privacyMask = Object.assign(state.privacyMask || {}, p.privacyMask);
+          }
+          if (p.deviceStyle !== undefined) state.deviceStyle = String(p.deviceStyle || 'none');
+          if (p.topBanner !== undefined) state.ui.topBanner = p.topBanner ? Object.assign({ show: true, time: '现在' }, p.topBanner) : null;
           saveState(); renderAll();
           return { ok: true, theme: state.theme, fontSize: state.fontSize, statusBar: state.statusBar, ui: { showPlusDrawer: state.ui.showPlusDrawer, showEmojiDrawer: state.ui.showEmojiDrawer, showHeaderMenu: state.ui.showHeaderMenu } };
         },
@@ -4990,6 +5601,22 @@
           } else if (dtype === 'chatrecord') {
             state.ui.detailPayload = payload;
             state.ui.subView = 'chatrecordDetail';
+          } else if (dtype === 'lockscreen') {
+            state.ui.detailPayload = payload;
+            state.ui.subView = 'lockscreen';
+          } else if (dtype === 'callscreen' || dtype === 'call') {
+            state.ui.detailPayload = payload;
+            state.ui.subView = 'callScreen';
+          } else if (dtype === 'chatsearch' || dtype === 'search') {
+            state.ui.detailPayload = payload;
+            state.ui.subView = 'chatSearch';
+          } else if (dtype === 'groupnotice') {
+            const c = resolveChat(p.chatId || p.name) || getActiveChat();
+            if (c) {
+              c.groupNotice = { show: p.show !== false, text: String(p.text || '请大家今晚22:00前提交最终版材料。'), author: String(p.author || '王老师(导)'), time: String(p.time || '刚刚') };
+              state.ui.activeChatId = c.id;
+              state.ui.subView = 'chat';
+            }
           } else {
             return { ok: false, error: 'Unsupported detail type: ' + dtype + ' (use redpacket|transfer|bill|wallet|profile|chatrecord)' };
           }
@@ -5210,7 +5837,7 @@
               renderPhone();
               playPop(m.sender && m.sender !== 'me');
               await snapToCanvas();
-              await new Promise(r => setTimeout(r, intervalMs));
+              await new Promise(r => setTimeout(r, (m.pauseMs && Number(m.pauseMs) > 0) ? Number(m.pauseMs) : intervalMs));
             }
             await new Promise(r => setTimeout(r, 500));
             recorder.stop();
@@ -5236,6 +5863,284 @@
             chat.messages = origMsgs;
             chat.typing = origTyping;
             if (audioCtx) { try { audioCtx.close(); } catch (_) {} }
+            renderAll();
+            this.restoreAfterCapture(prep.prevClean);
+          }
+        },
+
+
+        undo() {
+          if (HISTORY_UNDO.length < 2) return { ok: false, error: 'Nothing to undo' };
+          const cur = HISTORY_UNDO.pop();
+          HISTORY_REDO.push(cur);
+          const prev = JSON.parse(HISTORY_UNDO[HISTORY_UNDO.length - 1]);
+          _isApplyingHistory = true;
+          try {
+            Object.assign(state, prev);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+          } finally { _isApplyingHistory = false; }
+          return { ok: true, undoRemaining: HISTORY_UNDO.length - 1, redoRemaining: HISTORY_REDO.length };
+        },
+        redo() {
+          if (!HISTORY_REDO.length) return { ok: false, error: 'Nothing to redo' };
+          const nextStr = HISTORY_REDO.pop();
+          HISTORY_UNDO.push(nextStr);
+          const next = JSON.parse(nextStr);
+          _isApplyingHistory = true;
+          try {
+            Object.assign(state, next);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+          } finally { _isApplyingHistory = false; }
+          return { ok: true, undoRemaining: HISTORY_UNDO.length - 1, redoRemaining: HISTORY_REDO.length };
+        },
+        autoTimestamps(params) {
+          const p = params || {};
+          const chat = resolveChat(p.chatId || p.name) || getActiveChat();
+          if (!chat) return { ok: false, error: 'Chat not found' };
+          const everyN = Math.max(1, Number(p.everyN) || 3);
+          const stepMin = Math.max(1, Number(p.stepMinutes) || 2);
+          const startStr = String(p.startTime || state.statusBar.time || '20:00');
+          const mTime = startStr.match(/(\d{1,2}):(\d{2})/);
+          let totalMin = mTime ? (Number(mTime[1]) * 60 + Number(mTime[2])) : (20 * 60);
+          const baseMsgs = p.replaceExisting !== false ? chat.messages.filter(x => x.type !== 'time') : chat.messages.slice();
+          const out = [];
+          const fmt = (mins) => {
+            const h = Math.floor((mins % 1440) / 60);
+            const mn = mins % 60;
+            return String(h).padStart(2, '0') + ':' + String(mn).padStart(2, '0');
+          };
+          let inserted = 0;
+          for (let i = 0; i < baseMsgs.length; i++) {
+            if (i % everyN === 0) {
+              out.push({ id: uid('m'), type: 'time', content: fmt(totalMin) });
+              totalMin += stepMin;
+              inserted++;
+            }
+            out.push(baseMsgs[i]);
+          }
+          chat.messages = out;
+          saveState(); renderAll();
+          return { ok: true, inserted, totalMessages: out.length };
+        },
+        saveSlot(slotNum, label) {
+          const n = Math.max(1, Math.min(8, Number(slotNum) || 1));
+          const exp = this.exportScene();
+          exp.label = label || (`场景槽位 ${n}`);
+          localStorage.setItem('wx_sim_slot_' + n, JSON.stringify(exp));
+          return { ok: true, slot: n, label: exp.label };
+        },
+        loadSlot(slotNum) {
+          const n = Math.max(1, Math.min(8, Number(slotNum) || 1));
+          const raw = localStorage.getItem('wx_sim_slot_' + n);
+          if (!raw) return { ok: false, error: 'Slot ' + n + ' is empty' };
+          return this.importScene(JSON.parse(raw));
+        },
+        listSlots() {
+          const slots = [];
+          for (let n = 1; n <= 4; n++) {
+            const raw = localStorage.getItem('wx_sim_slot_' + n);
+            if (raw) {
+              try {
+                const parsed = JSON.parse(raw);
+                slots.push({ slot: n, saved: true, label: parsed.label || ('槽位 ' + n), exportedAt: parsed.exportedAt || '' });
+              } catch (_) { slots.push({ slot: n, saved: false }); }
+            } else {
+              slots.push({ slot: n, saved: false });
+            }
+          }
+          return { ok: true, slots };
+        },
+        parseFreeText(params) {
+          const p = params || {};
+          const raw = String(p.text || '').trim();
+          const chat = resolveChat(p.chatId || p.chatName) || getActiveChat();
+          if (!chat) return { ok: false, error: 'No active chat' };
+          if (!raw) return { ok: false, error: 'Empty text' };
+          if (p.clearFirst) chat.messages = [];
+          const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+          let curSender = 'other';
+          const added = [];
+          for (const line of lines) {
+            // Pattern A: WeChat copy header "张三 20:15" or "2026-11-29 20:15"
+            const hdr = line.match(/^([^:：]{1,16})\s+(\d{1,2}:\d{2}(?::\d{2})?)$/);
+            if (hdr) {
+              curSender = resolveSender(chat, hdr[1].trim());
+              const tm = { id: uid('m'), type: 'time', content: hdr[2].slice(0, 5) };
+              chat.messages.push(tm); added.push(tm);
+              continue;
+            }
+            // Pattern B: "时间: 20:15" or "系统: xxx"
+            const sysM = line.match(/^(时间|系统|撤回)[:：]\s*(.+)$/);
+            if (sysM) {
+              const t = sysM[1] === '时间' ? 'time' : (sysM[1] === '撤回' ? 'recall' : 'system');
+              const m = { id: uid('m'), type: t, content: sysM[2].trim() };
+              chat.messages.push(m); added.push(m);
+              continue;
+            }
+            // Pattern C: "人名: 内容"
+            const kv = line.match(/^([^:：]{1,16})[:：]\s*(.+)$/);
+            if (kv) {
+              const who = kv[1].trim();
+              curSender = (who === '我' || who === 'me') ? 'me' : resolveSender(chat, who);
+              const m = { id: uid('m'), type: 'text', sender: curSender, content: kv[2].trim() };
+              chat.messages.push(m); added.push(m);
+              continue;
+            }
+            // Pattern D: Novel quote 「内容」张三说
+            const nov = line.match(/^[「“"](.+?)[」”"]\s*([^，。\s]{1,10})?(?:说|道|问|回)?/);
+            if (nov) {
+              if (nov[2]) curSender = (nov[2] === '我') ? 'me' : resolveSender(chat, nov[2]);
+              const m = { id: uid('m'), type: 'text', sender: curSender, content: nov[1].trim() };
+              chat.messages.push(m); added.push(m);
+              continue;
+            }
+            // Fallback: use current sender and alternate
+            const m = { id: uid('m'), type: 'text', sender: curSender, content: line };
+            chat.messages.push(m); added.push(m);
+            curSender = curSender === 'me' ? 'other' : 'me';
+          }
+          saveState(); renderAll();
+          return { ok: true, count: added.length, messages: added };
+        },
+        async exportChatGif(params) {
+          const p = params || {};
+          const chat = resolveChat(p.chatId || p.chatName) || getActiveChat();
+          if (!chat || !chat.messages.length) return { ok: false, error: 'No messages to export as GIF' };
+          if (typeof window.html2canvas !== 'function') return { ok: false, error: 'html2canvas not loaded' };
+          const startIdx = Math.max(0, Number(p.startIdx) || 0);
+          const endIdx = p.endIdx !== undefined ? Math.min(chat.messages.length, Number(p.endIdx)) : chat.messages.length;
+          const intervalMs = Math.max(300, Math.min(4000, Number(p.intervalMs) || 900));
+          const origMsgs = chat.messages.slice();
+          const prep = await this.prepareCleanCaptureRect();
+          const frame = document.getElementById('phoneFrame');
+          // Compact crisp mobile GIF dimensions (~320px wide for fast pure-JS encoding)
+          const gifW = Math.min(340, Math.round(prep.rect.width));
+          const gifH = Math.round(prep.rect.height * (gifW / prep.rect.width));
+
+          // Pure-JS GIF89a + LZW encoder (256-color 6x6x6 cube + 40-gray palette)
+          function encodeGif89a(frameList, w, h) {
+            const bytes = [];
+            const wStr = s => { for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i)); };
+            const w16 = v => { bytes.push(v & 0xFF, (v >> 8) & 0xFF); };
+            wStr('GIF89a'); w16(w); w16(h);
+            bytes.push(0xF7, 0, 0); // Global color table 256 colors
+            // Build 216-color cube + 40 grays
+            for (let r = 0; r < 6; r++) for (let g = 0; g < 6; g++) for (let b = 0; b < 6; b++) {
+              bytes.push(Math.round(r * 51), Math.round(g * 51), Math.round(b * 51));
+            }
+            for (let i = 0; i < 40; i++) {
+              const v = Math.round(i * 255 / 39);
+              bytes.push(v, v, v);
+            }
+            // NETSCAPE2.0 loop forever
+            bytes.push(0x21, 0xFF, 0x0B); wStr('NETSCAPE2.0'); bytes.push(3, 1, 0, 0, 0);
+
+            function lzwEncode(indices) {
+              const out = [];
+              let codeSize = 8;
+              const clearCode = 256, eoiCode = 257;
+              let curBits = 0, curVal = 0;
+              const emit = (code, bits) => {
+                curVal |= (code << curBits);
+                curBits += bits;
+                while (curBits >= 8) { out.push(curVal & 0xFF); curVal >>= 8; curBits -= 8; }
+              };
+              let dict = new Map();
+              let nextCode = 258, curSize = 9;
+              emit(clearCode, curSize);
+              let prefix = indices[0];
+              for (let i = 1; i < indices.length; i++) {
+                const k = indices[i];
+                const key = (prefix << 8) | k;
+                const hit = dict.get(key);
+                if (hit !== undefined) {
+                  prefix = hit;
+                } else {
+                  emit(prefix, curSize);
+                  if (nextCode < 4096) {
+                    dict.set(key, nextCode++);
+                    if (nextCode > (1 << curSize) && curSize < 12) curSize++;
+                  } else {
+                    emit(clearCode, curSize);
+                    dict = new Map();
+                    nextCode = 258; curSize = 9;
+                  }
+                  prefix = k;
+                }
+              }
+              emit(prefix, curSize);
+              emit(eoiCode, curSize);
+              if (curBits > 0) out.push(curVal & 0xFF);
+              return out;
+            }
+
+            for (const fr of frameList) {
+              const delayCs = Math.max(10, Math.round((fr.delayMs || 900) / 10));
+              bytes.push(0x21, 0xF9, 4, 0, delayCs & 0xFF, (delayCs >> 8) & 0xFF, 0, 0);
+              bytes.push(0x2C); w16(0); w16(0); w16(w); w16(h); bytes.push(0);
+              bytes.push(8); // LZW min code size
+              const lzw = lzwEncode(fr.indices);
+              for (let pos = 0; pos < lzw.length; pos += 255) {
+                const chunk = lzw.slice(pos, pos + 255);
+                bytes.push(chunk.length);
+                for (let j = 0; j < chunk.length; j++) bytes.push(chunk[j]);
+              }
+              bytes.push(0);
+            }
+            bytes.push(0x3B);
+            return new Uint8Array(bytes);
+          }
+
+          const tmpCv = document.createElement('canvas');
+          tmpCv.width = gifW; tmpCv.height = gifH;
+          const tCtx = tmpCv.getContext('2d', { willReadFrequently: true });
+          const frames = [];
+          try {
+            if (p.download) showToast('正在生成动态 GIF，请稍候...');
+            chat.messages = origMsgs.slice(0, startIdx);
+            for (let i = startIdx; i < endIdx; i++) {
+              chat.messages.push(origMsgs[i]);
+              renderPhone();
+              await new Promise(r => setTimeout(r, 60));
+              const c = await window.html2canvas(frame, {
+                useCORS: true, allowTaint: true, backgroundColor: null,
+                x: 0, y: 0, scrollX: 0, scrollY: 0,
+                width: Math.round(prep.rect.width), height: Math.round(prep.rect.height),
+                scale: 1, logging: false
+              });
+              tCtx.clearRect(0, 0, gifW, gifH);
+              tCtx.drawImage(c, 0, 0, gifW, gifH);
+              const rgba = tCtx.getImageData(0, 0, gifW, gifH).data;
+              const indices = new Uint8Array(gifW * gifH);
+              for (let px = 0, k = 0; px < rgba.length; px += 4, k++) {
+                const r = rgba[px], g = rgba[px + 1], b = rgba[px + 2];
+                if (Math.abs(r - g) < 8 && Math.abs(g - b) < 8) {
+                  indices[k] = 216 + Math.min(39, Math.round(r * 39 / 255));
+                } else {
+                  indices[k] = Math.round(r / 51) * 36 + Math.round(g / 51) * 6 + Math.round(b / 51);
+                }
+              }
+              const dMs = (origMsgs[i].pauseMs && Number(origMsgs[i].pauseMs) > 0) ? Number(origMsgs[i].pauseMs) : intervalMs;
+              frames.push({ indices, delayMs: i === endIdx - 1 ? dMs + 800 : dMs });
+            }
+            const gifBytes = encodeGif89a(frames, gifW, gifH);
+            const blob = new Blob([gifBytes], { type: 'image/gif' });
+            const base64 = await new Promise((res, rej) => {
+              const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob);
+            });
+            if (p.download) {
+              const d = new Date();
+              const pad = n => String(n).padStart(2, '0');
+              const fn = `微信动态片段_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.gif`;
+              const a = document.createElement('a'); a.href = base64; a.download = fn;
+              document.body.appendChild(a); a.click(); document.body.removeChild(a);
+              showToast('动态 GIF 已导出');
+            }
+            return { ok: true, mimeType: 'image/gif', width: gifW, height: gifH, frames: frames.length, bytes: blob.size, base64 };
+          } finally {
+            chat.messages = origMsgs;
             renderAll();
             this.restoreAfterCapture(prep.prevClean);
           }
@@ -5309,6 +6214,14 @@
             else if (action === 'exportScene') result = window.wxSimAPI.exportScene();
             else if (action === 'importScene') result = window.wxSimAPI.importScene(payload);
             else if (action === 'recordChatVideo') result = await window.wxSimAPI.recordChatVideo(payload);
+            else if (action === 'exportChatGif') result = await window.wxSimAPI.exportChatGif(payload);
+            else if (action === 'undo') result = window.wxSimAPI.undo();
+            else if (action === 'redo') result = window.wxSimAPI.redo();
+            else if (action === 'autoTimestamps') result = window.wxSimAPI.autoTimestamps(payload);
+            else if (action === 'saveSlot') result = window.wxSimAPI.saveSlot(payload && payload.slot, payload && payload.label);
+            else if (action === 'loadSlot') result = window.wxSimAPI.loadSlot(payload && payload.slot);
+            else if (action === 'listSlots') result = window.wxSimAPI.listSlots();
+            else if (action === 'parseFreeText') result = window.wxSimAPI.parseFreeText(payload);
             else if (action === 'getState') result = window.wxSimAPI.getState();
             else if (action === 'createChat') result = window.wxSimAPI.createChat(payload);
             else if (action === 'selectChat') result = window.wxSimAPI.selectChat(payload);
@@ -5336,6 +6249,20 @@
         });
       }
 
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          const r = window.wxSimAPI.undo();
+          if (r.ok) showToast('已撤销 (Ctrl+Z)');
+        } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+          e.preventDefault();
+          const r = window.wxSimAPI.redo();
+          if (r.ok) showToast('已重做 (Ctrl+Y)');
+        }
+      });
+      pushHistorySnapshot();
       renderAll();
     })();
   </script>

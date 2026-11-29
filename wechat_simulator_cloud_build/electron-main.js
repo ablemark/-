@@ -69,7 +69,7 @@ function normalizeImageFields(obj) {
   if (!obj || typeof obj !== 'object') return obj;
   if (Array.isArray(obj)) return obj.map(normalizeImageFields);
   const copy = { ...obj };
-  ['avatar', 'src', 'wallpaperImg', 'image', 'thumb', 'cardAvatar', 'senderAvatar'].forEach(k => {
+  ['avatar', 'src', 'wallpaperImg', 'wallpaper', 'image', 'thumb', 'cardAvatar', 'senderAvatar', 'authorAvatar'].forEach(k => {
     if (copy[k]) copy[k] = maybeFileToDataUri(copy[k]);
   });
   if (copy.quote && typeof copy.quote === 'object') copy.quote = normalizeImageFields(copy.quote);
@@ -112,7 +112,7 @@ function sendJson(res, status, data) {
 function getApiDocs() {
   return {
     name: 'WeChat Simulator Local Agent API',
-    version: '2.0.0',
+    version: '3.0.0',
     baseUrl: `http://${API_HOST}:${API_PORT}`,
     endpoints: [
       { method: 'GET', path: '/api/health', desc: 'Check app status, theme, fontSize, activeChatId' },
@@ -144,7 +144,15 @@ function getApiDocs() {
       { method: 'POST', path: '/api/scene/import', desc: 'Import full scene JSON template and switch immediately', body: '{ scene: {...} }' },
       { method: 'POST', path: '/api/scene/run', desc: 'Execute a multi-step storyboard script and output all screenshots in one request', body: '{ steps: [{ action, ... }] }' },
       { method: 'POST', path: '/api/screenshot', desc: 'Capture clean mobile PNG screenshot (set fullScroll: true for full-conversation long screenshot)', body: '{ savePath?: "C:\\\\path\\\\out.png", fullScroll?: false, cssSize?: false }' },
-      { method: 'POST', path: '/api/video/record', desc: 'Record active chat playback as vertical WebM video with optional typing & pop sound', body: '{ chatId?, intervalMs?: 1000, typing?: true, sound?: true, savePath?: "C:\\\\path\\\\chat.webm" }' }
+      { method: 'POST', path: '/api/video/record', desc: 'Record active chat playback as vertical WebM video with optional typing & pop sound', body: '{ chatId?, intervalMs?: 1000, typing?: true, sound?: true, savePath?: "C:\\\\path\\\\chat.webm" }' },
+      { method: 'POST', path: '/api/video/gif', desc: 'Export active chat or message range as looping GIF89a animation', body: '{ chatId?, startIdx?, endIdx?, intervalMs?: 900, savePath?: "C:\\\\path\\\\clip.gif" }' },
+      { method: 'POST', path: '/api/messages/auto-time', desc: 'Auto-insert incrementing timestamps across active chat', body: '{ chatId?, startTime?: "20:00", everyN?: 3, stepMinutes?: 2, replaceExisting?: true }' },
+      { method: 'POST', path: '/api/text/parse', desc: 'Smart-parse pasted WeChat text or novel dialogue into chat messages', body: '{ chatId?, text, clearFirst?: false }' },
+      { method: 'POST', path: '/api/history/undo', desc: 'Undo last editing action' },
+      { method: 'POST', path: '/api/history/redo', desc: 'Redo previously undone action' },
+      { method: 'GET', path: '/api/slots', desc: 'List 4 local scene quick-switch slots' },
+      { method: 'POST', path: '/api/slots/save', desc: 'Save current scene to quick slot 1..4', body: '{ slot: 1, label?: "课题组" }' },
+      { method: 'POST', path: '/api/slots/load', desc: 'Load saved scene from quick slot 1..4', body: '{ slot: 1 }' }
     ]
   };
 }
@@ -469,6 +477,8 @@ function startApiServer() {
           else if (act === 'moments_publish') r = await sendToRenderer('postMoment', st);
           else if (act === 'moments_open') r = await sendToRenderer('openMoments', st);
           else if (act === 'open_detail') r = await sendToRenderer('openDetail', st);
+          else if (act === 'auto_time') r = await sendToRenderer('autoTimestamps', st);
+          else if (act === 'parse_text') r = await sendToRenderer('parseFreeText', st);
           else if (act === 'wait') {
             await new Promise(resWait => setTimeout(resWait, Math.max(0, Math.min(10000, Number(st.ms) || 150))));
             r = { ok: true, waitedMs: Number(st.ms) || 150 };
@@ -510,6 +520,59 @@ function startApiServer() {
           height: result.height,
           bytes: result.bytes,
           messageCount: result.messageCount,
+          savedPath,
+          base64: (body && body.omitBase64 && savedPath) ? undefined : result.base64
+        });
+      }
+
+      if (req.method === 'POST' && pathname === '/api/messages/auto-time') {
+        const body = await readJsonBody(req);
+        return sendJson(res, 200, await sendToRenderer('autoTimestamps', body));
+      }
+      if (req.method === 'POST' && pathname === '/api/text/parse') {
+        const body = await readJsonBody(req);
+        const result = await sendToRenderer('parseFreeText', body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+      if (req.method === 'POST' && pathname === '/api/history/undo') {
+        return sendJson(res, 200, await sendToRenderer('undo', {}));
+      }
+      if (req.method === 'POST' && pathname === '/api/history/redo') {
+        return sendJson(res, 200, await sendToRenderer('redo', {}));
+      }
+      if (req.method === 'GET' && pathname === '/api/slots') {
+        return sendJson(res, 200, await sendToRenderer('listSlots', {}));
+      }
+      if (req.method === 'POST' && pathname === '/api/slots/save') {
+        const body = await readJsonBody(req);
+        return sendJson(res, 200, await sendToRenderer('saveSlot', body));
+      }
+      if (req.method === 'POST' && pathname === '/api/slots/load') {
+        const body = await readJsonBody(req);
+        const result = await sendToRenderer('loadSlot', body);
+        return sendJson(res, result.ok ? 200 : 404, result);
+      }
+      if (req.method === 'POST' && pathname === '/api/video/gif') {
+        const body = await readJsonBody(req);
+        const result = await sendToRenderer('exportChatGif', body, 120000);
+        if (!result || !result.ok) {
+          return sendJson(res, 400, result || { ok: false, error: 'GIF export failed' });
+        }
+        let savedPath = null;
+        if (body && body.savePath && result.base64) {
+          const absPath = path.resolve(String(body.savePath));
+          fs.mkdirSync(path.dirname(absPath), { recursive: true });
+          const rawB64 = result.base64.split(',')[1];
+          fs.writeFileSync(absPath, Buffer.from(rawB64, 'base64'));
+          savedPath = absPath;
+        }
+        return sendJson(res, 200, {
+          ok: true,
+          mimeType: result.mimeType,
+          width: result.width,
+          height: result.height,
+          frames: result.frames,
+          bytes: result.bytes,
           savedPath,
           base64: (body && body.omitBase64 && savedPath) ? undefined : result.base64
         });

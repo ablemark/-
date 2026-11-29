@@ -602,3 +602,29 @@ Every single entry below has been **visually verified 1-to-1 against the exact b
 * 请求体：`{ chatId?, intervalMs?: 1000, typing?: true, sound?: true, savePath?: "C:\\out\\chat.webm", omitBase64?: true }`
 
 * 自动逐条播放当前对话、叠加「对方正在输入…」停顿与微信提示音，导出 2× 清晰度竖屏 `.webm` 视频。
+
+---
+
+## 10. v3.0 新增原生场景、后期打码与动图导出接口
+
+- **视频号与音乐卡片 (`POST /api/messages`)**：
+  - `type: "channels"`：`{ sender, title, author, authorAvatar?, thumb?, pauseMs? }`
+  - `type: "music"`：`{ sender, title, artist, sourceName?: "QQ音乐", thumb?, pauseMs? }`
+  - 任意消息均支持 `pauseMs`（如 `2500`）控制录屏与 GIF 导出时的单条停留时长。
+- **锁屏推送 / 通话中 / 记录搜索 / 群公告 (`POST /api/detail/open`)**：
+  - `type: "lockscreen"`：`{ time?: "22:48", date?: "11月29日 星期日", wallpaper?, notifications: [{ title, text, time }] }`
+  - `type: "callScreen"`：`{ name?, avatar?, callType?: "voice"|"video", status?: "connected"|"ringing"|"calling", duration?: "08:26" }`
+  - `type: "chatSearch"`：`{ chatId?, query: "关键词" }`
+  - `type: "groupNotice"`：`{ chatId?, author?, time?, text, show?: true }`
+- **隐私打码、机型外观与顶部悬浮推送 (`PATCH /api/appearance`)**：
+  - `privacyMask: { avatars: true, names: true, numbers: true }`
+  - `deviceStyle: "island" | "punchhole" | "classic" | "none"`
+  - `topBanner: { show: true, title: "王老师(导)", text: "收到新消息", time: "现在" }`（传 `null` 关闭）
+- **时间戳自动递增 & 自由文本解析 & 撤销重做**：
+  - `POST /api/messages/auto-time`：`{ startTime?: "20:00", everyN?: 3, stepMinutes?: 2, replaceExisting?: true }`
+  - `POST /api/text/parse`：`{ text: "张三 20:15\n今晚开会\n我: 收到", clearFirst?: false }`
+  - `POST /api/history/undo` / `POST /api/history/redo`（界面端支持 `Ctrl+Z` / `Ctrl+Y` 与消息拖拽排序）
+- **多场景快捷槽位（1–4）**：
+  - `GET /api/slots`、`POST /api/slots/save` (`{ slot: 1, label }`)、`POST /api/slots/load` (`{ slot: 1 }`)
+- **动态 GIF 导出 (`POST /api/video/gif`)**：
+  - `{ chatId?, startIdx?: 0, endIdx?, intervalMs?: 900, savePath?: "C:\\out\\clip.gif", omitBase64?: true }`
