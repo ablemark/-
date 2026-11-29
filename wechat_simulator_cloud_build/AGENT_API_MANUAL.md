@@ -21,6 +21,7 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
 | `GET` | `/api/health` | Verify app is running; returns `theme`, `fontSize`, `activeChatId`, `chatCount`, `apiPort`. | 
 | `GET` | `/api/docs` | Return JSON list of all endpoints. | 
 | `GET` | `/api/state` | Return `me`, `statusBar`, `theme`, `fontSize`, `chats` summary, `activeChat` (with messages), and `emojiCodes`. | 
+| `GET` | `/api/emojis` | 查询/校验内置 109 个微信小黄脸表情映射（支持 `?q=流泪`、`?index=5`、`?includeData=1` 返回独立 PNG base64） |
 | `GET` | `/api/stickers` | Return metadata catalog (`index`, `category`, `desc`, `tags`) for all 100 built-in stickers. Supports optional `?q=keyword` search (e.g. `/api/stickers?q=奶龙`). | 
 
 ### 2.2 Chat & Navigation Management

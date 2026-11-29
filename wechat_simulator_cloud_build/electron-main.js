@@ -116,6 +116,7 @@ function getApiDocs() {
       { method: 'GET', path: '/api/docs', desc: 'Return this machine-readable API schema' },
       { method: 'GET', path: '/api/state', desc: 'Get full simulator state, chats, members, and active messages' },
       { method: 'GET', path: '/api/stickers', desc: 'List or search built-in 100 stickers by keyword (?q=奶龙)', query: '?q=keyword' },
+      { method: 'GET', path: '/api/emojis', desc: 'List or verify built-in 109 inline WeChat emojis (?q=流泪, ?index=5, ?includeData=1)', query: '?q=&index=&includeData=1' },
       { method: 'POST', path: '/api/chats', desc: 'Create single chat or group chat', body: '{ name, isGroup?, groupCount?, avatar?, members? }' },
       { method: 'POST', path: '/api/chats/select', desc: 'Switch active chat or tab', body: '{ chatId? | name? | tab? }' },
       { method: 'POST', path: '/api/chats/clear', desc: 'Clear all messages in a chat', body: '{ chatId? | name? }' },
@@ -166,6 +167,13 @@ function startApiServer() {
       if (req.method === 'GET' && pathname === '/api/stickers') {
         const q = urlObj.searchParams.get('q') || '';
         const result = await sendToRenderer('getStickers', { q });
+        return sendJson(res, 200, result);
+      }
+      if (req.method === 'GET' && pathname === '/api/emojis') {
+        const q = urlObj.searchParams.get('q') || '';
+        const index = urlObj.searchParams.get('index');
+        const includeData = urlObj.searchParams.get('includeData') === '1' || urlObj.searchParams.get('includeData') === 'true';
+        const result = await sendToRenderer('getEmojis', { q, index, includeData });
         return sendJson(res, 200, result);
       }
       if (req.method === 'POST' && pathname === '/api/chats') {
