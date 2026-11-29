@@ -188,17 +188,61 @@
       transition: transform 0.25s ease;
     }
 
+    :root {
+      --wx-sticker-max: 122px;
+      --wx-img-max-w: 156px;
+      --wx-img-max-h: 192px;
+      --wx-video-w: 138px;
+      --wx-video-h: 182px;
+      --wx-card-w: 222px;
+      --wx-pay-card-w: 212px;
+      --wx-card-media-h: 106px;
+      --wx-mp-media-h: 118px;
+      --wx-bubble-max: 76%;
+    }
+    .wx-msg-sticker { max-width: var(--wx-sticker-max); max-height: var(--wx-sticker-max); }
+    .wx-msg-sticker img { width: auto; height: auto; max-width: var(--wx-sticker-max); max-height: var(--wx-sticker-max); object-fit: contain; display: block; }
+    .wx-msg-image { max-width: var(--wx-img-max-w); }
+    .wx-msg-image img { width: auto; height: auto; max-width: var(--wx-img-max-w); max-height: var(--wx-img-max-h); object-fit: cover; display: block; }
+    .wx-msg-video { width: var(--wx-video-w); height: var(--wx-video-h); }
+    .wx-msg-card { width: var(--wx-card-w); max-width: 66vw; }
+    .wx-msg-pay-card { width: var(--wx-pay-card-w); max-width: 64vw; }
+    .wx-msg-bubble-wrap { max-width: var(--wx-bubble-max); }
+    .wx-card-map-h { height: var(--wx-card-media-h); }
+    .wx-card-mp-h { height: var(--wx-mp-media-h); }
+
     @media (max-width: 860px) {
+      :root {
+        --wx-sticker-max: 102px;
+        --wx-img-max-w: 136px;
+        --wx-img-max-h: 168px;
+        --wx-video-w: 120px;
+        --wx-video-h: 158px;
+        --wx-card-w: min(206px, 62vw);
+        --wx-pay-card-w: min(198px, 60vw);
+        --wx-card-media-h: 90px;
+        --wx-mp-media-h: 100px;
+        --wx-bubble-max: 72%;
+      }
       .phone-stage {
         padding: 0;
+        width: 100vw;
+        height: 100dvh;
       }
       .phone-frame {
+        width: 100%;
+        height: 100%;
         max-width: 100%;
-        max-height: 100%;
+        max-height: 100dvh;
         border-radius: 0;
         box-shadow: none;
+        box-sizing: border-box;
         padding-top: env(safe-area-inset-top, 0px);
         padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .phone-frame.capturing-screenshot {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
       }
       .editor-sidebar {
         position: fixed;
@@ -690,6 +734,7 @@
         let escaped = escapeHtml(raw);
         if (!isPreview) {
           escaped = escaped.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+|[\w.-]+@[\w.-]+\.[a-zA-Z]{2,}|\b1[3-9]\d{9}\b)/g, '<span style="color:var(--wx-link);">$1</span>');
+          escaped = escaped.replace(/(^|[\s，。！？,!?])(@[^\s<，。！？,!?]{1,18})/g, '$1<span style="color:var(--wx-link);">$2</span>');
         }
         const EMOJI_ALIASES = {
           '[笑哭]': '[破涕为笑]', '[哭笑]': '[破涕为笑]', '[doge]': '[旺柴]', '[狗头]': '[旺柴]',
@@ -1334,8 +1379,11 @@
         if (m.type === 'time') {
           return `<div data-edit-msg="${m.id}" class="msg-editable flex justify-center my-3"><span class="text-[11.5px] px-2 py-0.5 rounded" style="color:${isDarkWall ? 'rgba(255,255,255,0.72)' : 'var(--wx-time-text)'};background:${isDarkWall ? 'rgba(0,0,0,0.2)' : 'var(--wx-time-bg)'};">${escapeHtml(m.content)}</span></div>`;
         }
-        if (m.type === 'system') {
-          return `<div data-edit-msg="${m.id}" class="msg-editable flex justify-center my-2.5 px-6"><span class="text-[12px] text-center leading-relaxed" style="color:${isDarkWall ? 'rgba(255,255,255,0.72)' : 'var(--wx-sys-text)'};">${escapeHtml(m.content)}</span></div>`;
+        if (m.type === 'system' || m.type === 'recall') {
+          const isRecall = m.type === 'recall' || !!m.reEdit;
+          const sysText = m.content || (isRecall ? '你撤回了一条消息' : '');
+          const reEditHtml = isRecall ? ` <span style="color:var(--wx-link);" class="ml-1">重新编辑</span>` : '';
+          return `<div data-edit-msg="${m.id}" class="msg-editable flex justify-center my-2.5 px-6"><span class="text-[12px] text-center leading-relaxed" style="color:${isDarkWall ? 'rgba(255,255,255,0.72)' : 'var(--wx-sys-text)'};">${escapeHtml(sysText)}${reEditHtml}</span></div>`;
         }
 
         const isMe = m.sender === 'me';
@@ -1356,11 +1404,11 @@
 
         let contentHtml = '';
         if (m.type === 'text') {
-          contentHtml = `<div data-edit-msg="${m.id}" class="msg-editable ${isMe ? 'bubble-me' : 'bubble-other'} px-3 py-2 leading-[1.42] max-w-[78%]" style="font-size:var(--wx-font-size); shadow-[0_0.5px_1px_rgba(0,0,0,0.08)]">${renderRichText(m.content, false)}</div>`;
+          contentHtml = `<div data-edit-msg="${m.id}" class="msg-editable ${isMe ? 'bubble-me' : 'bubble-other'} wx-msg-bubble-wrap px-3 py-2 leading-[1.42]" style="font-size:var(--wx-font-size); shadow-[0_0.5px_1px_rgba(0,0,0,0.08)]">${renderRichText(m.content, false)}</div>`;
         } else if (m.type === 'sticker') {
-          contentHtml = `<div data-edit-msg="${m.id}" class="msg-editable max-w-[144px] rounded-[4px] overflow-hidden"><img src="${escapeHtml(m.src || DEFAULT_STICKERS[0])}" alt="表情包" class="w-full h-auto max-h-[160px] object-contain block" /></div>`;
+          contentHtml = `<div data-edit-msg="${m.id}" class="msg-editable wx-msg-sticker rounded-[4px] overflow-hidden"><img src="${escapeHtml(m.src || DEFAULT_STICKERS[0])}" alt="表情包" /></div>`;
         } else if (m.type === 'image') {
-          contentHtml = `<div data-edit-msg="${m.id}" class="msg-editable rounded-[6px] overflow-hidden max-w-[168px] shadow-sm border border-black/10"><img src="${escapeHtml(m.src || PRESET_AVATARS.xiaoShimei)}" alt="图片" class="w-full h-auto max-h-[210px] object-cover block" /></div>`;
+          contentHtml = `<div data-edit-msg="${m.id}" class="msg-editable wx-msg-image rounded-[6px] overflow-hidden shadow-sm border border-black/10"><img src="${escapeHtml(m.src || PRESET_AVATARS.xiaoShimei)}" alt="图片" /></div>`;
         } else if (m.type === 'voice') {
           const dur = Math.max(1, Math.min(60, Number(m.duration) || 5));
           const widthPx = Math.min(198, 72 + dur * 3.1);
@@ -1378,7 +1426,7 @@
           const tailBg = claimed ? (state.theme === 'dark' ? '#B36B1A' : '#FCE1C3') : '#FA9D3B';
           const textOpacity = claimed ? (state.theme === 'dark' ? '0.56' : '0.88') : '1';
           const rpSvg = `<svg class="w-[32px] h-[36px] shrink-0" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="34" height="40" rx="3.2" fill="${claimed ? '#D8825D' : '#F04E42'}"/><path d="M1 12.5C8 18.5 28 18.5 35 12.5V4.2C35 2.4 33.6 1 31.8 1H4.2C2.4 1 1 2.4 1 4.2V12.5Z" fill="${claimed ? '#CC7550' : '#E34338'}"/><path d="M1 12.5C8 18.5 28 18.5 35 12.5" stroke="${claimed ? '#E5B484' : '#F6C86E'}" stroke-width="0.7" opacity="0.65"/><circle cx="18" cy="17.5" r="5.6" fill="${claimed ? '#ECC58D' : '#F8D470'}"/><text x="18" y="20.6" text-anchor="middle" fill="${claimed ? '#C46D4B' : '#E34338'}" font-size="8.2" font-weight="700" font-family="-apple-system,sans-serif">¥</text></svg>`;
-          contentHtml = `<div data-edit-msg="${m.id}" style="--card-tail-color:${tailBg};background:${bg};" class="msg-editable ${isMe ? 'card-me' : 'card-other'} w-[212px] max-w-[66vw] overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.08)]"><div class="px-3 pt-2.5 pb-2 flex items-center gap-2.5">${rpSvg}<div class="min-w-0 flex-1 text-white" style="opacity:${textOpacity};"><div class="text-[14.5px] font-medium truncate leading-snug">${escapeHtml(m.greeting || '恭喜发财，大吉大利')}</div>${claimed ? `<div class="text-[12px] mt-0.5 opacity-90">${escapeHtml(m.claimedText || '已被领完')}</div>` : ''}</div></div><div class="mx-3 h-[0.5px]" style="background:${claimed ? 'var(--wx-card-divider-done)' : 'var(--wx-card-divider)'};"></div><div class="px-3 py-1 text-[10.5px] flex items-center justify-between" style="color:${claimed ? 'var(--wx-card-foot-text-done)' : 'var(--wx-card-foot-text)'};"><span>微信红包</span></div></div>`;
+          contentHtml = `<div data-edit-msg="${m.id}" style="--card-tail-color:${tailBg};background:${bg};" class="msg-editable ${isMe ? 'card-me' : 'card-other'} wx-msg-pay-card overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.08)]"><div class="px-3 pt-2.5 pb-2 flex items-center gap-2.5">${rpSvg}<div class="min-w-0 flex-1 text-white" style="opacity:${textOpacity};"><div class="text-[14.5px] font-medium truncate leading-snug">${escapeHtml(m.greeting || '恭喜发财，大吉大利')}</div>${claimed ? `<div class="text-[12px] mt-0.5 opacity-90">${escapeHtml(m.claimedText || '已被领完')}</div>` : ''}</div></div><div class="mx-3 h-[0.5px]" style="background:${claimed ? 'var(--wx-card-divider-done)' : 'var(--wx-card-divider)'};"></div><div class="px-3 py-1 text-[10.5px] flex items-center justify-between" style="color:${claimed ? 'var(--wx-card-foot-text-done)' : 'var(--wx-card-foot-text)'};"><span>微信红包</span></div></div>`;
         } else if (m.type === 'transfer') {
           const received = !!m.received;
           const bg = received ? 'var(--wx-card-done)' : 'var(--wx-card-pending)';
@@ -1396,11 +1444,115 @@
           const tfIcon = received
             ? `<svg class="w-[34px] h-[34px] shrink-0" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="17.5" stroke="#FFFFFF" stroke-width="2"/><path d="M12.5 20.5L17.8 25.8L28.2 15.2" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
             : `<svg class="w-[34px] h-[34px] shrink-0" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="17.5" stroke="#FFFFFF" stroke-width="2"/><path d="M13 16.5H27M27 16.5L22.8 12.3" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 23.5H13M13 23.5L17.2 27.7" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-          contentHtml = `<div data-edit-msg="${m.id}" style="--card-tail-color:${tailBg};background:${bg};" class="msg-editable ${isMe ? 'card-me' : 'card-other'} w-[212px] max-w-[66vw] overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.08)]"><div class="px-3 pt-2.5 pb-2 flex items-center gap-2.5"><div style="opacity:${textOpacity};" class="shrink-0">${tfIcon}</div><div class="min-w-0 flex-1 text-white" style="opacity:${textOpacity};"><div class="text-[15px] font-semibold leading-snug tracking-tight truncate">${escapeHtml(mainTitle)}</div><div class="text-[12px] mt-0.5 truncate opacity-95">${escapeHtml(subTitle)}</div></div></div><div class="mx-3 h-[0.5px]" style="background:${received ? 'var(--wx-card-divider-done)' : 'var(--wx-card-divider)'};"></div><div class="px-3 py-1 text-[10.5px]" style="color:${received ? 'var(--wx-card-foot-text-done)' : 'var(--wx-card-foot-text)'};">微信转账</div></div>`;
+          contentHtml = `<div data-edit-msg="${m.id}" style="--card-tail-color:${tailBg};background:${bg};" class="msg-editable ${isMe ? 'card-me' : 'card-other'} wx-msg-pay-card overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.08)]"><div class="px-3 pt-2.5 pb-2 flex items-center gap-2.5"><div style="opacity:${textOpacity};" class="shrink-0">${tfIcon}</div><div class="min-w-0 flex-1 text-white" style="opacity:${textOpacity};"><div class="text-[15px] font-semibold leading-snug tracking-tight truncate">${escapeHtml(mainTitle)}</div><div class="text-[12px] mt-0.5 truncate opacity-95">${escapeHtml(subTitle)}</div></div></div><div class="mx-3 h-[0.5px]" style="background:${received ? 'var(--wx-card-divider-done)' : 'var(--wx-card-divider)'};"></div><div class="px-3 py-1 text-[10.5px]" style="color:${received ? 'var(--wx-card-foot-text-done)' : 'var(--wx-card-foot-text)'};">微信转账</div></div>`;
+        } else if (m.type === 'link' || m.type === 'miniprogram') {
+          const isMp = m.type === 'miniprogram' || !!m.isMiniProgram;
+          const cardBg = 'var(--wx-surface)';
+          if (isMp) {
+            const mpCover = m.thumb || m.image || '';
+            contentHtml = `<div data-edit-msg="${m.id}" style="--card-tail-color:${cardBg};background:${cardBg};color:var(--wx-text);border:0.5px solid var(--wx-border);" class="msg-editable ${isMe ? 'card-me' : 'card-other'} wx-msg-card overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
+              <div class="px-3 pt-2.5 pb-1.5 flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full bg-[#07C160] text-white text-[9px] font-bold flex items-center justify-center shrink-0">小</span>
+                <span class="text-[11.5px] truncate" style="color:var(--wx-subtext);">${escapeHtml(m.sourceName || '微信小程序')}</span>
+              </div>
+              <div class="px-3 pb-2 text-[14px] font-medium leading-snug line-clamp-2">${escapeHtml(m.title || '点击查看小程序内容')}</div>
+              <div class="px-3 pb-2.5">${mpCover ? `<img src="${escapeHtml(mpCover)}" alt="" class="w-full wx-card-mp-h object-cover rounded-[4px] block" />` : `<div class="w-full wx-card-mp-h rounded-[4px] flex flex-col items-center justify-center gap-1" style="background:linear-gradient(135deg,#07C16022,#3B82F622);"><svg class="w-8 h-8 opacity-60" style="color:#07C160;" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg><span class="text-[11px]" style="color:var(--wx-subtext);">${escapeHtml(m.desc || '小程序页面')}</span></div>`}</div>
+              <div class="mx-3 h-[0.5px]" style="background:var(--wx-divider);"></div>
+              <div class="px-3 py-1.5 text-[10.5px] flex items-center gap-1" style="color:var(--wx-subtext);"><svg class="w-3 h-3" style="color:#6C7CE7;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg><span>小程序</span></div>
+            </div>`;
+          } else {
+            const lkThumb = m.thumb || m.image || '';
+            contentHtml = `<div data-edit-msg="${m.id}" style="--card-tail-color:${cardBg};background:${cardBg};color:var(--wx-text);border:0.5px solid var(--wx-border);" class="msg-editable ${isMe ? 'card-me' : 'card-other'} wx-msg-card overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
+              <div class="px-3 pt-2.5 pb-2">
+                <div class="text-[14px] font-medium leading-[1.35] line-clamp-2 mb-1.5">${escapeHtml(m.title || '分享文章标题')}</div>
+                <div class="flex items-start gap-2">
+                  <div class="flex-1 min-w-0 text-[11.5px] leading-[1.38] line-clamp-3" style="color:var(--wx-subtext);">${escapeHtml(m.desc || '点击查看详细内容与全文摘要')}</div>
+                  ${lkThumb ? `<img src="${escapeHtml(lkThumb)}" alt="" class="w-[46px] h-[46px] rounded-[4px] object-cover shrink-0" />` : `<div class="w-[46px] h-[46px] rounded-[4px] shrink-0 flex items-center justify-center" style="background:var(--wx-inputbox);color:var(--wx-subtext);"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg></div>`}
+                </div>
+              </div>
+              <div class="mx-3 h-[0.5px]" style="background:var(--wx-divider);"></div>
+              <div class="px-3 py-1.5 text-[10.5px] truncate" style="color:var(--wx-subtext);">${escapeHtml(m.sourceName || '微信公众号')}</div>
+            </div>`;
+          }
+        } else if (m.type === 'file') {
+          const fname = m.fileName || m.title || '未命名文档.pdf';
+          const fsize = m.fileSize || '2.4 MB';
+          const ext = (m.fileExt || (fname.includes('.') ? fname.split('.').pop() : 'FILE')).toUpperCase().slice(0, 4);
+          const extColors = { PDF: '#E74C3C', DOC: '#2B6CB0', DOCX: '#2B6CB0', XLS: '#1E8449', XLSX: '#1E8449', CSV: '#1E8449', PPT: '#D35400', PPTX: '#D35400', ZIP: '#7D3C98', RAR: '#7D3C98', '7Z': '#7D3C98', MP4: '#2980B9', MOV: '#2980B9', TXT: '#64748B', MD: '#475569' };
+          const badgeCol = extColors[ext] || '#5B7083';
+          const cardBg = 'var(--wx-surface)';
+          contentHtml = `<div data-edit-msg="${m.id}" style="--card-tail-color:${cardBg};background:${cardBg};color:var(--wx-text);border:0.5px solid var(--wx-border);" class="msg-editable ${isMe ? 'card-me' : 'card-other'} wx-msg-card overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
+            <div class="px-3 py-2.5 flex items-start gap-2.5">
+              <div class="flex-1 min-w-0">
+                <div class="text-[14px] leading-[1.35] line-clamp-2 break-all">${escapeHtml(fname)}</div>
+                <div class="text-[11.5px] mt-1.5" style="color:var(--wx-subtext);">${escapeHtml(fsize)}</div>
+              </div>
+              <div class="w-[42px] h-[48px] rounded-[4px] shrink-0 flex flex-col items-center justify-center text-white font-bold relative overflow-hidden" style="background:${badgeCol};">
+                <div class="absolute top-0 right-0 w-3 h-3 bg-white/30 rounded-bl-[3px]"></div>
+                <span class="text-[10.5px] tracking-tight mt-1">${escapeHtml(ext)}</span>
+              </div>
+            </div>
+            ${m.sourceName ? `<div class="mx-3 h-[0.5px]" style="background:var(--wx-divider);"></div><div class="px-3 py-1 text-[10.5px]" style="color:var(--wx-subtext);">${escapeHtml(m.sourceName)}</div>` : ''}
+          </div>`;
+        } else if (m.type === 'location') {
+          const cardBg = 'var(--wx-surface)';
+          const locThumb = m.thumb || m.image || '';
+          const svgMap = `<svg class="w-full wx-card-map-h block" viewBox="0 0 240 110" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="110" fill="#ECEAE2"/><path d="M0 32 L240 18 M0 78 L240 90 M68 0 L52 110 M162 0 L185 110" stroke="#FFFFFF" stroke-width="8"/><path d="M0 54 L240 52 M116 0 L122 110" stroke="#F8D978" stroke-width="6"/><rect x="14" y="4" width="44" height="22" rx="4" fill="#CBE7C0"/><rect x="178" y="34" width="52" height="36" rx="5" fill="#CBE7C0"/><path d="M12 96 Q75 82 140 102 T240 94" fill="none" stroke="#9ED2F6" stroke-width="8"/><circle cx="120" cy="53" r="14" fill="#FA5151" opacity="0.22"/><path d="M120 33C113.4 33 108 38.4 108 45C108 53.6 120 65 120 65C120 65 132 53.6 132 45C132 38.4 126.6 33 120 33Z" fill="#FA5151"/><circle cx="120" cy="45" r="4.2" fill="#FFFFFF"/></svg>`;
+          contentHtml = `<div data-edit-msg="${m.id}" style="--card-tail-color:${cardBg};background:${cardBg};color:var(--wx-text);border:0.5px solid var(--wx-border);" class="msg-editable ${isMe ? 'card-me' : 'card-other'} wx-msg-card overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
+            <div class="px-3 pt-2.5 pb-1.5">
+              <div class="text-[14px] font-medium truncate">${escapeHtml(m.title || '位置信息')}</div>
+              <div class="text-[11px] truncate mt-0.5" style="color:var(--wx-subtext);">${escapeHtml(m.address || '北京市海淀区中关村大街')}</div>
+            </div>
+            <div class="w-full overflow-hidden">${locThumb ? `<img src="${escapeHtml(locThumb)}" alt="位置" class="w-full wx-card-map-h object-cover block" />` : svgMap}</div>
+          </div>`;
+        } else if (m.type === 'video') {
+          const vThumb = m.thumb || m.image || m.src || '';
+          const vDur = m.duration || '0:15';
+          contentHtml = `<div data-edit-msg="${m.id}" class="msg-editable wx-msg-video rounded-[6px] overflow-hidden relative shadow-sm border border-black/15 bg-[#1B1E23]">
+            ${vThumb ? `<img src="${escapeHtml(vThumb)}" alt="视频" class="w-full h-full object-cover block" />` : `<div class="w-full h-full flex items-center justify-center" style="background:linear-gradient(160deg,#2C3440,#12151A);"></div>`}
+            <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+              <div class="w-11 h-11 rounded-full bg-black/45 border border-white/75 flex items-center justify-center">
+                <svg class="w-5 h-5 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </div>
+            </div>
+            <span class="absolute bottom-1.5 right-2 text-[11px] text-white font-medium drop-shadow">${escapeHtml(String(vDur))}</span>
+          </div>`;
+        } else if (m.type === 'chatrecord') {
+          const cardBg = 'var(--wx-surface)';
+          const items = Array.isArray(m.items) ? m.items : [{ sender: chat.name, text: '方案已经发群里了' }, { sender: state.me.name, text: '收到，马上看' }];
+          contentHtml = `<div data-edit-msg="${m.id}" style="--card-tail-color:${cardBg};background:${cardBg};color:var(--wx-text);border:0.5px solid var(--wx-border);" class="msg-editable ${isMe ? 'card-me' : 'card-other'} wx-msg-card overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
+            <div class="px-3 pt-2.5 pb-2">
+              <div class="text-[14px] font-medium truncate mb-1.5">${escapeHtml(m.title || '群聊的聊天记录')}</div>
+              <div class="space-y-0.5 text-[11.5px] leading-[1.4]" style="color:var(--wx-subtext);">
+                ${items.slice(0, 4).map(it => {
+                  const line = typeof it === 'string' ? it : `${it.sender || ''}: ${it.text || ''}`;
+                  return `<div class="truncate">${escapeHtml(line)}</div>`;
+                }).join('')}
+              </div>
+            </div>
+            <div class="mx-3 h-[0.5px]" style="background:var(--wx-divider);"></div>
+            <div class="px-3 py-1.5 text-[10.5px]" style="color:var(--wx-subtext);">聊天记录</div>
+          </div>`;
+        } else if (m.type === 'contact') {
+          const cardBg = 'var(--wx-surface)';
+          const cAv = m.cardAvatar || m.avatar || PRESET_AVATARS.chenShixiong;
+          const cName = m.cardName || m.name || '陈师兄';
+          const cWxid = m.cardWxid || m.wxid || '';
+          contentHtml = `<div data-edit-msg="${m.id}" style="--card-tail-color:${cardBg};background:${cardBg};color:var(--wx-text);border:0.5px solid var(--wx-border);" class="msg-editable ${isMe ? 'card-me' : 'card-other'} wx-msg-pay-card overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
+            <div class="px-3 py-2.5 flex items-center gap-2.5">
+              ${renderAvatarHtml(cAv, 'w-[42px] h-[42px]')}
+              <div class="min-w-0 flex-1">
+                <div class="text-[14.5px] font-medium truncate">${escapeHtml(cName)}</div>
+                ${cWxid ? `<div class="text-[11px] truncate mt-0.5" style="color:var(--wx-subtext);">${escapeHtml(cWxid)}</div>` : ''}
+              </div>
+            </div>
+            <div class="mx-3 h-[0.5px]" style="background:var(--wx-divider);"></div>
+            <div class="px-3 py-1 text-[10.5px]" style="color:var(--wx-subtext);">${m.isOfficial ? '公众号名片' : '个人名片'}</div>
+          </div>`;
         }
 
         const quoteHtml = m.quote
-          ? `<div class="mt-1 px-2.5 py-1 rounded-[4px] text-[11.5px] max-w-[232px] truncate" style="background:var(--wx-quote-bg);color:var(--wx-quote-text);">${escapeHtml(m.quote.sender)}: ${renderRichText(m.quote.text, true)}</div>`
+          ? `<div class="mt-1 px-2.5 py-1 rounded-[4px] text-[11.5px] max-w-[236px] flex items-center gap-1.5" style="background:var(--wx-quote-bg);color:var(--wx-quote-text);"><span class="truncate">${escapeHtml(m.quote.sender)}: ${renderRichText(m.quote.text, true)}</span>${m.quote.thumb ? `<img src="${escapeHtml(m.quote.thumb)}" alt="" class="w-5 h-5 rounded-[2px] object-cover shrink-0" />` : ''}</div>`
           : '';
 
         return `
@@ -1425,7 +1577,7 @@
         if (!chat) { state.ui.subView = null; return renderChatsListView(); }
         const totalUnread = getTotalUnread();
         const grpCount = chat.groupCount || ((chat.members ? chat.members.length : 0) + 1);
-        const titleText = chat.typing ? '对方正在输入...' : (chat.isGroup ? `${chat.name} (${grpCount})` : chat.name);
+        const titleText = chat.typingText ? String(chat.typingText) : (chat.typing ? '对方正在输入...' : (chat.isGroup ? `${chat.name} (${grpCount})` : chat.name));
 
         const wallBg = chat.wallpaper || 'var(--wx-chat-bg)';
         const wallStyle = chat.wallpaperImg
@@ -1456,11 +1608,19 @@
           </div>
 
           <!-- Chat Scroll Area -->
-          <div id="chatScrollArea" class="flex-1 overflow-y-auto wx-scroll px-3.5 py-2" style="${wallStyle}">
-            ${chat.messages.length === 0
-              ? `<div class="py-12 text-center text-xs opacity-60">暂无消息，请在下方输入发送或点击编辑面板添加</div>`
-              : chat.messages.map(m => renderMessageItemHtml(chat, m)).join('')
-            }
+          <div class="flex-1 relative overflow-hidden flex flex-col">
+            <div id="chatScrollArea" class="flex-1 overflow-y-auto wx-scroll px-3.5 py-2" style="${wallStyle}">
+              ${chat.messages.length === 0
+                ? `<div class="py-12 text-center text-xs opacity-60">暂无消息，请在下方输入发送或点击编辑面板添加</div>`
+                : chat.messages.map(m => renderMessageItemHtml(chat, m)).join('')
+              }
+            </div>
+            ${Number(chat.unreadJumpCount) > 0 ? `
+              <button type="button" id="btnUnreadJumpPill" class="absolute top-3 right-0 z-10 flex items-center gap-1 pl-3 pr-2.5 py-1.5 rounded-l-full shadow-md text-[12px] font-medium" style="background:var(--wx-surface);color:#07C160;border:0.5px solid var(--wx-border);border-right:none;">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                <span>${Number(chat.unreadJumpCount)}条新消息</span>
+              </button>
+            ` : ''}
           </div>
 
           ${replyMsg ? `
@@ -1562,7 +1722,7 @@
 
           <!-- Plus Feature Drawer -->
           ${state.ui.showPlusDrawer ? `
-            <div class="shrink-0 border-t p-4 grid grid-cols-4 gap-3.5 text-center text-[11px]" style="background:var(--wx-drawer);border-color:var(--wx-border);color:var(--wx-subtext);">
+            <div class="shrink-0 border-t p-3.5 grid grid-cols-4 gap-3 text-center text-[11px] max-h-[246px] overflow-y-auto wx-scroll" style="background:var(--wx-drawer);border-color:var(--wx-border);color:var(--wx-subtext);">
               ${[
                 ['image', '相册', '#E5E5E5', '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 19"/>'],
                 ['redpacket', '红包', '#EA5440', '<path d="M5 4a2 2 0 012-2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4zm7 5a2 2 0 100 4 2 2 0 000-4z"/>'],
@@ -1571,7 +1731,13 @@
                 ['call', '音视频通话', '#07C160', '<path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>'],
                 ['time', '时间戳', '#7D90A9', '<circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/>'],
                 ['recall', '撤回提示', '#7D90A9', '<path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 010 10H9M3 10l4-4M3 10l4 4"/>'],
-                ['pat', '拍一拍', '#7D90A9', '<path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0"/>']
+                ['pat', '拍一拍', '#7D90A9', '<path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0"/>'],
+                ['link', '链接/小程序', '#576B95', '<path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>'],
+                ['file', '文件', '#3B82F6', '<path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>'],
+                ['location', '位置', '#07C160', '<path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/>'],
+                ['video', '视频', '#FA9D3B', '<rect x="3" y="5" width="18" height="14" rx="2"/><path fill="currentColor" stroke="none" d="M10 9l5 3-5 3V9z"/>'],
+                ['chatrecord', '聊天记录', '#7D90A9', '<path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6z"/>'],
+                ['contact', '个人名片', '#3B82F6', '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path stroke-linecap="round" d="M14 10h4M14 14h3M6.5 16c.6-1.2 1.6-1.8 2.5-1.8s1.9.6 2.5 1.8"/>']
               ].map(([act, lbl, col, path]) => `
                 <button type="button" data-plus-act="${act}" class="flex flex-col items-center gap-1.5 active:opacity-70">
                   <div class="w-13 h-13 w-[52px] h-[52px] rounded-2xl flex items-center justify-center" style="background:var(--wx-inputbox);color:${col === '#E5E5E5' ? 'var(--wx-text)' : col};">
@@ -1972,6 +2138,184 @@
         `;
       }
 
+
+      /* ===================== SECONDARY VOUCHER / DETAIL VIEWS ===================== */
+      function renderRedPacketDetailView() {
+        const d = state.ui.detailPayload || {};
+        const senderName = d.senderName || state.me.name;
+        const senderAvatar = d.senderAvatar || state.me.avatar;
+        const greeting = d.greeting || '恭喜发财，大吉大利';
+        const amount = d.amount || '88.88';
+        const summary = d.summary || '3个红包共200.00元，18秒被抢光';
+        const recipients = Array.isArray(d.recipients) && d.recipients.length ? d.recipients : [
+          { name: state.me.name, avatar: state.me.avatar, time: '14:21:08', amount: amount, best: true },
+          { name: '陈师兄', avatar: PRESET_AVATARS.chenShixiong, time: '14:21:11', amount: '62.45', best: false },
+          { name: '小师妹', avatar: PRESET_AVATARS.xiaoShimei, time: '14:21:19', amount: '48.67', best: false }
+        ];
+        return `
+          <div class="flex-1 flex flex-col overflow-hidden" style="background:var(--wx-bg);color:var(--wx-text);">
+            <div class="shrink-0 relative overflow-hidden pb-6" style="background:#F25542;">
+              <div class="h-11 px-2.5 flex items-center justify-between text-[#FCE4B3]">
+                <button type="button" id="btnBackFromDetail" class="p-1 active:opacity-60"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
+                <span class="text-[15px] font-medium">红包详情</span>
+                <span class="w-7 text-right text-[18px] leading-none">···</span>
+              </div>
+              <div class="h-6 bg-transparent"></div>
+              <div class="absolute -bottom-8 left-[-10%] w-[120%] h-14 rounded-[100%]" style="background:var(--wx-surface);"></div>
+            </div>
+            <div class="flex-1 overflow-y-auto wx-scroll" style="background:var(--wx-surface);">
+              <div class="flex flex-col items-center pt-3 pb-5 px-6 border-b" style="border-color:var(--wx-divider);">
+                <div class="flex items-center gap-2 mb-1.5">
+                  ${renderAvatarHtml(senderAvatar, 'w-7 h-7')}
+                  <span class="text-[16px] font-semibold">${escapeHtml(senderName)}的红包</span>
+                  <span class="text-[10px] px-1 py-0.5 rounded bg-[#D9A75B] text-white font-semibold">拼</span>
+                </div>
+                <div class="text-[13px] mb-4" style="color:var(--wx-subtext);">${escapeHtml(greeting)}</div>
+                <div class="flex items-baseline gap-1 text-[#C89B54]">
+                  <span class="text-[44px] font-semibold tracking-tight leading-none">${escapeHtml(String(amount))}</span>
+                  <span class="text-[13px]">元</span>
+                </div>
+                <div class="text-[12px] mt-2 text-[#C89B54]">已存入零钱，可直接消费 &gt;</div>
+              </div>
+              <div class="px-4 py-2.5 text-[12px] border-b" style="color:var(--wx-subtext);border-color:var(--wx-divider);">${escapeHtml(summary)}</div>
+              <div class="divide-y" style="border-color:var(--wx-divider);">
+                ${recipients.map(r => `
+                  <div class="px-4 py-3 flex items-center gap-3" style="border-color:var(--wx-divider);">
+                    ${renderAvatarHtml(r.avatar || PRESET_AVATARS.xiaoShimei, 'w-10 h-10')}
+                    <div class="flex-1 min-w-0">
+                      <div class="text-[14.5px] font-medium truncate">${escapeHtml(r.name || '微信用户')}</div>
+                      <div class="text-[11.5px] mt-0.5" style="color:var(--wx-subtext);">${escapeHtml(r.time || '14:21')}</div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="text-[14.5px] font-medium">${escapeHtml(String(r.amount || '0.00'))}元</div>
+                      ${r.best ? `<div class="text-[11px] text-[#E6A23C] font-medium mt-0.5">👑 手气最佳</div>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderTransferDetailView() {
+        const d = state.ui.detailPayload || {};
+        const received = d.received !== false;
+        const amount = d.amount || '520.00';
+        const title = d.statusText || (received ? '已收钱' : '待确认收款');
+        const transferTime = d.transferTime || '2026年11月29日 14:15:32';
+        const receiveTime = d.receiveTime || '2026年11月29日 14:16:05';
+        const note = d.note || '';
+        return `
+          <div class="flex-1 flex flex-col overflow-hidden" style="background:var(--wx-surface);color:var(--wx-text);">
+            <div class="shrink-0 h-11 px-2.5 flex items-center justify-between">
+              <button type="button" id="btnBackFromDetail" class="p-1 active:opacity-60"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
+              <span class="w-7"></span>
+            </div>
+            <div class="flex-1 flex flex-col items-center px-6 pt-8 pb-6">
+              <div class="w-14 h-14 rounded-full flex items-center justify-center mb-4" style="background:${received ? '#07C160' : '#FA9D3B'};">
+                ${received
+                  ? `<svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
+                  : `<svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>`}
+              </div>
+              <div class="text-[16px] font-medium mb-2">${escapeHtml(title)}</div>
+              <div class="text-[40px] font-bold tracking-tight leading-none mb-2">¥${escapeHtml(String(amount))}</div>
+              <div class="text-[12.5px] mb-10" style="color:var(--wx-link);">${received ? '查看零钱' : '1天内未确认，将退还给对方'}</div>
+              <div class="w-full border-t pt-4 space-y-2.5 text-[12.5px]" style="border-color:var(--wx-divider);">
+                ${note ? `<div class="flex justify-between"><span style="color:var(--wx-subtext);">转账说明</span><span>${escapeHtml(note)}</span></div>` : ''}
+                <div class="flex justify-between"><span style="color:var(--wx-subtext);">转账时间</span><span>${escapeHtml(transferTime)}</span></div>
+                ${received ? `<div class="flex justify-between"><span style="color:var(--wx-subtext);">收钱时间</span><span>${escapeHtml(receiveTime)}</span></div>` : ''}
+              </div>
+              <div class="mt-auto text-[12px]" style="color:var(--wx-link);">常见问题</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBillDetailView() {
+        const d = state.ui.detailPayload || {};
+        const title = d.title || '微信转账-给王老师(导)';
+        const amount = d.amount || '-188.00';
+        const status = d.status || '支付成功';
+        const product = d.product || '转账/消费支出';
+        const merchant = d.merchant || title;
+        const payTime = d.payTime || '2026年11月29日 18:24:10';
+        const payMethod = d.payMethod || '零钱';
+        const orderId = d.orderId || '4200002491202611298841209341';
+        const avatar = d.avatar || PRESET_AVATARS.wangLaoshi;
+        return `
+          <div class="flex-1 flex flex-col overflow-hidden" style="background:var(--wx-bg);color:var(--wx-text);">
+            <div class="shrink-0 h-11 px-2.5 flex items-center justify-between border-b" style="background:var(--wx-surface);border-color:var(--wx-divider);">
+              <button type="button" id="btnBackFromDetail" class="p-1 active:opacity-60"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
+              <span class="text-[15px] font-medium">账单详情</span>
+              <span class="w-7 text-right text-[12px]" style="color:var(--wx-subtext);">全部账单</span>
+            </div>
+            <div class="flex-1 overflow-y-auto wx-scroll">
+              <div class="px-5 pt-7 pb-6 flex flex-col items-center" style="background:var(--wx-surface);">
+                ${renderAvatarHtml(avatar, 'w-12 h-12 rounded-full')}
+                <div class="text-[15px] mt-3 font-medium">${escapeHtml(title)}</div>
+                <div class="text-[36px] font-bold tracking-tight mt-2">${escapeHtml(String(amount))}</div>
+                <div class="w-full border-t mt-6 pt-4 space-y-3 text-[13px]" style="border-color:var(--wx-divider);">
+                  <div class="flex"><span class="w-20 shrink-0" style="color:var(--wx-subtext);">当前状态</span><span class="flex-1">${escapeHtml(status)}</span></div>
+                  <div class="flex"><span class="w-20 shrink-0" style="color:var(--wx-subtext);">商品</span><span class="flex-1">${escapeHtml(product)}</span></div>
+                  <div class="flex"><span class="w-20 shrink-0" style="color:var(--wx-subtext);">商户全称</span><span class="flex-1">${escapeHtml(merchant)}</span></div>
+                  <div class="flex"><span class="w-20 shrink-0" style="color:var(--wx-subtext);">支付时间</span><span class="flex-1">${escapeHtml(payTime)}</span></div>
+                  <div class="flex"><span class="w-20 shrink-0" style="color:var(--wx-subtext);">支付方式</span><span class="flex-1">${escapeHtml(payMethod)}</span></div>
+                  <div class="flex"><span class="w-20 shrink-0" style="color:var(--wx-subtext);">交易单号</span><span class="flex-1 break-all text-[12px]">${escapeHtml(orderId)}</span></div>
+                </div>
+              </div>
+              <div class="mt-2.5 px-5 py-3.5 flex items-center justify-between text-[13.5px]" style="background:var(--wx-surface);">
+                <span>对订单有疑惑</span>
+                <svg class="w-4 h-4 opacity-40" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderChatRecordDetailView() {
+        const d = state.ui.detailPayload || {};
+        const title = d.title || '群聊的聊天记录';
+        const dateRange = d.dateRange || '2026年11月29日';
+        const items = Array.isArray(d.items) && d.items.length ? d.items : [
+          { sender: '陈师兄', avatar: PRESET_AVATARS.chenShixiong, time: '10:12', text: '实验数据已经跑完了，晚点发群里' },
+          { sender: state.me.name, avatar: state.me.avatar, time: '10:15', text: '太好了，辛苦师兄！' }
+        ];
+        return `
+          <div class="flex-1 flex flex-col overflow-hidden" style="background:var(--wx-bg);color:var(--wx-text);">
+            <div class="shrink-0 h-11 px-2.5 flex items-center justify-between border-b" style="background:var(--wx-header);border-color:var(--wx-border);">
+              <button type="button" id="btnBackFromDetail" class="p-1 active:opacity-60"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
+              <span class="text-[15.5px] font-medium truncate max-w-[230px]">${escapeHtml(title)}</span>
+              <span class="w-7"></span>
+            </div>
+            <div class="flex-1 overflow-y-auto wx-scroll px-4 py-3" style="background:var(--wx-surface);">
+              <div class="flex items-center gap-3 mb-4 text-[11.5px]" style="color:var(--wx-subtext);">
+                <div class="flex-1 h-[0.5px]" style="background:var(--wx-divider);"></div>
+                <span>${escapeHtml(dateRange)}</span>
+                <div class="flex-1 h-[0.5px]" style="background:var(--wx-divider);"></div>
+              </div>
+              <div class="space-y-4">
+                ${items.map(it => {
+                  const obj = typeof it === 'string' ? { sender: '成员', text: it } : it;
+                  return `
+                    <div class="flex items-start gap-2.5 pb-3 border-b" style="border-color:var(--wx-divider);">
+                      ${renderAvatarHtml(obj.avatar || PRESET_AVATARS.chenShixiong, 'w-9 h-9')}
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between text-[12px] mb-1" style="color:var(--wx-subtext);">
+                          <span>${escapeHtml(obj.sender || '成员')}</span>
+                          <span>${escapeHtml(obj.time || '')}</span>
+                        </div>
+                        <div class="text-[14px] leading-relaxed break-words">${renderRichText(obj.text || '', false)}</div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       /* ===================== RENDER PHONE ===================== */
       function renderPhone() {
         renderStatusBar();
@@ -1985,6 +2329,10 @@
         else if (state.ui.subView === 'contactProfile') html = renderContactProfileView();
         else if (state.ui.subView === 'moments') html = renderMomentsView();
         else if (state.ui.subView === 'wallet') html = renderWalletView();
+        else if (state.ui.subView === 'redpacketDetail') html = renderRedPacketDetailView();
+        else if (state.ui.subView === 'transferDetail') html = renderTransferDetailView();
+        else if (state.ui.subView === 'billDetail') html = renderBillDetailView();
+        else if (state.ui.subView === 'chatrecordDetail') html = renderChatRecordDetailView();
         else {
           if (state.ui.tab === 'chats') html = renderChatsListView();
           else if (state.ui.tab === 'contacts') html = renderContactsView();
@@ -2212,6 +2560,7 @@
               <button type="button" id="modalDeleteMsg" class="py-2 rounded-lg bg-red-500/15 text-[#FA5151] font-medium">删除</button>
             </div>
 
+            ${['redpacket','transfer','chatrecord','contact'].includes(m.type) ? `<button type="button" id="modalOpenDetailPage" class="w-full py-2 rounded-lg text-xs font-medium" style="background:var(--wx-modal-input);color:#07C160;">打开对应的微信二级详情页（可截图）</button>` : ''}
             <button type="button" id="modalSaveBtn" class="w-full py-2.5 rounded-lg bg-[#07C160] text-white text-[15px] font-medium">保存修改</button>
           </div>
         `;
@@ -2248,6 +2597,16 @@
         root.querySelector('#modalDeleteMsg').onclick = () => {
           chat.messages.splice(idx, 1); saveState(); closePhoneModal(); renderAll(); showToast('已删除');
         };
+        const btnOpenDet = root.querySelector('#modalOpenDetailPage');
+        if (btnOpenDet) {
+          btnOpenDet.onclick = () => {
+            closePhoneModal();
+            if (m.type === 'redpacket') window.wxSimAPI.openDetail({ type: 'redpacket', messageId: m.id });
+            else if (m.type === 'transfer') window.wxSimAPI.openDetail({ type: 'transfer', messageId: m.id });
+            else if (m.type === 'chatrecord') window.wxSimAPI.openDetail({ type: 'chatrecord', messageId: m.id });
+            else if (m.type === 'contact') window.wxSimAPI.openDetail({ type: 'profile', chatId: chat.id, name: m.cardName, wxid: m.cardWxid, avatar: m.cardAvatar });
+          };
+        }
         root.querySelector('#modalSaveBtn').onclick = () => {
           if (m.type !== 'time' && m.type !== 'system') {
             m.sender = selectedSender;
@@ -2526,7 +2885,7 @@
           };
           return;
         }
-        const titles = { redpacket: '发微信红包', transfer: '发微信转账', voice: '发语音消息', call: '插入音视频通话', time: '插入时间戳', system: '插入系统提示' };
+        const titles = { redpacket: '发微信红包', transfer: '发微信转账', voice: '发语音消息', call: '插入音视频通话', time: '插入时间戳', system: '插入系统提示', link: '发链接 / 小程序卡片', file: '发文件卡片', location: '发位置卡片', video: '发视频消息', chatrecord: '发合并聊天记录', contact: '发个人名片' };
         root.innerHTML = `
           <div class="rounded-t-2xl p-4 space-y-3" style="background:var(--wx-modal-bg);color:var(--wx-text);">
             <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--wx-divider);">
@@ -2548,6 +2907,33 @@
               <input id="qF1" type="text" value="通话时长 08:26" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
             ` : ''}
             ${mode === 'time' ? `<input id="qF1" type="text" value="${escapeHtml(state.statusBar.time)}" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />` : ''}
+            ${mode === 'link' ? `
+              <input id="qF1" type="text" value="深度好文：如何高效推进科研项目" placeholder="标题" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
+              <input id="qF2" type="text" value="点击查看完整方案与最新进展摘要..." placeholder="摘要说明" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
+              <input id="qF4" type="text" value="微信公众号" placeholder="底部来源（如：微信公众号 / 美团 / 哔哩哔哩）" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
+              <label class="flex items-center gap-2 text-xs"><input id="qF3" type="checkbox" class="accent-[#07C160]" /><span>以小程序大卡片样式显示</span></label>
+            ` : ''}
+            ${mode === 'file' ? `
+              <input id="qF1" type="text" value="2026项目结题报告_终稿.pdf" placeholder="文件名（自动识别PDF/DOCX/XLSX/ZIP图标）" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
+              <input id="qF2" type="text" value="4.8 MB" placeholder="文件大小" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
+            ` : ''}
+            ${mode === 'location' ? `
+              <input id="qF1" type="text" value="中关村软件园二期" placeholder="地点名称" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
+              <input id="qF2" type="text" value="北京市海淀区西北旺东路10号院" placeholder="详细地址" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
+            ` : ''}
+            ${mode === 'video' ? `
+              <input id="qF1" type="text" value="0:18" placeholder="视频时长（如 0:18）" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
+            ` : ''}
+            ${mode === 'chatrecord' ? `
+              <input id="qF1" type="text" value="群聊的聊天记录" placeholder="记录标题" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
+              <textarea id="qF2" rows="3" placeholder="每行一条，格式：发送人: 内容" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);">陈师兄: 实验数据刚跑出来，结果很稳
+小师妹: 太强了！我马上整理成PPT
+王老师(导): 明早9点开组会一起过一遍</textarea>
+            ` : ''}
+            ${mode === 'contact' ? `
+              <input id="qF1" type="text" value="陈师兄" placeholder="名片昵称" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
+              <input id="qF2" type="text" value="wxid_chen_lab" placeholder="微信号（可选）" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />
+            ` : ''}
             ${mode === 'system' ? `<input id="qF1" type="text" value="以上是打招呼的内容" class="w-full rounded-lg px-3 py-2 text-sm outline-none" style="background:var(--wx-modal-input);color:var(--wx-text);" />` : ''}
             <button type="button" id="qConfirm" class="w-full py-2.5 rounded-lg bg-[#07C160] text-white text-sm font-medium">发送</button>
           </div>
@@ -2563,6 +2949,25 @@
           else if (mode === 'call') chat.messages.push({ id: uid('m'), type: 'call', sender, callType: root.querySelector('#qF2').value, callText: root.querySelector('#qF1').value.trim() || '通话时长 02:10' });
           else if (mode === 'time') chat.messages.push({ id: uid('m'), type: 'time', content: root.querySelector('#qF1').value.trim() || state.statusBar.time });
           else if (mode === 'system') chat.messages.push({ id: uid('m'), type: 'system', content: root.querySelector('#qF1').value.trim() || '系统提示' });
+          else if (mode === 'link') {
+            const isMp = !!(root.querySelector('#qF3') && root.querySelector('#qF3').checked);
+            const srcName = (root.querySelector('#qF4') && root.querySelector('#qF4').value.trim()) || (isMp ? '微信小程序' : '微信公众号');
+            chat.messages.push({ id: uid('m'), type: isMp ? 'miniprogram' : 'link', isMiniProgram: isMp, sender, title: root.querySelector('#qF1').value.trim() || '分享链接', desc: root.querySelector('#qF2').value.trim(), sourceName: srcName });
+          } else if (mode === 'file') {
+            chat.messages.push({ id: uid('m'), type: 'file', sender, fileName: root.querySelector('#qF1').value.trim() || '文档.pdf', fileSize: root.querySelector('#qF2').value.trim() || '1.2 MB' });
+          } else if (mode === 'location') {
+            chat.messages.push({ id: uid('m'), type: 'location', sender, title: root.querySelector('#qF1').value.trim() || '位置', address: root.querySelector('#qF2').value.trim() });
+          } else if (mode === 'video') {
+            chat.messages.push({ id: uid('m'), type: 'video', sender, duration: root.querySelector('#qF1').value.trim() || '0:15' });
+          } else if (mode === 'chatrecord') {
+            const rows = (root.querySelector('#qF2').value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(line => {
+              const sp = line.split(/[:：]/);
+              return sp.length > 1 ? { sender: sp[0].trim(), text: sp.slice(1).join('：').trim() } : { sender: '', text: line };
+            });
+            chat.messages.push({ id: uid('m'), type: 'chatrecord', sender, title: root.querySelector('#qF1').value.trim() || '群聊的聊天记录', items: rows });
+          } else if (mode === 'contact') {
+            chat.messages.push({ id: uid('m'), type: 'contact', sender, cardName: root.querySelector('#qF1').value.trim() || '好友', cardWxid: root.querySelector('#qF2').value.trim(), cardAvatar: PRESET_AVATARS.chenShixiong });
+          }
           state.ui.showPlusDrawer = false;
           saveState(); closePhoneModal(); renderAll();
         };
@@ -2763,6 +3168,21 @@
                 <div class="mt-2 space-y-2">
                   <textarea id="edBatchScript" rows="4" placeholder="格式示例（支持 我: / 对方: / 时间: / 系统:）：&#10;时间: 21:30&#10;对方: 今晚吃什么[微笑]&#10;我: 吃火锅吧[旺柴]" class="ed-input resize-none text-xs"></textarea>
                   <button type="button" id="btnEdBatchImport" class="w-full py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs text-white font-medium">一键批量生成</button>
+                </div>
+              </details>
+              <details class="pt-2 border-t border-white/10" open>
+                <summary class="text-xs text-[#07C160] font-medium cursor-pointer select-none">手动输入 JSON 面板（消息 / 剧本 / 场景）</summary>
+                <div class="mt-2 space-y-2">
+                  <div class="flex flex-wrap gap-1">
+                    <button type="button" id="btnJsonTplMsg" class="px-2 py-1 rounded bg-[#272B32] hover:bg-[#323741] text-[11px] text-gray-200 border border-[#383E48]">消息示例</button>
+                    <button type="button" id="btnJsonTplScene" class="px-2 py-1 rounded bg-[#272B32] hover:bg-[#323741] text-[11px] text-gray-200 border border-[#383E48]">剧本示例</button>
+                    <button type="button" id="btnJsonLoadCurrent" class="px-2 py-1 rounded bg-[#272B32] hover:bg-[#323741] text-[11px] text-gray-200 border border-[#383E48]">读取当前场景</button>
+                    <button type="button" id="btnJsonFormat" class="px-2 py-1 rounded bg-[#272B32] hover:bg-[#323741] text-[11px] text-gray-200 border border-[#383E48]">格式化</button>
+                    <button type="button" id="btnJsonOpenBig" class="px-2 py-1 rounded bg-[#272B32] hover:bg-[#323741] text-[11px] text-[#07C160] border border-[#07C160]/40">大窗口编辑</button>
+                  </div>
+                  <textarea id="edManualJson" rows="6" spellcheck="false" placeholder='粘贴任意 JSON：&#10;1) 批量消息数组: [{"type":"text","sender":"other","content":"你好[微笑]"}]&#10;2) 单条消息对象: {"type":"file","sender":"me","fileName":"报告.pdf","fileSize":"3.2 MB"}&#10;3) 分镜剧本: {"steps":[{"action":"clear_chat"},{"action":"message",...}]}&#10;4) 完整场景备份: {"scene":{...}}' class="ed-input font-mono text-[11.5px] leading-relaxed resize-y"></textarea>
+                  <div id="edManualJsonStatus" class="text-[11px] hidden rounded px-2 py-1"></div>
+                  <button type="button" id="btnEdRunManualJson" class="w-full py-2 rounded-lg bg-[#07C160] hover:bg-[#06AD56] text-xs text-white font-semibold transition">执行 / 应用 JSON</button>
                 </div>
               </details>
               <div class="text-[11px] text-gray-500 leading-relaxed">
@@ -3011,7 +3431,12 @@
                     `).join('')}
                   </div>
                 </div>
-                <button type="button" id="qdTakeScreenshot" class="w-full py-2.5 rounded-lg bg-[#07C160] text-white text-xs font-semibold">一键截取纯净手机屏幕（保存图片）</button>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="qdTakeScreenshot" class="py-2.5 rounded-lg bg-[#07C160] text-white text-xs font-semibold">截取当前屏</button>
+                  <button type="button" id="qdLongScreenshot" class="py-2.5 rounded-lg bg-[#10B981] text-white text-xs font-semibold">整段对话长截图</button>
+                </div>
+                <button type="button" id="qdRecordVideo" class="w-full py-2 rounded-lg text-xs font-semibold text-white" style="background:#3B82F6;">导出对话录屏视频（WebM + 提示音）</button>
+                <button type="button" id="qdOpenJsonModal" class="w-full py-2 rounded-lg text-xs font-medium" style="background:var(--wx-modal-input);color:#07C160;">手动输入 JSON（粘贴消息 / 剧本 / 场景）</button>
                 <div class="grid grid-cols-2 gap-2 text-xs">
                   <button type="button" id="qdOpenFullEditor" class="py-2.5 rounded-lg font-medium" style="background:var(--wx-modal-input);color:var(--wx-text);">打开完整编辑面板</button>
                   <button type="button" id="qdOpenSettings" class="py-2.5 rounded-lg font-medium" style="background:var(--wx-modal-input);color:var(--wx-text);">聊天信息与背景设置</button>
@@ -3026,6 +3451,12 @@
               b.onclick = () => { state.ui.composerSender = b.dataset.qdSender; saveState(); closePhoneModal(); renderAll(); showToast('已切换发送身份'); };
             });
             root.querySelector('#qdTakeScreenshot').onclick = () => { closePhoneModal(); setTimeout(capturePhoneScreenshot, 120); };
+            const qdLong = root.querySelector('#qdLongScreenshot');
+            if (qdLong) qdLong.onclick = () => { closePhoneModal(); setTimeout(captureLongPhoneScreenshot, 120); };
+            const qdRec = root.querySelector('#qdRecordVideo');
+            if (qdRec) qdRec.onclick = () => { closePhoneModal(); setTimeout(() => window.wxSimAPI.recordChatVideo({ download: true }), 120); };
+            const qdJson = root.querySelector('#qdOpenJsonModal');
+            if (qdJson) qdJson.onclick = () => { closePhoneModal(); setTimeout(openJsonConsoleModal, 60); };
             root.querySelector('#qdOpenFullEditor').onclick = () => { closePhoneModal(); document.getElementById('editorSidebar').classList.add('mobile-open'); };
             root.querySelector('#qdOpenSettings').onclick = () => { closePhoneModal(); state.ui.subView = 'chatSettings'; renderPhone(); };
             root.querySelector('#qdToggleTheme').onclick = () => { closePhoneModal(); setTheme(state.theme === 'dark' ? 'light' : 'dark'); };
@@ -3197,6 +3628,13 @@
         vp.querySelectorAll('[data-open-profile]').forEach(r => { r.onclick = () => { state.ui.profileContactId = r.dataset.openProfile; state.ui.subView = 'contactProfile'; renderPhone(); }; });
         const btnBackFromProfile = vp.querySelector('#btnBackFromProfile');
         if (btnBackFromProfile) btnBackFromProfile.onclick = () => { state.ui.subView = null; renderPhone(); };
+        const btnBackFromDetail = vp.querySelector('#btnBackFromDetail');
+        if (btnBackFromDetail) btnBackFromDetail.onclick = () => { state.ui.subView = state.ui.activeChatId ? 'chat' : null; renderPhone(); };
+        const btnUnreadJumpPill = vp.querySelector('#btnUnreadJumpPill');
+        if (btnUnreadJumpPill) btnUnreadJumpPill.onclick = () => {
+          const area = document.getElementById('chatScrollArea');
+          if (area) area.scrollTo({ top: 0, behavior: 'smooth' });
+        };
         vp.querySelectorAll('[data-profile-chat]').forEach(b => { b.onclick = () => { state.ui.activeChatId = b.dataset.profileChat; state.ui.subView = 'chat'; renderAll(); }; });
         vp.querySelectorAll('[data-profile-delete]').forEach(b => {
           b.onclick = () => {
@@ -3307,6 +3745,127 @@
       }
 
       /* ===================== BIND EDITOR SIDEBAR EVENTS ===================== */
+
+      const JSON_TPL_MESSAGES = JSON.stringify([
+        { type: 'time', content: '21:10' },
+        { type: 'text', sender: 'other', content: '@我 论文终稿改完了吗[微笑]' },
+        { type: 'file', sender: 'me', fileName: '2026毕业论文终稿_v3.pdf', fileSize: '4.8 MB', sourceName: '微信电脑版' },
+        { type: 'location', sender: 'other', title: '中关村软件园二期', address: '北京市海淀区西北旺东路10号院' },
+        { type: 'text', sender: 'me', content: '马上到，先发你个大红包[旺柴]' },
+        { type: 'redpacket', sender: 'me', greeting: '辛苦啦，大吉大利', claimed: false }
+      ], null, 2);
+
+      const JSON_TPL_SCENE = JSON.stringify({
+        steps: [
+          { action: 'appearance', theme: 'light', fontSize: 15.5 },
+          { action: 'clear_chat' },
+          { action: 'profile_chat', typingText: '对方正在输入...', unreadJumpCount: 8 },
+          { action: 'messages_batch', messages: [
+            { type: 'text', sender: 'other', content: '明早9点开组会，记得带PPT[加油]' },
+            { type: 'link', sender: 'me', title: '本周实验进展汇报文档', desc: '包含消融实验对比表与最新可视化结果', sourceName: '微信公众号' }
+          ]}
+        ]
+      }, null, 2);
+
+      async function executeManualJson(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) return { ok: false, error: '请先输入或粘贴 JSON 内容' };
+        let parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch (err) {
+          return { ok: false, error: 'JSON 语法错误：' + (err && err.message ? err.message : String(err)) };
+        }
+        const api = window.wxSimAPI;
+        if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.steps)) {
+          let done = 0;
+          for (let i = 0; i < parsed.steps.length; i++) {
+            const st = parsed.steps[i] || {};
+            const act = String(st.action || '').toLowerCase();
+            let r = { ok: false, error: '不支持的步骤 action: ' + act };
+            if (act === 'appearance') r = api.updateAppearance(st);
+            else if (act === 'profile_me') r = api.updateMyProfile(st);
+            else if (act === 'profile_chat') r = api.updateChatProfile(st);
+            else if (act === 'create_chat') r = api.createChat(st);
+            else if (act === 'select_chat') r = api.selectChat(st);
+            else if (act === 'clear_chat') r = api.clearMessages(st.chatId || st.name);
+            else if (act === 'message') r = api.addMessage(st);
+            else if (act === 'messages_batch') r = api.addMessagesBatch(st);
+            else if (act === 'scroll') r = api.scrollView(st);
+            else if (act === 'moments_publish') r = api.postMoment(st);
+            else if (act === 'moments_open') r = api.openMoments(st);
+            else if (act === 'open_detail') r = api.openDetail(st);
+            else if (act === 'wait') { await new Promise(res => setTimeout(res, Math.min(5000, Number(st.ms) || 150))); r = { ok: true }; }
+            else if (act === 'screenshot') { r = { ok: true }; }
+            if (r && r.ok === false) return { ok: false, error: `第 ${i + 1} 步 (${act}) 失败：${r.error || '未知错误'}` };
+            done++;
+          }
+          return { ok: true, summary: `已执行 ${done} 个剧本步骤` };
+        }
+        if (parsed && !Array.isArray(parsed) && (parsed.scene || (parsed.me && Array.isArray(parsed.chats)))) {
+          const r = api.importScene(parsed);
+          return r.ok ? { ok: true, summary: `已导入完整场景（${r.chatCount} 个对话，${r.momentCount} 条朋友圈）` } : r;
+        }
+        if (Array.isArray(parsed) || (parsed && Array.isArray(parsed.messages))) {
+          const r = api.addMessagesBatch(parsed);
+          return r.ok ? { ok: true, summary: `已添加 ${r.count} 条消息` } : r;
+        }
+        if (parsed && typeof parsed === 'object' && parsed.type) {
+          const r = api.addMessage(parsed);
+          return r.ok ? { ok: true, summary: `已添加 1 条 ${parsed.type} 消息` } : r;
+        }
+        return { ok: false, error: '未识别的 JSON 结构：支持消息数组 [...]、单条消息 {"type":...}、分镜剧本 {"steps":[...]} 或完整场景 {"scene":{...}}' };
+      }
+
+      function openJsonConsoleModal(initialText) {
+        const root = document.getElementById('phoneModalRoot');
+        root.classList.remove('hidden');
+        const initVal = typeof initialText === 'string' ? initialText : (document.getElementById('edManualJson') ? document.getElementById('edManualJson').value : '');
+        root.innerHTML = `
+          <div class="rounded-t-2xl p-4 space-y-2.5 max-h-[88%] flex flex-col" style="background:var(--wx-modal-bg);color:var(--wx-text);">
+            <div class="flex items-center justify-between border-b pb-2 shrink-0" style="border-color:var(--wx-divider);">
+              <span class="text-[15px] font-semibold">手动 JSON 控制台</span>
+              <button type="button" id="jmClose" class="text-sm" style="color:var(--wx-subtext);">关闭</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 shrink-0">
+              <button type="button" id="jmTplMsg" class="px-2.5 py-1 rounded text-[11px]" style="background:var(--wx-modal-input);">消息数组示例</button>
+              <button type="button" id="jmTplScene" class="px-2.5 py-1 rounded text-[11px]" style="background:var(--wx-modal-input);">分镜剧本示例</button>
+              <button type="button" id="jmLoadCur" class="px-2.5 py-1 rounded text-[11px]" style="background:var(--wx-modal-input);">读取当前场景</button>
+              <button type="button" id="jmFormat" class="px-2.5 py-1 rounded text-[11px]" style="background:var(--wx-modal-input);">格式化</button>
+            </div>
+            <textarea id="jmTextarea" rows="11" spellcheck="false" placeholder='粘贴 JSON（支持单条消息、消息数组、{"steps":[...]} 分镜剧本、完整场景备份）' class="w-full rounded-lg p-2.5 font-mono text-[12px] leading-relaxed outline-none flex-1" style="background:var(--wx-modal-input);color:var(--wx-text);">${escapeHtml(initVal)}</textarea>
+            <div id="jmStatus" class="text-xs hidden rounded px-2.5 py-1.5 shrink-0"></div>
+            <button type="button" id="jmRun" class="w-full py-2.5 rounded-lg bg-[#07C160] text-white text-sm font-semibold shrink-0">立即执行 / 应用 JSON</button>
+          </div>
+        `;
+        const ta = root.querySelector('#jmTextarea');
+        const stEl = root.querySelector('#jmStatus');
+        const showSt = (ok, msg) => {
+          stEl.classList.remove('hidden');
+          stEl.style.background = ok ? 'rgba(7,193,96,0.16)' : 'rgba(250,81,81,0.16)';
+          stEl.style.color = ok ? '#07C160' : '#FA5151';
+          stEl.textContent = msg;
+        };
+        root.onclick = (e) => { if (e.target === root) closePhoneModal(); };
+        root.querySelector('#jmClose').onclick = closePhoneModal;
+        root.querySelector('#jmTplMsg').onclick = () => { ta.value = JSON_TPL_MESSAGES; };
+        root.querySelector('#jmTplScene').onclick = () => { ta.value = JSON_TPL_SCENE; };
+        root.querySelector('#jmLoadCur').onclick = () => { ta.value = JSON.stringify(window.wxSimAPI.exportScene(), null, 2); };
+        root.querySelector('#jmFormat').onclick = () => {
+          try { ta.value = JSON.stringify(JSON.parse(ta.value), null, 2); showSt(true, 'JSON 格式校验通过'); }
+          catch (e) { showSt(false, 'JSON 语法错误：' + e.message); }
+        };
+        root.querySelector('#jmRun').onclick = async () => {
+          const res = await executeManualJson(ta.value);
+          if (res.ok) {
+            closePhoneModal();
+            showToast(res.summary);
+          } else {
+            showSt(false, res.error);
+          }
+        };
+      }
+
       function bindEditorEvents() {
         const body = document.getElementById('editorBody');
         const edQuickCreateFromCompose = body.querySelector('#edQuickCreateFromCompose');
@@ -3356,6 +3915,34 @@
             document.getElementById('editorSidebar').classList.remove('mobile-open');
           };
         }
+        const edManualJson = body.querySelector('#edManualJson');
+        const edManualJsonStatus = body.querySelector('#edManualJsonStatus');
+        const showEdJsonSt = (ok, msg) => {
+          if (!edManualJsonStatus) return;
+          edManualJsonStatus.classList.remove('hidden');
+          edManualJsonStatus.style.background = ok ? 'rgba(7,193,96,0.16)' : 'rgba(250,81,81,0.16)';
+          edManualJsonStatus.style.color = ok ? '#07C160' : '#FA5151';
+          edManualJsonStatus.textContent = msg;
+        };
+        const btnJsonTplMsg = body.querySelector('#btnJsonTplMsg');
+        if (btnJsonTplMsg && edManualJson) btnJsonTplMsg.onclick = () => { edManualJson.value = JSON_TPL_MESSAGES; };
+        const btnJsonTplScene = body.querySelector('#btnJsonTplScene');
+        if (btnJsonTplScene && edManualJson) btnJsonTplScene.onclick = () => { edManualJson.value = JSON_TPL_SCENE; };
+        const btnJsonLoadCurrent = body.querySelector('#btnJsonLoadCurrent');
+        if (btnJsonLoadCurrent && edManualJson) btnJsonLoadCurrent.onclick = () => { edManualJson.value = JSON.stringify(window.wxSimAPI.exportScene(), null, 2); showEdJsonSt(true, '已读取当前完整场景 JSON'); };
+        const btnJsonFormat = body.querySelector('#btnJsonFormat');
+        if (btnJsonFormat && edManualJson) btnJsonFormat.onclick = () => {
+          try { edManualJson.value = JSON.stringify(JSON.parse(edManualJson.value), null, 2); showEdJsonSt(true, 'JSON 格式化成功'); }
+          catch (e) { showEdJsonSt(false, 'JSON 语法错误：' + e.message); }
+        };
+        const btnJsonOpenBig = body.querySelector('#btnJsonOpenBig');
+        if (btnJsonOpenBig) btnJsonOpenBig.onclick = () => openJsonConsoleModal(edManualJson ? edManualJson.value : '');
+        const btnEdRunManualJson = body.querySelector('#btnEdRunManualJson');
+        if (btnEdRunManualJson && edManualJson) btnEdRunManualJson.onclick = async () => {
+          const res = await executeManualJson(edManualJson.value);
+          if (res.ok) { showEdJsonSt(true, res.summary); showToast(res.summary); }
+          else { showEdJsonSt(false, res.error); }
+        };
         const btnEdBatchImport = body.querySelector('#btnEdBatchImport');
         if (btnEdBatchImport) {
           btnEdBatchImport.onclick = () => {
@@ -3748,14 +4335,38 @@
         await new Promise(r => setTimeout(r, 120));
         try {
           const rect = frame.getBoundingClientRect();
+          const liveScrollEl = document.getElementById('chatScrollArea') || document.querySelector('#appViewport .overflow-y-auto');
+          const liveScrollTop = liveScrollEl ? liveScrollEl.scrollTop : 0;
+          const isMobileScreen = window.innerWidth <= 860;
+          const safeScale = isMobileScreen ? Math.min(2, Math.max(1.5, window.devicePixelRatio || 2)) : Math.max(2, Math.min(3, window.devicePixelRatio || 2));
           const canvas = await window.html2canvas(frame, {
             useCORS: true,
             allowTaint: true,
             backgroundColor: null,
+            x: 0,
+            y: 0,
+            scrollX: 0,
+            scrollY: 0,
             width: Math.round(rect.width),
             height: Math.round(rect.height),
-            scale: Math.max(2, window.devicePixelRatio || 2),
-            logging: false
+            windowWidth: Math.max(document.documentElement.clientWidth, Math.round(rect.width)),
+            windowHeight: Math.max(document.documentElement.clientHeight, Math.round(rect.height)),
+            scale: safeScale,
+            logging: false,
+            onclone: (clonedDoc) => {
+              const cf = clonedDoc.getElementById('phoneFrame');
+              if (cf) {
+                cf.style.margin = '0';
+                cf.style.paddingTop = '0';
+                cf.style.paddingBottom = '0';
+                cf.style.width = Math.round(rect.width) + 'px';
+                cf.style.height = Math.round(rect.height) + 'px';
+              }
+              const cs = clonedDoc.getElementById('chatScrollArea') || clonedDoc.querySelector('#appViewport .overflow-y-auto');
+              if (cs && liveScrollTop > 0) {
+                cs.scrollTop = liveScrollTop;
+              }
+            }
           });
           const dataUrl = canvas.toDataURL('image/png');
           const d = new Date();
@@ -3799,6 +4410,100 @@
         }
       }
 
+      
+      async function captureLongPhoneScreenshot() {
+        const frame = document.getElementById('phoneFrame');
+        const area = document.getElementById('chatScrollArea');
+        if (!frame || !area || state.ui.subView !== 'chat') {
+          return capturePhoneScreenshot();
+        }
+        if (typeof window.html2canvas !== 'function') {
+          showToast('截图组件加载中，请稍后再试');
+          return;
+        }
+        showToast('正在拼接长截图，请稍候...');
+        const info = await window.wxSimAPI.prepareCleanCaptureRect();
+        const prevScroll = area.scrollTop;
+        try {
+          const fRect = frame.getBoundingClientRect();
+          const aRect = area.getBoundingClientRect();
+          const headerH = Math.max(0, Math.round(aRect.top - fRect.top));
+          const footerTop = Math.round(aRect.bottom - fRect.top);
+          const footerH = Math.max(0, Math.round(fRect.height - footerTop));
+          const viewH = area.clientHeight;
+          const totalScrollH = area.scrollHeight;
+          const totalCssH = headerH + totalScrollH + footerH;
+          // Cap scale so Android/iOS WebView canvas never exceeds max height (8192px) or ~14M px memory limit
+          const maxScaleByH = 8000 / Math.max(1, totalCssH);
+          const maxScaleByArea = Math.sqrt(14000000 / Math.max(1, fRect.width * totalCssH));
+          const baseScale = window.innerWidth <= 860 ? 2 : Math.max(2, Math.min(2.5, window.devicePixelRatio || 2));
+          const scale = Math.max(1, Math.min(baseScale, maxScaleByH, maxScaleByArea));
+          const maxScroll = Math.max(0, totalScrollH - viewH);
+          const step = Math.max(60, viewH - 24);
+          const positions = [0];
+          let y = 0;
+          while (y < maxScroll) {
+            y = Math.min(maxScroll, y + step);
+            positions.push(y);
+          }
+          const canvases = [];
+          for (const pos of positions) {
+            area.scrollTop = pos;
+            await new Promise(r => setTimeout(r, 90));
+            const cv = await window.html2canvas(frame, {
+              useCORS: true, allowTaint: true, backgroundColor: null,
+              x: 0, y: 0, scrollX: 0, scrollY: 0,
+              width: Math.round(fRect.width), height: Math.round(fRect.height),
+              windowWidth: Math.max(document.documentElement.clientWidth, Math.round(fRect.width)),
+              windowHeight: Math.max(document.documentElement.clientHeight, Math.round(fRect.height)),
+              scale, logging: false,
+              onclone: (clonedDoc) => {
+                const cs = clonedDoc.getElementById('chatScrollArea');
+                if (cs) cs.scrollTop = pos;
+              }
+            });
+            canvases.push({ pos, cv });
+          }
+          const outW = Math.round(fRect.width * scale);
+          const outH = Math.round((headerH + totalScrollH + footerH) * scale);
+          const out = document.createElement('canvas');
+          out.width = outW;
+          out.height = outH;
+          const ctx = out.getContext('2d');
+          // Header from first frame
+          ctx.drawImage(canvases[0].cv, 0, 0, outW, Math.round(headerH * scale), 0, 0, outW, Math.round(headerH * scale));
+          // Body slices
+          let prevEnd = 0;
+          for (let i = 0; i < canvases.length; i++) {
+            const { pos, cv } = canvases[i];
+            const sliceStartInView = Math.max(0, prevEnd - pos);
+            const sliceH = Math.min(viewH - sliceStartInView, totalScrollH - (pos + sliceStartInView));
+            if (sliceH <= 0) continue;
+            const sy = Math.round((headerH + sliceStartInView) * scale);
+            const sh = Math.round(sliceH * scale);
+            const dy = Math.round((headerH + pos + sliceStartInView) * scale);
+            ctx.drawImage(cv, 0, sy, outW, sh, 0, dy, outW, sh);
+            prevEnd = pos + viewH;
+          }
+          // Footer from last frame
+          const lastCv = canvases[canvases.length - 1].cv;
+          ctx.drawImage(lastCv, 0, Math.round(footerTop * scale), outW, Math.round(footerH * scale), 0, Math.round((headerH + totalScrollH) * scale), outW, Math.round(footerH * scale));
+          const dataUrl = out.toDataURL('image/png');
+          const d = new Date();
+          const pad = n => String(n).padStart(2, '0');
+          const filename = `微信长截图_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.png`;
+          const a = document.createElement('a');
+          a.href = dataUrl; a.download = filename;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          showToast('长截图已导出');
+        } catch (e) {
+          showToast('长截图失败，请重试');
+        } finally {
+          area.scrollTop = prevScroll;
+          window.wxSimAPI.restoreAfterCapture(info.prevClean);
+        }
+      }
+
       document.getElementById('btnScreenshotTop').addEventListener('click', capturePhoneScreenshot);
       document.getElementById('btnScreenshotSidebar').addEventListener('click', () => {
         document.getElementById('editorSidebar').classList.remove('mobile-open');
@@ -3821,14 +4526,44 @@
       window.wxSimAPI = {
         getStickers(query) {
           const q = (query || '').trim().toLowerCase();
+          const customCat = Array.isArray(state.customStickerCatalog) ? state.customStickerCatalog : [];
+          const all = STICKER_CATALOG.concat(customCat);
           const list = q
-            ? STICKER_CATALOG.filter(it =>
-                it.category.toLowerCase().includes(q) ||
-                it.desc.toLowerCase().includes(q) ||
-                it.tags.toLowerCase().includes(q)
+            ? all.filter(it =>
+                (it.category || '').toLowerCase().includes(q) ||
+                (it.desc || '').toLowerCase().includes(q) ||
+                (it.tags || '').toLowerCase().includes(q)
               )
-            : STICKER_CATALOG;
-          return { ok: true, total: list.length, stickers: list };
+            : all;
+          return { ok: true, total: list.length, builtinCount: STICKER_CATALOG.length, customCount: customCat.length, stickers: list };
+        },
+        registerStickers(params) {
+          const p = params || {};
+          const items = Array.isArray(p.items) ? p.items : [];
+          if (!Array.isArray(state.customStickerCatalog)) state.customStickerCatalog = [];
+          const added = [];
+          for (const it of items) {
+            if (!it || !it.src) continue;
+            const nextIdx = DEFAULT_STICKERS.length + state.customStickerCatalog.length;
+            const entry = {
+              index: nextIdx,
+              category: String(it.category || p.category || '自定义贴纸'),
+              desc: String(it.desc || it.name || ('自定义表情' + nextIdx)),
+              tags: String(it.tags || p.tags || '自定义'),
+              src: String(it.src)
+            };
+            state.customStickerCatalog.push(entry);
+            state.customStickers.push(entry.src);
+            added.push({ index: entry.index, category: entry.category, desc: entry.desc, tags: entry.tags });
+          }
+          saveState(); renderAll();
+          return { ok: true, addedCount: added.length, totalCustom: state.customStickerCatalog.length, stickers: added };
+        },
+        clearCustomStickers() {
+          state.customStickerCatalog = [];
+          state.customStickers = DEFAULT_STICKERS.slice();
+          saveState(); renderAll();
+          return { ok: true };
         },
         getEmojis(params) {
           const p = params || {};
@@ -3959,18 +4694,22 @@
           const chat = resolveChat(p.chatId || p.chatName);
           if (!chat) return { ok: false, error: 'No active chat found. Create or select a chat first.' };
           const type = p.type || 'text';
-          const sender = (type === 'time' || type === 'system') ? undefined : resolveSender(chat, p.sender);
+          const sender = (type === 'time' || type === 'system' || type === 'recall') ? undefined : resolveSender(chat, p.sender);
           const msg = { id: uid('m'), type };
           if (sender !== undefined) msg.sender = sender;
           if (p.failed) msg.failed = true;
 
           if (type === 'text') {
             msg.content = String(p.content || '');
-            if (p.quote && p.quote.text) msg.quote = { sender: p.quote.sender || chat.name, text: p.quote.text };
+            if (p.quote && (p.quote.text || p.quote.thumb)) {
+              msg.quote = { sender: p.quote.sender || chat.name, text: p.quote.text || '[图片]' };
+              if (p.quote.thumb) msg.quote.thumb = String(p.quote.thumb);
+            }
           } else if (type === 'time') {
             msg.content = String(p.content || state.statusBar.time);
-          } else if (type === 'system') {
-            msg.content = String(p.content || '');
+          } else if (type === 'system' || type === 'recall') {
+            msg.content = String(p.content || (type === 'recall' ? '你撤回了一条消息' : ''));
+            if (p.reEdit || type === 'recall') msg.reEdit = true;
           } else if (type === 'voice') {
             msg.duration = Math.max(1, Math.min(60, Number(p.duration) || 8));
             msg.unread = !!p.unread;
@@ -3991,26 +4730,62 @@
             msg.callText = String(p.callText || '通话时长 02:15');
           } else if (type === 'image' || type === 'sticker') {
             if (type === 'sticker' && !p.src) {
+              const customCat = Array.isArray(state.customStickerCatalog) ? state.customStickerCatalog : [];
+              const allCat = STICKER_CATALOG.concat(customCat);
               let chosenIdx = 0;
-              if (typeof p.stickerIndex === 'number' && p.stickerIndex >= 0 && p.stickerIndex < DEFAULT_STICKERS.length) {
-                chosenIdx = Math.floor(p.stickerIndex);
+              let chosenSrc = '';
+              if (typeof p.stickerIndex === 'number' && p.stickerIndex >= 0) {
+                const fi = Math.floor(p.stickerIndex);
+                if (fi < DEFAULT_STICKERS.length) { chosenIdx = fi; chosenSrc = DEFAULT_STICKERS[fi]; }
+                else {
+                  const found = customCat.find(x => x.index === fi);
+                  if (found) { chosenIdx = fi; chosenSrc = found.src; }
+                }
               } else if (typeof p.stickerQuery === 'string' && p.stickerQuery.trim()) {
                 const kw = p.stickerQuery.trim().toLowerCase();
-                const matches = STICKER_CATALOG.filter(it =>
-                  it.category.toLowerCase().includes(kw) ||
-                  it.desc.toLowerCase().includes(kw) ||
-                  it.tags.toLowerCase().includes(kw)
+                const matches = allCat.filter(it =>
+                  (it.category || '').toLowerCase().includes(kw) ||
+                  (it.desc || '').toLowerCase().includes(kw) ||
+                  (it.tags || '').toLowerCase().includes(kw)
                 );
                 if (matches.length > 0) {
                   const v = typeof p.variant === 'number' ? Math.abs(Math.floor(p.variant)) % matches.length : 0;
                   chosenIdx = matches[v].index;
+                  chosenSrc = matches[v].src || DEFAULT_STICKERS[chosenIdx] || '';
                 }
               }
-              msg.src = DEFAULT_STICKERS[chosenIdx] || DEFAULT_STICKERS[0];
+              msg.src = chosenSrc || DEFAULT_STICKERS[chosenIdx] || DEFAULT_STICKERS[0];
               msg.stickerIndex = chosenIdx;
             } else {
               msg.src = p.src || (type === 'sticker' ? DEFAULT_STICKERS[0] : PRESET_AVATARS.xiaoShimei);
             }
+          } else if (type === 'link' || type === 'miniprogram') {
+            msg.isMiniProgram = type === 'miniprogram' || !!p.isMiniProgram;
+            msg.title = String(p.title || '分享内容');
+            msg.desc = String(p.desc || '');
+            msg.sourceName = String(p.sourceName || (msg.isMiniProgram ? '微信小程序' : '微信公众号'));
+            if (p.thumb || p.image) msg.thumb = String(p.thumb || p.image);
+          } else if (type === 'file') {
+            msg.fileName = String(p.fileName || p.title || '文档.pdf');
+            msg.fileSize = String(p.fileSize || '2.4 MB');
+            if (p.fileExt) msg.fileExt = String(p.fileExt);
+            if (p.sourceName) msg.sourceName = String(p.sourceName);
+          } else if (type === 'location') {
+            msg.title = String(p.title || '位置信息');
+            msg.address = String(p.address || '');
+            if (p.thumb || p.image) msg.thumb = String(p.thumb || p.image);
+          } else if (type === 'video') {
+            msg.duration = String(p.duration || '0:15');
+            if (p.thumb || p.image || p.src) msg.thumb = String(p.thumb || p.image || p.src);
+          } else if (type === 'chatrecord') {
+            msg.title = String(p.title || '群聊的聊天记录');
+            msg.items = Array.isArray(p.items) ? p.items : [];
+            if (p.dateRange) msg.dateRange = String(p.dateRange);
+          } else if (type === 'contact') {
+            msg.cardName = String(p.cardName || p.name || '好友');
+            msg.cardWxid = String(p.cardWxid || p.wxid || '');
+            msg.cardAvatar = String(p.cardAvatar || p.avatar || PRESET_AVATARS.chenShixiong);
+            msg.isOfficial = !!p.isOfficial;
           } else {
             return { ok: false, error: 'Unsupported message type: ' + type };
           }
@@ -4082,13 +4857,13 @@
             saveState(); renderAll();
             return { ok: true, member: mem };
           }
-          ['name', 'avatar', 'patSuffix', 'wallpaper', 'wallpaperImg'].forEach(k => {
+          ['name', 'avatar', 'patSuffix', 'wallpaper', 'wallpaperImg', 'typingText'].forEach(k => {
             if (p[k] !== undefined) chat[k] = String(p[k]);
           });
           ['pinned', 'muted', 'typing'].forEach(k => {
             if (p[k] !== undefined) chat[k] = !!p[k];
           });
-          ['unread', 'groupCount'].forEach(k => {
+          ['unread', 'groupCount', 'unreadJumpCount'].forEach(k => {
             if (p[k] !== undefined) chat[k] = Number(p[k]) || 0;
           });
           saveState(); renderAll();
@@ -4166,6 +4941,306 @@
           saveState(); renderAll();
           return { ok: state.moments.length < before, deletedId: momentId };
         },
+
+        openDetail(params) {
+          const p = params || {};
+          const dtype = String(p.type || p.detailType || '').toLowerCase();
+          state.ui.showPlusDrawer = false;
+          state.ui.showEmojiDrawer = false;
+          state.ui.showHeaderMenu = false;
+          let payload = Object.assign({}, p);
+          if (p.messageId) {
+            for (const c of state.chats) {
+              const fm = c.messages.find(x => x.id === p.messageId);
+              if (fm) {
+                if (dtype === 'redpacket') {
+                  payload.greeting = payload.greeting || fm.greeting;
+                  payload.senderName = payload.senderName || (fm.sender === 'me' ? state.me.name : c.name);
+                  payload.senderAvatar = payload.senderAvatar || (fm.sender === 'me' ? state.me.avatar : c.avatar);
+                } else if (dtype === 'transfer') {
+                  payload.amount = payload.amount || fm.amount;
+                  payload.note = payload.note !== undefined ? payload.note : fm.note;
+                  payload.received = payload.received !== undefined ? payload.received : fm.received;
+                  payload.statusText = payload.statusText || fm.statusText;
+                } else if (dtype === 'chatrecord') {
+                  payload.title = payload.title || fm.title;
+                  payload.items = payload.items || fm.items;
+                  payload.dateRange = payload.dateRange || fm.dateRange;
+                }
+                break;
+              }
+            }
+          }
+          if (dtype === 'wallet') {
+            if (p.walletBalance !== undefined) state.me.walletBalance = String(p.walletBalance);
+            state.ui.subView = 'wallet';
+          } else if (dtype === 'profile' || dtype === 'contactprofile') {
+            const c = resolveChat(p.chatId || p.name) || getActiveChat();
+            if (c) state.ui.profileContactId = c.id;
+            state.ui.subView = 'contactProfile';
+          } else if (dtype === 'redpacket') {
+            state.ui.detailPayload = payload;
+            state.ui.subView = 'redpacketDetail';
+          } else if (dtype === 'transfer') {
+            state.ui.detailPayload = payload;
+            state.ui.subView = 'transferDetail';
+          } else if (dtype === 'bill') {
+            state.ui.detailPayload = payload;
+            state.ui.subView = 'billDetail';
+          } else if (dtype === 'chatrecord') {
+            state.ui.detailPayload = payload;
+            state.ui.subView = 'chatrecordDetail';
+          } else {
+            return { ok: false, error: 'Unsupported detail type: ' + dtype + ' (use redpacket|transfer|bill|wallet|profile|chatrecord)' };
+          }
+          saveState(); renderAll();
+          return { ok: true, subView: state.ui.subView };
+        },
+        scrollView(params) {
+          const p = params || {};
+          const area = document.getElementById('chatScrollArea') || document.querySelector('#appViewport .overflow-y-auto');
+          if (!area) return { ok: false, error: 'No scrollable view is currently open' };
+          const maxScroll = Math.max(0, area.scrollHeight - area.clientHeight);
+          if (p.messageId) {
+            const el = area.querySelector(`[data-edit-msg="${CSS.escape(String(p.messageId))}"]`);
+            if (!el) return { ok: false, error: 'Message element not found in current view' };
+            el.scrollIntoView({ block: p.block || 'center', behavior: 'instant' });
+          } else if (typeof p.index === 'number') {
+            const chat = getActiveChat();
+            const target = chat && chat.messages[Math.floor(p.index)];
+            if (target) {
+              const el = area.querySelector(`[data-edit-msg="${CSS.escape(String(target.id))}"]`);
+              if (el) el.scrollIntoView({ block: p.block || 'center', behavior: 'instant' });
+            }
+          } else if (p.position === 'top') {
+            area.scrollTop = 0;
+          } else if (p.position === 'bottom') {
+            area.scrollTop = maxScroll;
+          } else if (typeof p.percent === 'number') {
+            area.scrollTop = Math.round(maxScroll * Math.max(0, Math.min(100, p.percent)) / 100);
+          } else if (typeof p.offset === 'number') {
+            area.scrollTop = Math.max(0, Math.min(maxScroll, p.offset));
+          }
+          return { ok: true, scrollTop: area.scrollTop, scrollHeight: area.scrollHeight, clientHeight: area.clientHeight, maxScroll };
+        },
+        getScrollMetrics() {
+          const frame = document.getElementById('phoneFrame');
+          const area = document.getElementById('chatScrollArea') || document.querySelector('#appViewport .overflow-y-auto');
+          const fRect = frame ? frame.getBoundingClientRect() : { left: 0, top: 0, width: 393, height: 830 };
+          if (!area) {
+            return { ok: false, canScroll: false, rect: { x: fRect.left, y: fRect.top, width: fRect.width, height: fRect.height }, viewport: { width: window.innerWidth, height: window.innerHeight } };
+          }
+          const aRect = area.getBoundingClientRect();
+          const maxScroll = Math.max(0, area.scrollHeight - area.clientHeight);
+          return {
+            ok: true,
+            canScroll: maxScroll > 4,
+            scrollTop: area.scrollTop,
+            scrollHeight: area.scrollHeight,
+            clientHeight: area.clientHeight,
+            maxScroll,
+            headerHeight: Math.max(0, aRect.top - fRect.top),
+            footerTop: Math.max(0, aRect.bottom - fRect.top),
+            footerHeight: Math.max(0, fRect.bottom - aRect.bottom),
+            rect: { x: fRect.left, y: fRect.top, width: fRect.width, height: fRect.height },
+            viewport: { width: window.innerWidth, height: window.innerHeight }
+          };
+        },
+        async stitchLongScreenshot(payload) {
+          const p = payload || {};
+          const frames = Array.isArray(p.frames) ? p.frames : [];
+          if (!frames.length) return { ok: false, error: 'No frames to stitch' };
+          const loadImg = (src) => new Promise((res, rej) => {
+            const im = new Image();
+            im.onload = () => res(im);
+            im.onerror = rej;
+            im.src = src;
+          });
+          const imgs = await Promise.all(frames.map(f => loadImg(f.dataUrl)));
+          const outW = p.width || imgs[0].naturalWidth;
+          const outH = p.totalHeight;
+          const cv = document.createElement('canvas');
+          cv.width = outW;
+          cv.height = outH;
+          const ctx = cv.getContext('2d');
+          // Draw header from first frame
+          if (p.headerPx > 0) {
+            ctx.drawImage(imgs[0], 0, 0, outW, p.headerPx, 0, 0, outW, p.headerPx);
+          }
+          // Draw body slices
+          for (let i = 0; i < frames.length; i++) {
+            const fr = frames[i];
+            if (fr.sh > 0) {
+              ctx.drawImage(imgs[i], 0, fr.sy, outW, fr.sh, 0, fr.dy, outW, fr.sh);
+            }
+          }
+          // Draw footer from last frame
+          if (p.footerPx > 0) {
+            const lastIm = imgs[imgs.length - 1];
+            ctx.drawImage(lastIm, 0, p.footerSrcY, outW, p.footerPx, 0, outH - p.footerPx, outW, p.footerPx);
+          }
+          let finalCv = cv;
+          if (p.targetCssWidth && p.targetCssHeight && (p.targetCssWidth !== outW || p.targetCssHeight !== outH)) {
+            const rcv = document.createElement('canvas');
+            rcv.width = p.targetCssWidth;
+            rcv.height = p.targetCssHeight;
+            rcv.getContext('2d').drawImage(cv, 0, 0, rcv.width, rcv.height);
+            finalCv = rcv;
+          }
+          return { ok: true, width: finalCv.width, height: finalCv.height, base64: finalCv.toDataURL('image/png') };
+        },
+        exportScene() {
+          return {
+            ok: true,
+            version: '2.0',
+            exportedAt: new Date().toISOString(),
+            scene: {
+              theme: state.theme,
+              fontSize: state.fontSize,
+              statusBar: state.statusBar,
+              me: state.me,
+              chats: state.chats,
+              moments: state.moments,
+              customStickers: state.customStickers,
+              customStickerCatalog: state.customStickerCatalog || []
+            }
+          };
+        },
+        importScene(payload) {
+          const src = (payload && payload.scene) ? payload.scene : payload;
+          if (!src || typeof src !== 'object') return { ok: false, error: 'Invalid scene payload' };
+          if (src.theme === 'dark' || src.theme === 'light') state.theme = src.theme;
+          if (src.fontSize !== undefined) state.fontSize = Number(src.fontSize) || 15.5;
+          if (src.statusBar && typeof src.statusBar === 'object') Object.assign(state.statusBar, src.statusBar);
+          if (src.me && typeof src.me === 'object') Object.assign(state.me, src.me);
+          if (Array.isArray(src.chats)) state.chats = src.chats;
+          if (Array.isArray(src.moments)) state.moments = src.moments;
+          if (Array.isArray(src.customStickers)) state.customStickers = src.customStickers;
+          if (Array.isArray(src.customStickerCatalog)) state.customStickerCatalog = src.customStickerCatalog;
+          state.ui.activeChatId = state.chats[0] ? state.chats[0].id : null;
+          state.ui.subView = state.ui.activeChatId ? 'chat' : null;
+          saveState(); renderAll();
+          return { ok: true, chatCount: state.chats.length, momentCount: state.moments.length };
+        },
+        async recordChatVideo(params) {
+          const p = params || {};
+          const chat = resolveChat(p.chatId || p.chatName) || getActiveChat();
+          if (!chat || !chat.messages.length) return { ok: false, error: 'No messages in chat to record' };
+          if (typeof window.html2canvas !== 'function' || typeof MediaRecorder === 'undefined') {
+            return { ok: false, error: 'Video recording requires html2canvas and MediaRecorder support' };
+          }
+          const intervalMs = Math.max(300, Math.min(4000, Number(p.intervalMs) || 1000));
+          const withSound = p.sound !== false;
+          const showTyping = p.typing !== false;
+          state.ui.activeChatId = chat.id;
+          state.ui.subView = 'chat';
+          const origMsgs = chat.messages.slice();
+          const origTyping = chat.typing;
+          const prep = await this.prepareCleanCaptureRect();
+          const frame = document.getElementById('phoneFrame');
+          const recW = Math.round(prep.rect.width * 2);
+          const recH = Math.round(prep.rect.height * 2);
+          const canvas = document.createElement('canvas');
+          canvas.width = recW;
+          canvas.height = recH;
+          const ctx = canvas.getContext('2d');
+          const vStream = canvas.captureStream(30);
+
+          let audioCtx = null, audioDest = null;
+          if (withSound && (window.AudioContext || window.webkitAudioContext)) {
+            try {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              audioCtx = new AC();
+              audioDest = audioCtx.createMediaStreamDestination();
+              audioDest.stream.getAudioTracks().forEach(t => vStream.addTrack(t));
+            } catch (_) {}
+          }
+          function playPop(isIncoming) {
+            if (!audioCtx || !audioDest) return;
+            try {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(isIncoming ? 880 : 620, audioCtx.currentTime);
+              osc.frequency.exponentialRampToValueAtTime(isIncoming ? 1240 : 780, audioCtx.currentTime + 0.08);
+              gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+              gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+              osc.connect(gain); gain.connect(audioDest);
+              osc.start(); osc.stop(audioCtx.currentTime + 0.13);
+            } catch (_) {}
+          }
+
+          const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+            ? 'video/webm;codecs=vp9'
+            : (MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : 'video/webm');
+          const chunks = [];
+          const recorder = new MediaRecorder(vStream, { mimeType: mime, videoBitsPerSecond: 3500000 });
+          recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+          const stoppedPromise = new Promise(res => { recorder.onstop = res; });
+
+          async function snapToCanvas() {
+            const c = await window.html2canvas(frame, {
+              useCORS: true, allowTaint: true, backgroundColor: null,
+              width: Math.round(prep.rect.width), height: Math.round(prep.rect.height),
+              scale: 2, logging: false
+            });
+            ctx.clearRect(0, 0, recW, recH);
+            ctx.drawImage(c, 0, 0, recW, recH);
+          }
+
+          try {
+            if (p.download) showToast('正在录制对话视频...');
+            chat.messages = [];
+            chat.typing = false;
+            renderPhone();
+            await snapToCanvas();
+            recorder.start(100);
+            await new Promise(r => setTimeout(r, 350));
+
+            for (let i = 0; i < origMsgs.length; i++) {
+              const m = origMsgs[i];
+              if (showTyping && m.sender && m.sender !== 'me' && m.type !== 'time' && m.type !== 'system') {
+                chat.typing = true;
+                renderPhone();
+                await snapToCanvas();
+                await new Promise(r => setTimeout(r, Math.min(550, Math.round(intervalMs * 0.45))));
+                chat.typing = false;
+              }
+              chat.messages.push(m);
+              renderPhone();
+              playPop(m.sender && m.sender !== 'me');
+              await snapToCanvas();
+              await new Promise(r => setTimeout(r, intervalMs));
+            }
+            await new Promise(r => setTimeout(r, 500));
+            recorder.stop();
+            await stoppedPromise;
+            const blob = new Blob(chunks, { type: mime });
+            const base64 = await new Promise((res, rej) => {
+              const fr = new FileReader();
+              fr.onload = () => res(fr.result);
+              fr.onerror = rej;
+              fr.readAsDataURL(blob);
+            });
+            if (p.download) {
+              const d = new Date();
+              const pad = n => String(n).padStart(2, '0');
+              const fn = `微信对话录屏_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.webm`;
+              const a = document.createElement('a');
+              a.href = base64; a.download = fn;
+              document.body.appendChild(a); a.click(); document.body.removeChild(a);
+              showToast('对话视频已导出');
+            }
+            return { ok: true, mimeType: mime, width: recW, height: recH, bytes: blob.size, messageCount: origMsgs.length, base64 };
+          } finally {
+            chat.messages = origMsgs;
+            chat.typing = origTyping;
+            if (audioCtx) { try { audioCtx.close(); } catch (_) {} }
+            renderAll();
+            this.restoreAfterCapture(prep.prevClean);
+          }
+        },
+
         async prepareCleanCaptureRect() {
           closePhoneModal();
           document.getElementById('phoneToast').classList.add('hidden');
@@ -4224,6 +5299,16 @@
             let result;
             if (action === 'health') result = window.wxSimAPI.getHealth();
             else if (action === 'getStickers') result = window.wxSimAPI.getStickers(payload && payload.q);
+            else if (action === 'getEmojis') result = window.wxSimAPI.getEmojis(payload);
+            else if (action === 'registerStickers') result = window.wxSimAPI.registerStickers(payload);
+            else if (action === 'clearCustomStickers') result = window.wxSimAPI.clearCustomStickers();
+            else if (action === 'openDetail') result = window.wxSimAPI.openDetail(payload);
+            else if (action === 'scrollView') result = window.wxSimAPI.scrollView(payload);
+            else if (action === 'getScrollMetrics') result = window.wxSimAPI.getScrollMetrics();
+            else if (action === 'stitchLongScreenshot') result = await window.wxSimAPI.stitchLongScreenshot(payload);
+            else if (action === 'exportScene') result = window.wxSimAPI.exportScene();
+            else if (action === 'importScene') result = window.wxSimAPI.importScene(payload);
+            else if (action === 'recordChatVideo') result = await window.wxSimAPI.recordChatVideo(payload);
             else if (action === 'getState') result = window.wxSimAPI.getState();
             else if (action === 'createChat') result = window.wxSimAPI.createChat(payload);
             else if (action === 'selectChat') result = window.wxSimAPI.selectChat(payload);
