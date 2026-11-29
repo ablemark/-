@@ -40,6 +40,7 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
   }
   
   
+  
   ```
 
   * For a single chat, set `"isGroup": false` and optionally `"avatar"` and `"patSuffix"`.
@@ -72,6 +73,7 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
      { "type": "text", "sender": "me", "content": "今晚一起吃火锅吗[旺柴]", "failed": false }
      
      
+     
      ```
 
      Optional quote: `"quote": { "sender": "林小夏", "text": "下班一起走吗" }`
@@ -82,12 +84,14 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
      { "type": "time", "content": "21:30" }
      
      
+     
      ```
 
   3. **System / Pat (拍一拍) / Recall**:
 
      ```
      { "type": "system", "content": "\"林小夏\"拍了拍你的小脑袋" }
+     
      
      
      ```
@@ -98,12 +102,14 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
      { "type": "voice", "sender": "other", "duration": 12, "unread": false, "transcript": "我马上到楼下了" }
      
      
+     
      ```
 
   5. **Red Packet (微信红包)**:
 
      ```
      { "type": "redpacket", "sender": "me", "greeting": "恭喜发财，大吉大利", "claimed": false }
+     
      
      
      ```
@@ -121,6 +127,7 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
      }
      
      
+     
      ```
 
      (`statusText` can be `"已被接收"` or `"已收款"`; set `"received": false` for pending bright-orange state.)
@@ -131,12 +138,14 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
      { "type": "call", "sender": "other", "callType": "voice", "callText": "通话时长 06:18" }
      
      
+     
      ```
 
   8. **Image**:
 
      ```
      { "type": "image", "sender": "me", "src": "C:\Pictures\photo.jpg" }
+     
      
      ```
 
@@ -147,6 +156,7 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
        ```
        { "type": "sticker", "sender": "me", "stickerIndex": 0 }
        
+       
        ```
 
      * **By keyword / mood search (`stickerQuery` + optional `variant`: `0`, `1`, `2`...)**:
@@ -154,12 +164,14 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
        ```
        { "type": "sticker", "sender": "other", "stickerQuery": "月薪猫", "variant": 0 }
        
+       
        ```
 
      * **By custom local image path or base64**:
 
        ```
        { "type": "sticker", "sender": "me", "src": "C:\Pictures\my_meme.png" }
+       
        
        ```
 
@@ -177,6 +189,7 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
   }
   
   
+  
   ```
 
 * **Edit Existing Message**: `PATCH /api/messages/:id`
@@ -191,6 +204,7 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
 
   ```
   { "name": "陈屿", "wxid": "chenyu_0819", "avatar": "C:\\me.jpg", "patSuffix": "的小脑袋", "walletBalance": "2,580.00" }
+  
   
   
   ```
@@ -218,8 +232,10 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
       "showNotifIcons": true,
       "notifIcons": ["wechat", "bilibili"],
       "customNotifText": ""
-    }
+    },
+    "ui": { "showPlusDrawer": false, "showEmojiDrawer": false, "showHeaderMenu": false }
   }
+  
   
   
   ```
@@ -236,29 +252,72 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
   { "savePath": "C:\\Users\\Alice\\Desktop\\wechat_shot.png" }
   
   
+  
   ```
 
   (`savePath` is optional; the response always includes `"base64": "data:image/png;base64,..."`, `"width"`, `"height"`, and `"savedPath"`.)
 
 ### 2.6 Moments (朋友圈) & Friend Moments Screenshot
 
-- **Publish a Moment**: `POST /api/moments`
-  ```json
+| Method | Path | Description | 
+| ----- | ----- | ----- | 
+| `GET` | `/api/moments` | List all Moments; pass optional `?author=王老师(导)` to filter by a specific friend. | 
+| `POST` | `/api/moments` | Publish a Moment as yourself or any friend (supports 1–9 local image paths or Base64). | 
+| `POST` | `/api/moments/open` | Navigate to the full Moments feed (`{}`) or a specific friend's Moments page (`{ "author": "王老师(导)" }`) before calling `POST /api/screenshot`. | 
+| `POST` | `/api/moments/comment` | Append a comment or reply to an existing Moment. | 
+| `DELETE` | `/api/moments/:id` | Delete a Moment by its `id`. | 
+
+* **Publish a Moment**: `POST /api/moments`
+
+  ```
   {
     "author": "王老师(导)",
     "text": "国家重点项目阶段评审顺利通过，感谢团队辛苦付出[强]",
-    "images": ["C:\\Pictures\\lab.jpg"],
+    "images": ["C:\\Pictures\\lab1.jpg", "C:\\Pictures\\lab2.jpg"],
     "time": "10分钟前",
     "location": "苏州 · 中科院纳米所",
     "likes": ["陈屿", "陈师兄", "小师妹"],
-    "comments": [{ "user": "陈师兄", "text": "老师辛苦了！[鼓掌]" }],
-    "filterToAuthor": true
+    "comments": [
+      { "user": "陈师兄", "text": "老师辛苦了！[鼓掌]" },
+      { "user": "小师妹", "replyTo": "陈师兄", "text": "今晚聚餐庆祝[庆祝]" }
+    ],
+    "open": true,
+    "filterToAuthor": false
   }
+  
   ```
-- **Open Full Moments or a Specific Friend's Moments**: `POST /api/moments/open`
-  - Body: `{ "author": "王老师(导)" }` (omit `author` to show all Moments). Then call `POST /api/screenshot` to capture a clean screenshot of that friend's Moments!
-- **Add Comment / Reply**: `POST /api/moments/comment` — `{ "momentId": "...", "user": "小师妹", "replyTo": "陈师兄", "text": "今晚聚餐庆祝[庆祝]" }`
-- **List / Delete Moments**: `GET /api/moments?author=...` and `DELETE /api/moments/:id`
+
+  * `author`: Exact name of `"me"` or any friend (e.g. `"王老师(导)"`, `"陈师兄"`, `"小师妹"`). Avatar is auto-matched from contacts unless `avatar` is explicitly provided.
+
+  * `images`: Array of up to 9 local Windows file paths or Base64 data URIs (renders authentic 1-photo / 2×2 / 3×3 WeChat Moments grid).
+
+  * `open`: `true` (default) switches screen directly to Moments after posting.
+
+  * `filterToAuthor`: Set `true` to immediately filter the view to only `author`'s Moments.
+
+* **Open Full Moments or a Specific Friend's Moments**: `POST /api/moments/open`
+
+  * All Moments feed: `{}` (or `{ "author": null }`)
+
+  * Specific friend's Moments page (for screenshotting that friend's Moments): `{ "author": "王老师(导)" }`
+
+  * Follow up immediately with `POST /api/screenshot` (`{ "savePath": "C:\\Users\\Public\\friend_moments.png" }`) — all non-WeChat edit/filter controls are automatically hidden during capture.
+
+* **Add Comment / Reply**: `POST /api/moments/comment`
+
+  ```
+  {
+    "momentId": "mom_xxxxxxx",
+    "user": "小师妹",
+    "replyTo": "陈师兄",
+    "text": "今晚聚餐庆祝[庆祝]"
+  }
+  
+  ```
+
+  (Omit `momentId` to comment on the latest Moment; omit `replyTo` for a top-level comment.)
+
+* **Delete a Moment**: `DELETE /api/moments/:id`
 
 ## 3. Complete End-to-End Python Example (For Agents)
 
@@ -298,6 +357,29 @@ res = requests.post(f"{BASE}/api/screenshot", json={
     "savePath": r"C:\Users\Public\wechat_result.png"
 }).json()
 print("Saved:", res["savedPath"], res["width"], "x", res["height"])
+
+# 5. Publish a Moment as a friend, add a comment, and screenshot that friend's Moments
+mom = requests.post(f"{BASE}/api/moments", json={
+    "author": "王老师(导)",
+    "text": "国家重点项目阶段评审顺利通过，感谢大家！[强]",
+    "time": "15分钟前",
+    "location": "苏州 · 纳米所",
+    "likes": ["陈屿", "陈师兄", "小师妹"]
+}).json()
+
+requests.post(f"{BASE}/api/moments/comment", json={
+    "momentId": mom["moment"]["id"],
+    "user": "陈师兄",
+    "text": "老师辛苦了！[鼓掌]"
+})
+
+# Switch to 王老师(导)'s Moments page and capture clean mobile screenshot
+requests.post(f"{BASE}/api/moments/open", json={"author": "王老师(导)"})
+mshot = requests.post(f"{BASE}/api/screenshot", json={
+    "savePath": r"C:\Users\Public\wang_moments.png"
+}).json()
+print("Saved Moments screenshot:", mshot["savedPath"])
+
 
 
 ```

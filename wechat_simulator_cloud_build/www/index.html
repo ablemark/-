@@ -598,7 +598,7 @@
       WX_EMOJIS.forEach(e => { WX_EMOJI_MAP[e.code] = e.svg; });
 
       // Pre-slice sprite into individual PNG <img> data URLs so html2canvas screenshots never drift
-      (function preSliceEmojis() {
+      window._emojisReadyPromise = new Promise((resolveEmojis) => {
         const img = new Image();
         img.onload = () => {
           const cw = img.naturalWidth / 10;
@@ -619,9 +619,11 @@
             WX_EMOJI_DATA_MAP[em.code] = dUrl;
           });
           renderAll();
+          resolveEmojis(true);
         };
+        img.onerror = () => resolveEmojis(false);
         img.src = WX_EMOJI_SPRITE_SRC;
-      })();
+      });
 
       function renderRichText(raw, isPreview) {
         if (!raw) return '';
@@ -927,7 +929,14 @@
 
       function saveState() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const toSave = Object.assign({}, state, {
+            ui: Object.assign({}, state.ui, {
+              showPlusDrawer: false,
+              showEmojiDrawer: false,
+              showHeaderMenu: false
+            })
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
         } catch (e) {}
       }
 
@@ -1289,7 +1298,8 @@
         } else if (m.type === 'voice') {
           const dur = Math.max(1, Math.min(60, Number(m.duration) || 5));
           const widthPx = Math.min(198, 72 + dur * 3.1);
-          contentHtml = `<div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}"><div class="flex items-center gap-2 ${isMe ? 'flex-row-reverse' : ''}"><div data-edit-msg="${m.id}" style="width:${widthPx}px" class="msg-editable ${isMe ? 'bubble-me justify-end' : 'bubble-other justify-start'} px-3 py-2 flex items-center gap-2 text-[14px]">${isMe ? `<span>${dur}"</span>` : ''}<svg class="w-4 h-4 ${isMe ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M8.5 14.5a3.5 3.5 0 000-5M12 17a7 7 0 000-10M15.5 19.5a10.5 10.5 0 000-15"/></svg>${!isMe ? `<span>${dur}"</span>` : ''}</div>${!isMe && m.unread ? `<span class="w-2 h-2 rounded-full bg-[#FA5151]"></span>` : ''}</div>${m.transcript ? `<div data-edit-msg="${m.id}" class="msg-editable mt-1.5 max-w-[230px] text-[13px] px-2.5 py-1.5 rounded-[5px] leading-snug" style="background:var(--wx-bubble-other);color:var(--wx-bubble-other-text);">${escapeHtml(m.transcript)}</div>` : ''}</div>`;
+          const transcriptText = m.transcript || m.text || '';
+          contentHtml = `<div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[78%]"><div class="flex items-center gap-2 ${isMe ? 'flex-row-reverse' : ''}"><div data-edit-msg="${m.id}" style="width:${widthPx}px" class="msg-editable ${isMe ? 'bubble-me justify-end' : 'bubble-other justify-start'} px-3 py-2 flex items-center gap-2 text-[14px]">${isMe ? `<span>${dur}"</span>` : ''}<svg class="w-4 h-4 ${isMe ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M8.5 14.5a3.5 3.5 0 000-5M12 17a7 7 0 000-10M15.5 19.5a10.5 10.5 0 000-15"/></svg>${!isMe ? `<span>${dur}"</span>` : ''}</div>${!isMe && m.unread ? `<span class="w-2 h-2 rounded-full bg-[#FA5151]"></span>` : ''}</div>${transcriptText ? `<div data-edit-msg="${m.id}" class="msg-editable mt-1.5 text-[13.5px] px-2.5 py-2 rounded-[5px] leading-snug shadow-[0_0.5px_1px_rgba(0,0,0,0.06)] break-words" style="background:var(--wx-bubble-other);color:var(--wx-bubble-other-text);border:0.5px solid var(--wx-border);">${renderRichText(transcriptText, false)}</div>` : ''}</div>`;
         } else if (m.type === 'call') {
           const isVid = m.callType === 'video';
           const icon = isVid
@@ -1309,9 +1319,11 @@
           const tailBg = received ? (state.theme === 'dark' ? '#B36B1A' : '#FCE1C3') : '#FA9D3B';
           const textOpacity = received ? (state.theme === 'dark' ? '0.54' : '0.88') : '1';
           const mainTitle = chat.isGroup && m.note && !m.amount ? m.note : (chat.isGroup && m.note && m.note.startsWith('向') ? m.note : ('¥' + (m.amount || '1.00')));
+          const customNote = (m.note && m.note !== '请收款' && m.note !== '你发起了一笔转账' && m.note !== mainTitle) ? m.note : '';
           let subTitle = m.note || (isMe ? '你发起了一笔转账' : '请收款');
           if (received) {
-            subTitle = m.statusText || (m.isIncomingReceipt ? '已收款' : (isMe ? '已收款' : '已被接收'));
+            const stLabel = m.statusText || (m.isIncomingReceipt ? '已收款' : (isMe ? '已收款' : '已被接收'));
+            subTitle = (customNote && customNote !== stLabel) ? `${stLabel} · ${customNote}` : stLabel;
           } else if (chat.isGroup && mainTitle === m.note) {
             subTitle = '待收款';
           }
@@ -3658,10 +3670,12 @@
         document.getElementById('phoneToast').classList.add('hidden');
         document.getElementById('editorSidebar').classList.remove('mobile-open');
         const prevClean = document.body.classList.contains('clean-mode');
-        const prevDrawerPlus = state.ui.showPlusDrawer;
-        const prevDrawerEmoji = state.ui.showEmojiDrawer;
-        const prevHeaderMenu = state.ui.showHeaderMenu;
+        const hadDrawer = !!(state.ui.showPlusDrawer || state.ui.showEmojiDrawer || state.ui.showHeaderMenu);
+        state.ui.showPlusDrawer = false;
+        state.ui.showEmojiDrawer = false;
         state.ui.showHeaderMenu = false;
+        if (hadDrawer) renderPhone();
+        if (window._emojisReadyPromise) await window._emojisReadyPromise;
         document.body.classList.add('clean-mode');
         frame.classList.add('capturing-screenshot');
 
@@ -3822,6 +3836,9 @@
         },
         selectChat(params) {
           const p = params || {};
+          state.ui.showPlusDrawer = false;
+          state.ui.showEmojiDrawer = false;
+          state.ui.showHeaderMenu = false;
           if (p.tab) {
             state.ui.tab = p.tab;
             state.ui.subView = null;
@@ -3874,14 +3891,15 @@
           } else if (type === 'voice') {
             msg.duration = Math.max(1, Math.min(60, Number(p.duration) || 8));
             msg.unread = !!p.unread;
-            msg.transcript = p.transcript ? String(p.transcript) : '';
+            msg.transcript = (p.transcript || p.text || p.content) ? String(p.transcript || p.text || p.content) : '';
           } else if (type === 'redpacket') {
             msg.greeting = String(p.greeting || '恭喜发财，大吉大利');
             msg.claimed = !!p.claimed;
             if (p.claimedText) msg.claimedText = String(p.claimedText);
           } else if (type === 'transfer') {
             msg.amount = String(p.amount || '520.00');
-            msg.note = p.note !== undefined ? String(p.note) : (sender === 'me' ? '你发起了一笔转账' : '请收款');
+            const rawNote = p.note !== undefined ? p.note : (p.remark !== undefined ? p.remark : (p.memo !== undefined ? p.memo : p.desc));
+            msg.note = rawNote !== undefined ? String(rawNote) : (sender === 'me' ? '你发起了一笔转账' : '请收款');
             msg.received = !!p.received;
             if (p.statusText) msg.statusText = String(p.statusText);
             if (p.isIncomingReceipt) msg.isIncomingReceipt = true;
@@ -4004,8 +4022,13 @@
           }
           if (p.fontSize !== undefined) state.fontSize = Math.max(12.5, Math.min(22, Number(p.fontSize) || 15.5));
           if (p.statusBar && typeof p.statusBar === 'object') Object.assign(state.statusBar, p.statusBar);
+          if (p.ui && typeof p.ui === 'object') {
+            ['showPlusDrawer', 'showEmojiDrawer', 'showHeaderMenu'].forEach(k => {
+              if (p.ui[k] !== undefined) state.ui[k] = !!p.ui[k];
+            });
+          }
           saveState(); renderAll();
-          return { ok: true, theme: state.theme, fontSize: state.fontSize, statusBar: state.statusBar };
+          return { ok: true, theme: state.theme, fontSize: state.fontSize, statusBar: state.statusBar, ui: { showPlusDrawer: state.ui.showPlusDrawer, showEmojiDrawer: state.ui.showEmojiDrawer, showHeaderMenu: state.ui.showHeaderMenu } };
         },
         getMoments(author) {
           const list = author ? state.moments.filter(m => m.author === author) : state.moments;
@@ -4066,10 +4089,15 @@
           document.getElementById('editorSidebar').classList.remove('mobile-open');
           const frame = document.getElementById('phoneFrame');
           const prevClean = document.body.classList.contains('clean-mode');
+          const hadDrawer = !!(state.ui.showPlusDrawer || state.ui.showEmojiDrawer || state.ui.showHeaderMenu);
+          state.ui.showPlusDrawer = false;
+          state.ui.showEmojiDrawer = false;
           state.ui.showHeaderMenu = false;
+          if (hadDrawer) renderPhone();
+          if (window._emojisReadyPromise) await window._emojisReadyPromise;
           document.body.classList.add('clean-mode');
           frame.classList.add('capturing-screenshot');
-          await new Promise(r => setTimeout(r, 80));
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 80))));
           const r = frame.getBoundingClientRect();
           return {
             prevClean,
