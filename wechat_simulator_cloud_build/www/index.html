@@ -599,29 +599,34 @@
 
       // Pre-slice sprite into individual PNG <img> data URLs so html2canvas screenshots never drift
       window._emojisReadyPromise = new Promise((resolveEmojis) => {
+        let settled = false;
+        const done = (ok) => { if (!settled) { settled = true; resolveEmojis(ok); } };
+        setTimeout(() => done(false), 1500);
         const img = new Image();
         img.onload = () => {
-          const cw = img.naturalWidth / 10;
-          const ch = img.naturalHeight / 11;
-          const cv = document.createElement('canvas');
-          cv.width = cw;
-          cv.height = ch;
-          const ctx = cv.getContext('2d');
-          WX_EMOJIS.forEach((em, idx) => {
-            const r = Math.floor(idx / 10);
-            const c = idx % 10;
-            ctx.clearRect(0, 0, cw, ch);
-            ctx.drawImage(img, c * cw, r * ch, cw, ch, 0, 0, cw, ch);
-            const dUrl = cv.toDataURL('image/png');
-            em.dataUrl = dUrl;
-            em.svg = `<img src="${dUrl}" alt="${escapeHtml(em.code)}" class="w-full h-full object-contain block" />`;
-            WX_EMOJI_MAP[em.code] = em.svg;
-            WX_EMOJI_DATA_MAP[em.code] = dUrl;
-          });
-          renderAll();
-          resolveEmojis(true);
+          try {
+            const cw = img.naturalWidth / 10;
+            const ch = img.naturalHeight / 11;
+            const cv = document.createElement('canvas');
+            cv.width = cw;
+            cv.height = ch;
+            const ctx = cv.getContext('2d');
+            WX_EMOJIS.forEach((em, idx) => {
+              const r = Math.floor(idx / 10);
+              const c = idx % 10;
+              ctx.clearRect(0, 0, cw, ch);
+              ctx.drawImage(img, c * cw, r * ch, cw, ch, 0, 0, cw, ch);
+              const dUrl = cv.toDataURL('image/png');
+              em.dataUrl = dUrl;
+              em.svg = `<img src="${dUrl}" alt="${escapeHtml(em.code)}" class="w-full h-full object-contain block" />`;
+              WX_EMOJI_MAP[em.code] = em.svg;
+              WX_EMOJI_DATA_MAP[em.code] = dUrl;
+            });
+          } catch (e) {}
+          done(true);
+          setTimeout(() => { try { renderAll(); } catch (e) {} }, 0);
         };
-        img.onerror = () => resolveEmojis(false);
+        img.onerror = () => done(false);
         img.src = WX_EMOJI_SPRITE_SRC;
       });
 
@@ -3675,7 +3680,7 @@
         state.ui.showEmojiDrawer = false;
         state.ui.showHeaderMenu = false;
         if (hadDrawer) renderPhone();
-        if (window._emojisReadyPromise) await window._emojisReadyPromise;
+        if (window._emojisReadyPromise) await Promise.race([window._emojisReadyPromise, new Promise(r => setTimeout(r, 300))]);
         document.body.classList.add('clean-mode');
         frame.classList.add('capturing-screenshot');
 
@@ -4094,10 +4099,12 @@
           state.ui.showEmojiDrawer = false;
           state.ui.showHeaderMenu = false;
           if (hadDrawer) renderPhone();
-          if (window._emojisReadyPromise) await window._emojisReadyPromise;
+          if (window._emojisReadyPromise) {
+            await Promise.race([window._emojisReadyPromise, new Promise(r => setTimeout(r, 300))]);
+          }
           document.body.classList.add('clean-mode');
           frame.classList.add('capturing-screenshot');
-          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 80))));
+          await new Promise(r => setTimeout(r, 90));
           const r = frame.getBoundingClientRect();
           return {
             prevClean,
