@@ -254,8 +254,22 @@ function startApiServer() {
         const prep = await sendToRenderer('prepareCapture', {});
         try {
           await new Promise(r => setTimeout(r, 80));
-          const nativeImg = await mainWindow.webContents.capturePage(prep.rect);
-          const pngBuffer = nativeImg.toPNG();
+          const fullImg = await mainWindow.webContents.capturePage();
+          const fullSize = fullImg.getSize();
+          const vpW = (prep.viewport && prep.viewport.width) || mainWindow.getContentSize()[0] || fullSize.width;
+          const vpH = (prep.viewport && prep.viewport.height) || mainWindow.getContentSize()[1] || fullSize.height;
+          const sx = fullSize.width / vpW;
+          const sy = fullSize.height / vpH;
+          const cx = Math.max(0, Math.min(fullSize.width - 1, Math.round(prep.rect.x * sx)));
+          const cy = Math.max(0, Math.min(fullSize.height - 1, Math.round(prep.rect.y * sy)));
+          const cw = Math.max(1, Math.min(fullSize.width - cx, Math.round(prep.rect.width * sx)));
+          const ch = Math.max(1, Math.min(fullSize.height - cy, Math.round(prep.rect.height * sy)));
+          let finalImg = fullImg.crop({ x: cx, y: cy, width: cw, height: ch });
+          if (body && body.cssSize) {
+            finalImg = finalImg.resize({ width: Math.round(prep.rect.width), height: Math.round(prep.rect.height), quality: 'best' });
+          }
+          const finalSize = finalImg.getSize();
+          const pngBuffer = finalImg.toPNG();
           let savedPath = null;
           if (body && body.savePath) {
             const absPath = path.resolve(String(body.savePath));
@@ -265,8 +279,11 @@ function startApiServer() {
           }
           return sendJson(res, 200, {
             ok: true,
-            width: prep.rect.width,
-            height: prep.rect.height,
+            width: finalSize.width,
+            height: finalSize.height,
+            cssWidth: Math.round(prep.rect.width),
+            cssHeight: Math.round(prep.rect.height),
+            scale: Number(sx.toFixed(3)),
             bytes: pngBuffer.length,
             savedPath,
             base64: 'data:image/png;base64,' + pngBuffer.toString('base64')
