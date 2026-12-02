@@ -257,6 +257,8 @@
         inset: 0;
         width: 100%;
         border-left: none;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
         transform: translateY(100%);
       }
       .editor-sidebar.mobile-open {
@@ -686,12 +688,9 @@
           <button id="btnLicenseBadge" type="button" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-white/10 text-gray-300 hover:bg-[#07C160]/25 hover:text-[#07C160] transition shrink-0">免费版 · 升级Pro</button>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btnHeaderHelp" type="button" title="打开交互式使用帮助文档" class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-gray-200 text-[11px] font-medium whitespace-nowrap transition">帮助</button>
-          <a id="btnHeaderBuy" href="https://your-shop-link.example.com" target="_blank" rel="noopener noreferrer" title="前往官网购买 Pro / Max 激活码" class="px-2 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/30 text-[11px] font-semibold whitespace-nowrap transition no-underline">购买</a>
-          <button id="btnScreenshotSidebar" type="button" class="md:hidden px-2.5 py-1 rounded-md bg-[#07C160] text-white text-xs font-medium">截图</button>
-          <button id="btnMobileTheme" type="button" class="md:hidden px-2 py-1 rounded-md bg-white/10 text-gray-200 text-xs">深/浅</button>
-          <button id="btnMobileClean" type="button" class="md:hidden px-2 py-1 rounded-md bg-white/10 text-gray-200 text-xs">纯净</button>
-          <button id="btnCloseMobileEditor" type="button" class="md:hidden p-1.5 rounded-lg bg-white/10 text-gray-200">
+          <button id="btnHeaderHelp" type="button" title="帮助文档" class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-gray-200 text-[11px] font-medium whitespace-nowrap transition">帮助</button>
+          <a id="btnHeaderBuy" href="https://your-shop-link.example.com" target="_blank" rel="noopener noreferrer" title="购买激活码" class="px-2 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/30 text-[11px] font-semibold whitespace-nowrap transition no-underline">购买</a>
+          <button id="btnCloseMobileEditor" type="button" class="md:hidden p-1.5 rounded-lg bg-white/10 text-gray-200" title="关闭">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
@@ -708,12 +707,10 @@
       <!-- Sidebar Body -->
       <div id="editorBody" class="flex-1 overflow-y-auto wx-scroll p-4 space-y-4"></div>
       <div class="px-3.5 py-2 border-t border-white/10 bg-[#15171B] text-[10.5px] text-gray-500 flex items-center justify-between gap-2 shrink-0">
-        <span class="truncate">仅限剧情创作/教学科普，严禁伪造凭证</span>
-        <div class="flex items-center gap-2.5 shrink-0">
-          <button id="btnFooterHelp" type="button" class="text-gray-300 hover:text-white underline">帮助文档</button>
-          <a id="btnFooterBuy" href="https://your-shop-link.example.com" target="_blank" rel="noopener noreferrer" class="text-amber-300 hover:text-amber-200 underline">购买卡密</a>
-          <button id="btnOpenContact" type="button" class="text-gray-300 hover:text-white shrink-0 underline">联系作者</button>
-          <button id="btnOpenCompliance" type="button" class="text-gray-400 hover:text-white shrink-0 underline">合规声明</button>
+        <span class="truncate">仅限剧情创作 · 严禁伪造凭证</span>
+        <div class="flex items-center gap-3 shrink-0">
+          <button id="btnOpenContact" type="button" class="text-gray-300 hover:text-white underline">联系作者</button>
+          <button id="btnOpenCompliance" type="button" class="text-gray-400 hover:text-white underline">合规声明</button>
         </div>
       </div>
     </aside>
@@ -4406,15 +4403,6 @@
                 </div>
               </div>
               <div class="pt-3 border-t border-white/10 space-y-2.5">
-                <div class="pb-3 mb-3 border-b border-white/10">
-                  <button type="button" id="edBtnOpenLan" class="w-full py-2.5 px-3 rounded-xl bg-[#07C160]/15 hover:bg-[#07C160]/25 border border-[#07C160]/40 text-left flex items-center justify-between transition">
-                    <div>
-                      <div class="text-xs font-semibold text-[#07C160]">📡 局域网文件传输助手（扫码互传）</div>
-                      <div class="text-[10.5px] text-gray-400 mt-0.5">手机扫码直传文件/照片/文字，免费版可用</div>
-                    </div>
-                    <span class="text-[#07C160] text-xs font-semibold shrink-0">打开 ›</span>
-                  </button>
-                </div>
                 <label class="ed-label mb-0">机型外观装饰</label>
                 <div class="grid grid-cols-4 gap-1.5 text-[11px]">
                   ${[['none','纯净'],['island','灵动岛'],['punchhole','居中挖孔'],['classic','经典无框']].map(([k, lbl]) => `
@@ -4584,8 +4572,8 @@
                         <button type="button" id="qdCycleNotch" class="py-2 rounded-xl" style="background:var(--wx-modal-input);">机型：${state.deviceStyle || '默认'}</button>
                         <button type="button" id="qdAutoTime" class="py-2 rounded-xl" style="background:var(--wx-modal-input);">自动递增时间戳</button>
                         <button type="button" id="qdOpenJsonModal" class="py-2 rounded-xl font-medium text-[#07C160]" style="background:var(--wx-modal-input);">JSON 控制台<span class="wx-max-tag">MAX</span></button>
-                        <button type="button" id="qdOpenLan" class="py-2 rounded-xl font-medium text-[#07C160] col-span-2" style="background:var(--wx-modal-input);">📡 局域网文件传输助手（手机↔电脑 · 免费）</button>
-                        <button type="button" id="qdOpenContact" class="py-2 rounded-xl col-span-2" style="background:var(--wx-modal-input);">💬 联系作者（QQ / 小红书 / B站 / 抖音）</button>
+                        <button type="button" id="qdOpenLan" class="py-2 rounded-xl font-medium text-[#07C160] col-span-2" style="background:var(--wx-modal-input);">📡 局域网快传（免费）</button>
+                        <button type="button" id="qdOpenContact" class="py-2 rounded-xl col-span-2" style="background:var(--wx-modal-input);">💬 联系作者</button>
                       </div>
                       <div class="pt-1 border-t" style="border-color:var(--wx-divider);">
                         <div class="text-[11px] mb-1.5" style="color:var(--wx-subtext);">多场景快捷槽位</div>
@@ -5746,8 +5734,6 @@ const btnMeFontSize = vp.querySelector('#btnMeFontSize');
           if (!requireMax('自定义上传聊天背景图')) return;
           document.getElementById('fileInputWallpaper').click();
         };
-        const edBtnOpenLan = body.querySelector('#edBtnOpenLan');
-        if (edBtnOpenLan) edBtnOpenLan.onclick = openLanTransferModal;
         const edBtnClearWallpaper = body.querySelector('#edBtnClearWallpaper');
         if (edBtnClearWallpaper) edBtnClearWallpaper.onclick = () => {
           const c = getActiveChat();
@@ -6148,12 +6134,10 @@ const btnMeFontSize = vp.querySelector('#btnMeFontSize');
       }
 
       document.getElementById('btnEnterClean').addEventListener('click', () => setCleanMode(true));
-      document.getElementById('btnMobileClean').addEventListener('click', () => setCleanMode(true));
       document.getElementById('btnExitClean').addEventListener('click', () => setCleanMode(false));
 
       function toggleTheme() { setTheme(state.theme === 'dark' ? 'light' : 'dark'); }
       document.getElementById('btnToggleTheme').addEventListener('click', toggleTheme);
-      document.getElementById('btnMobileTheme').addEventListener('click', toggleTheme);
 
       document.getElementById('btnToggleFrame').addEventListener('click', (e) => {
         state.ui.frameless = !state.ui.frameless;
@@ -6641,10 +6625,7 @@ const btnMeFontSize = vp.querySelector('#btnMeFontSize');
         } else showToast(r.error);
       });
       bindTopExp('btnExpBatchFactory', openBatchFactoryModal);
-      document.getElementById('btnScreenshotSidebar').addEventListener('click', () => {
-        document.getElementById('editorSidebar').classList.remove('mobile-open');
-        setTimeout(capturePhoneScreenshot, 140);
-      });
+
 
 
       /* ===================== BRAND, COMPLIANCE & FREE/PRO LICENSE SYSTEM ===================== */
@@ -6964,7 +6945,7 @@ const btnMeFontSize = vp.querySelector('#btnMeFontSize');
                     <button type="button" id="lanConnectBtn" class="px-3 py-1.5 rounded-lg bg-[#07C160] text-white font-semibold whitespace-nowrap">连接</button>
                   </div>
                 </details>
-                <div id="lanClientStatus" class="text-[11px] leading-snug" style="color:var(--wx-subtext);">最简单用法：在电脑桌面版点顶部「快传」，直接用手机微信或系统相机扫屏幕上的二维码即可互传，无需手打地址。</div>
+                <div id="lanClientStatus" class="text-[11px] leading-snug" style="color:var(--wx-subtext);">同一 Wi-Fi 下，用手机微信/相机直接扫电脑二维码即可互传。</div>
               </div>
             `}
 
@@ -7184,7 +7165,7 @@ const btnMeFontSize = vp.querySelector('#btnMeFontSize');
           if (scanCancel) scanCancel.onclick = stopScan;
           if (scanBtn) scanBtn.onclick = async () => {
             if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-              stEl.innerHTML = '<span class="text-amber-400">当前环境不支持内置扫码，请直接用手机自带相机或微信扫电脑上的二维码即可秒开互传页面！</span>';
+              stEl.innerHTML = '<span class="text-amber-400">当前环境不支持内置扫码，请直接用微信「扫一扫」或手机相机扫电脑二维码。</span>';
               return;
             }
             try {
@@ -7210,7 +7191,7 @@ const btnMeFontSize = vp.querySelector('#btnMeFontSize');
               scanRaf = requestAnimationFrame(tick);
             } catch {
               stopScan();
-              stEl.innerHTML = '<span class="text-amber-400">无法调用摄像头，建议直接用手机自带相机或微信扫电脑上的二维码！</span>';
+              stEl.innerHTML = '<span class="text-amber-400">未获得摄像头权限，请在系统设置开启相机权限，或直接用微信扫电脑二维码。</span>';
             }
           };
         }
@@ -7300,9 +7281,9 @@ const btnMeFontSize = vp.querySelector('#btnMeFontSize');
             ${reasonText ? `<div class="px-3 py-2 rounded-lg text-xs font-medium" style="background:rgba(245,158,11,0.15);color:#F59E0B;">${escapeHtml(reasonText)}</div>` : ''}
             <div class="p-3 rounded-xl space-y-1.5 text-xs" style="background:var(--wx-modal-input);">
               <div class="font-semibold text-[13px] mb-1">当前版本：${st.tier === 'max' ? `<span class="text-purple-400">${escapeHtml(st.label)}</span>` : (st.tier === 'pro' ? `<span class="text-amber-400">${escapeHtml(st.label)}</span>` : '<span>免费体验版</span>')}</div>
-              <div style="color:var(--wx-subtext);">• 免费版：带防盗截斜纹水印与「剧情演示」角标，软件内无水印截图每日限 <strong>5 次</strong>（今日剩 <strong>${getFreeCleanQuota().remaining}/5</strong> 次）</div>
-              <div style="color:var(--wx-text);">• <strong class="text-amber-400">创作者 Pro</strong>：全程无水印/无角标、无限次导出、长截图、小红书拼版、动图 GIF、对话录屏、隐私打码、文本剧本智能解析、全局换人设</div>
-              <div style="color:var(--wx-text);">• <strong class="text-purple-400">工作室 Max</strong>：含 Pro 全部权益 + <strong>本地 HTTP 自动化 API</strong>、对话反导出标准剧本/配音稿、一键复制免费 AI 编剧指令 + 剪贴板出图、智能分页切片、CSV 批量裂变工厂、100+ 斗图表情包与自定义上传、自定义上传聊天背景图（支持全局应用）、剪映 .srt 字幕与桌面端文件夹自动监听</div>
+              <div style="color:var(--wx-subtext);">• 免费版：无水印截图限 <strong>5 次/天</strong>（剩 <strong>${getFreeCleanQuota().remaining}/5</strong>）· 含局域网快传</div>
+              <div style="color:var(--wx-text);">• <strong class="text-amber-400">Pro</strong>：去水印 · 无限导出 · 长图/拼版/GIF/录屏 · 文本剧本 · 隐私打码 · 换人设</div>
+              <div style="color:var(--wx-text);">• <strong class="text-purple-400">Max</strong>：含 Pro + 表情包 · 自定义聊天背景 · JSON/AI/SRT/分页/CSV · 本地 API</div>
             </div>
             <div class="space-y-2">
               <label class="text-xs block" style="color:var(--wx-subtext);">输入离线激活码（Pro / Max 卡密）</label>
@@ -7364,9 +7345,7 @@ const btnMeFontSize = vp.querySelector('#btnMeFontSize');
               <span class="text-[15px] font-semibold">联系作者 · 交流与反馈</span>
               <button type="button" id="contactClose" class="text-sm" style="color:var(--wx-subtext);">关闭</button>
             </div>
-            <div class="text-xs leading-relaxed" style="color:var(--wx-subtext);">
-              使用中遇到 Bug、功能建议、卡密售后或定制合作，欢迎通过以下任意平台联系作者（点击右侧即可一键复制账号）：
-            </div>
+            <div class="text-xs" style="color:var(--wx-subtext);">售后咨询、反馈建议或合作，点击右侧一键复制：</div>
             <div class="space-y-2">
               ${AUTHOR_CONTACTS.map((c) => `
                 <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl" style="background:var(--wx-modal-input);">
@@ -8845,8 +8824,8 @@ const btnMeFontSize = vp.querySelector('#btnMeFontSize');
       function openHelpCenter() {
         window.open(STORE_CONFIG.helpUrl, '_blank', 'noopener');
       }
-      ['btnHeaderBuy', 'btnFooterBuy'].forEach(id => { const el = document.getElementById(id); if (el) el.href = STORE_CONFIG.purchaseUrl; });
-      ['btnHeaderHelp', 'btnFooterHelp'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('click', openHelpCenter); });
+      ['btnHeaderBuy'].forEach(id => { const el = document.getElementById(id); if (el) el.href = STORE_CONFIG.purchaseUrl; });
+      ['btnHeaderHelp'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('click', openHelpCenter); });
       const btnLan = document.getElementById('btnTopLan'); if (btnLan) btnLan.addEventListener('click', openLanTransferModal);
       updateLicenseBadgeUI();
       pushHistorySnapshot();
