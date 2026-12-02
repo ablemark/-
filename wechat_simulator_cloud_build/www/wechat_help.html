@@ -1,0 +1,2363 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>微聊工坊 ChatStudio · 交互式帮助中心</title>
+  <style>
+    :root {
+      --bg: #edf3f0;
+      --sidebar: #f7faf8;
+      --header: #153f38;
+      --header-text: #ffffff;
+      --header-sub: #deeee8;
+      --ink: #173b34;
+      --muted: #526c66;
+      --card: #ffffff;
+      --border: #cadad3;
+      --border-strong: #b2c8bf;
+      --accent: #185d52;
+      --accent-soft: #d4e8de;
+      --accent-bright: #07c160;
+      --read-bg: #edf5f0;
+      --gold: #d97706;
+      --gold-soft: #fef3c7;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --cta: #e3a650;
+      --cta-hover: #ebb668;
+      --danger: #b9382c;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font: 15px/1.6 "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+    header.topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 18px;
+      background: var(--header);
+      color: var(--header-text);
+      min-height: 54px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    header.topbar h1 {
+      font-size: 17px;
+      margin: 0;
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #07c160;
+      box-shadow: 0 0 0 3px rgba(7, 193, 96, 0.25);
+      display: inline-block;
+    }
+    button, select, input, textarea { font: inherit; }
+    header.topbar button {
+      border: 1px solid #80a59b;
+      background: transparent;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    header.topbar button:hover { background: rgba(255,255,255,0.1); }
+    #currentBreadcrumb {
+      color: var(--header-sub);
+      font-size: 13.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .topbar-spacer { flex: 1; }
+    .buy-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 13px;
+      border-radius: 7px;
+      background: var(--cta);
+      color: #142a24;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .buy-cta:hover { background: var(--cta-hover); transform: translateY(-1px); }
+    #mobileNav {
+      display: none;
+      flex: 1;
+      min-width: 120px;
+      max-width: 100%;
+      padding: 5px 6px;
+      background: #fff;
+      color: var(--ink);
+      border: 0;
+      border-radius: 5px;
+      font-size: 13.5px;
+    }
+
+    #layout {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+    aside#nav {
+      width: 256px;
+      flex: none;
+      overflow-y: auto;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 10px 10px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+    aside#nav[hidden] { display: none; }
+    .nav-search {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 6px;
+    }
+    .nav-search:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(24,93,82,0.12); }
+    aside#nav h2 {
+      font-size: 12px;
+      margin: 13px 8px 4px;
+      color: #55756a;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    aside#nav a.nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      text-decoration: none;
+      color: #29473b;
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      margin-bottom: 2px;
+      transition: background 0.12s;
+    }
+    aside#nav a.nav-item:hover { background: #e6eee9; }
+    aside#nav a.nav-item[aria-current="page"] {
+      background: var(--accent-soft);
+      color: #114d3a;
+      font-weight: 700;
+      box-shadow: inset 3px 0 #247556;
+    }
+    .aside-buy-box {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 10px;
+      background: #e9f3ee;
+      border: 1px solid #c6dcd2;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .aside-buy-box p { margin: 0 0 8px; color: var(--muted); line-height: 1.45; }
+    .aside-buy-box a {
+      display: block;
+      text-align: center;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: var(--header);
+      color: #fff;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .aside-buy-box a:hover { background: #1d534a; }
+
+    main#stage {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 24px 26px 56px;
+    }
+    .doc-container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .chapter { display: none; }
+    .chapter.active { display: block; animation: fadeIn 0.16s ease; }
+    @keyframes fadeIn { from { opacity: 0.35; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+    .ch-head { margin-bottom: 14px; }
+    .ch-head h1 {
+      font-size: clamp(23px, 3vw, 33px);
+      margin: 0 0 6px;
+      color: #12332d;
+      line-height: 1.25;
+    }
+    .ch-head p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-top: 14px;
+      min-width: 0;
+    }
+    .card h2 { font-size: 18px; margin: 0 0 8px; color: #143831; }
+    .card h3 { font-size: 15.5px; margin: 12px 0 6px; color: #19453d; }
+    .card p { margin: 6px 0; }
+    .note { color: var(--muted); font-size: 13.5px; }
+    .read {
+      background: var(--read-bg);
+      border-left: 3px solid #247556;
+      padding: 10px 13px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    .warn-box {
+      background: #fff8eb;
+      border: 1px solid #f2d399;
+      border-left: 3px solid #d97706;
+      padding: 10px 13px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: #6b4208;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .grid-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn {
+      font: inherit;
+      font-size: 13.5px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 7px;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .btn:hover { border-color: #247556; background: #f2f8f5; }
+    .btn[aria-pressed="true"], .btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn.primary:hover { background: #1d6f62; }
+    .btn.green { background: #07c160; color: #fff; border-color: #07c160; font-weight: 600; }
+    .btn.green:hover { background: #06ad56; }
+    .btn.gold { background: #d97706; color: #fff; border-color: #d97706; font-weight: 600; }
+    .btn.purple { background: #6d28d9; color: #fff; border-color: #6d28d9; font-weight: 600; }
+
+    .m-badge {
+      display: inline-block;
+      min-width: 52px;
+      text-align: center;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font: 700 11px/1.3 Consolas, monospace;
+      color: #fff;
+    }
+    .m-GET { background: #0f766e; }
+    .m-POST { background: #1d4ed8; }
+    .m-PATCH { background: #b45309; }
+    .m-DELETE { background: #b91c1c; }
+    .api-path { font: 600 13px/1.4 Consolas, monospace; color: #123830; word-break: break-all; }
+    .api-scroll { max-height: 460px; overflow-y: auto; border: 1px solid #dbe6e1; border-radius: 9px; margin-top: 10px; }
+    .api-scroll table { margin-top: 0; }
+    .api-scroll thead th { position: sticky; top: 0; z-index: 2; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      vertical-align: middle;
+    }
+    .badge.free { background: #e2e8f0; color: #334155; }
+    .badge.pro { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+    .badge.max { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; }
+
+    input[type="range"] { width: 100%; accent-color: #17755e; margin: 6px 0; cursor: pointer; }
+    .field {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .field:focus { border-color: var(--accent); }
+    textarea.code-area {
+      width: 100%;
+      min-height: 185px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font: 13px/1.55 Consolas, "Cascadia Code", monospace;
+      color: #163730;
+      background: #f9fcfa;
+      resize: vertical;
+      outline: none;
+    }
+    textarea.code-area:focus { border-color: var(--accent); background: #fff; }
+    pre.code-box {
+      margin: 8px 0 0;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: #142824;
+      color: #d9f2ea;
+      font: 12.5px/1.55 Consolas, "Cascadia Code", monospace;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    table.doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 13.5px;
+    }
+    table.doc-table th, table.doc-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #dbe6e1;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.doc-table th {
+      background: #f2f7f4;
+      color: #244a40;
+      font-weight: 700;
+    }
+    table.doc-table tr:hover td { background: #f8fbf9; }
+
+    /* Authentic Mini WeChat Phone Preview */
+    .mini-phone {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
+      border-radius: 22px;
+      border: 6px solid #1e242b;
+      background: #ededed;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(17, 45, 38, 0.14);
+      position: relative;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .mp-header {
+      background: #ededed;
+      border-bottom: 1px solid #dcdcdc;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: #111;
+    }
+    .mp-body {
+      padding: 12px 10px;
+      min-height: 230px;
+      max-height: 360px;
+      overflow-y: auto;
+      position: relative;
+      background: #ededed;
+    }
+    .mp-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    .mp-row.me { flex-direction: row-reverse; }
+    .mp-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 5px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      background: #cfe8dc;
+      color: #143f36;
+      font-weight: 700;
+      transition: filter 0.2s;
+    }
+    .mp-avatar.me { background: #d5e6fb; color: #1e40af; }
+    .mp-bubble {
+      max-width: 74%;
+      padding: 8px 11px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #111;
+      background: #fff;
+      word-break: break-word;
+      position: relative;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.04);
+    }
+    .mp-row.me .mp-bubble { background: #95ec69; }
+    .mp-center-tip {
+      text-align: center;
+      font-size: 11.5px;
+      color: #888;
+      margin: 8px 0;
+    }
+    .mp-rp {
+      width: 205px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fa9d3b;
+      color: #fff;
+    }
+    .mp-rp-top { padding: 10px 11px; display: flex; align-items: center; gap: 9px; }
+    .mp-rp-foot { background: #fff; color: #888; font-size: 10.5px; padding: 4px 11px; }
+    .mp-card {
+      width: 215px;
+      background: #fff;
+      border-radius: 6px;
+      padding: 9px 11px;
+      border: 1px solid #e6e6e6;
+      color: #111;
+    }
+    .mp-watermark {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      place-items: center;
+      transform: rotate(-24deg);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .mp-watermark.show { opacity: 1; }
+    .mp-watermark span { font-size: 11.5px; font-weight: 700; color: rgba(0,0,0,0.16); white-space: nowrap; }
+    .blur-on .mp-avatar, .blur-on .mp-name-blur { filter: blur(4px); }
+
+    /* Workspace Hotspot Map */
+    .ws-map {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 10px;
+      background: #14171c;
+      padding: 12px;
+      border-radius: 12px;
+      color: #e5e7eb;
+    }
+    .ws-zone {
+      border: 1.5px dashed rgba(255,255,255,0.22);
+      border-radius: 9px;
+      padding: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: rgba(255,255,255,0.04);
+      text-align: left;
+      color: inherit;
+      width: 100%;
+    }
+    .ws-zone:hover { border-color: #07c160; background: rgba(7,193,96,0.1); }
+    .ws-zone[aria-pressed="true"] {
+      border-style: solid;
+      border-color: #07c160;
+      background: rgba(7,193,96,0.18);
+      box-shadow: 0 0 0 2px rgba(7,193,96,0.25);
+    }
+    .ws-zone strong { display: block; font-size: 13px; color: #fff; margin-bottom: 2px; }
+    .ws-zone span { font-size: 11.5px; color: #9ca3af; }
+
+    /* Accordion FAQ */
+    details.faq {
+      border: 1px solid #d5e3dd;
+      border-radius: 9px;
+      padding: 10px 14px;
+      margin-top: 8px;
+      background: #fbfdfc;
+    }
+    details.faq[open] { background: #fff; border-color: #9ec0b3; }
+    details.faq summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #153c34;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.faq summary::after { content: "＋"; color: #247556; font-weight: 700; }
+    details.faq[open] summary::after { content: "－"; }
+    details.faq p { margin: 8px 0 2px; font-size: 14px; color: #36524b; }
+
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #153f38;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 100;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 3px solid #e3a650;
+      outline-offset: 1px;
+    }
+    @media (max-width: 860px) {
+      aside#nav, #toggleNav, #currentBreadcrumb { display: none; }
+      header.topbar { padding: 8px 10px; gap: 8px; flex-wrap: wrap; }
+      header.topbar h1 { font-size: 15.5px; }
+      #mobileNav { display: block; }
+      main#stage { padding: 14px 12px 40px; }
+      .grid-2, .grid-equal, .grid-3, .ws-map { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1><span class="brand-dot"></span>微聊工坊 · 帮助中心</h1>
+    <button id="toggleNav" type="button" aria-controls="nav" aria-expanded="true">收起目录</button>
+    <span id="currentBreadcrumb">快速上手 / 界面导览与 3 分钟上手</span>
+    <select id="mobileNav" aria-label="切换帮助章节"></select>
+    <div class="topbar-spacer"></div>
+    <button id="topJumpDownload" type="button" title="下载 Windows .exe 与 Android .apk 客户端">⬇ 下载软件</button>
+    <a id="topBuyLink" class="buy-cta" href="https://your-shop-link.example.com" target="_blank" rel="noopener noreferrer">🛒 前往购买 / 获取激活码 ↗</a>
+  </header>
+
+  <div id="layout">
+    <aside id="nav" aria-label="帮助目录">
+      <input id="navSearch" class="nav-search" type="search" placeholder="🔍 搜索功能、格式、API..." aria-label="搜索章节" />
+      <div id="navLinks"></div>
+      <div class="aside-buy-box">
+        <strong>客户端下载 & 购买</strong>
+        <p>下载 Windows 桌面版或 Android 手机版，离线运行更流畅。</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+          <a id="asideExeLink" href="https://your-download-link.example.com/ChatStudio-Setup.exe" target="_blank" rel="noopener noreferrer" style="background:#247556;font-size:12px;padding:6px 4px;">💻 Win .exe</a>
+          <a id="asideApkLink" href="https://your-download-link.example.com/ChatStudio-Android.apk" target="_blank" rel="noopener noreferrer" style="background:#247556;font-size:12px;padding:6px 4px;">📱 安卓 .apk</a>
+        </div>
+        <a id="asideBuyLink" href="https://your-shop-link.example.com" target="_blank" rel="noopener noreferrer">🛒 前往官网购买 ↗</a>
+        <div style="margin-top:7px;font-size:11.5px;color:#526c66;text-align:center;">联系作者 QQ：2975967362</div>
+      </div>
+    </aside>
+
+    <main id="stage" aria-label="帮助文档正文">
+      <div class="doc-container">
+
+        <!-- ==================== CH 1 ==================== -->
+        <article class="chapter active" id="ch-quickstart" data-group="一、快速上手" data-title="界面导览与 3 分钟上手">
+          <div class="ch-head">
+            <h1>界面导览与 3 分钟上手</h1>
+            <p>微聊工坊（ChatStudio）专为短视频对话体剧情、小红书图文分镜、产品原型演示与教学科普打造。下面可点击交互图快速摸清整个工作台。</p>
+          </div>
+
+          <section class="card">
+            <div class="bar">
+              <h2>交互式工作台导览（点击任意区域查看说明）</h2>
+              <span class="note">桌面端采用「左侧实时手机预览 + 右侧常驻四栏工作台」结构</span>
+            </div>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="ws-map" id="wsHotspots">
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <button type="button" class="ws-zone" data-zone="topbar" aria-pressed="true">
+                    <strong>① 顶部快捷控制栏</strong>
+                    <span>撤销/重做 · 4组场景槽位 · 深浅主题 · 局域网快传 · 纯净预览 · 截图/导出下拉</span>
+                  </button>
+                  <button type="button" class="ws-zone" data-zone="phone" aria-pressed="false" style="min-height:135px;display:flex;flex-direction:column;justify-content:center;">
+                    <strong>② 393×830 高保真手机预览屏</strong>
+                    <span>所见即所得 · 轻点任意气泡直接编辑/删除/插入 · 底部真微信输入框与 + 抽屉</span>
+                  </button>
+                  <button type="button" class="ws-zone" data-zone="rolebar" aria-pressed="false">
+                    <strong>③ 屏幕外置身份切换栏</strong>
+                    <span>位于手机外框下方（绝不入镜）· 一键切换当前发言人（我 / 对方 / 群成员）</span>
+                  </button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <button type="button" class="ws-zone" data-zone="header" aria-pressed="false">
+                    <strong>④ 会员状态、帮助与购买入口</strong>
+                    <span>查看当前版本（免费 / Pro / Max）· 激活离线卡密 · 直达本帮助中心与官网</span>
+                  </button>
+                  <button type="button" class="ws-zone" data-zone="tabs" aria-pressed="false" style="flex:1;">
+                    <strong>⑤ 右侧四大创作工作区</strong>
+                    <span>• 写对话（单条 / 文本剧本 / JSON）<br>• 切页面（13+微信原生页 + 全页编辑）<br>• 管角色（我的资料 / 群成员 / 全局换人设）<br>• 调外观（状态栏 / 壁纸 / 隐私打码 / 备份）</span>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <div class="read" id="wsZoneDetail" style="margin-top:0;"></div>
+                <div class="card" style="margin-top:10px;padding:13px 15px;background:#fafdfb;">
+                  <h3 style="margin-top:0;">3 分钟出片标准流程</h3>
+                  <p class="note" style="color:var(--ink);margin:4px 0;"><strong>第 1 步（定人设）：</strong>切到「管角色」上传头像或选用内置卡通头像，设定聊天标题（支持私聊与多人大群）。</p>
+                  <p class="note" style="color:var(--ink);margin:4px 0;"><strong>第 2 步（填内容）：</strong>在「写对话」逐条发消息，或用 Pro「文本剧本」/ Max「JSON 控制台」一键批量生成整集剧情。</p>
+                  <p class="note" style="color:var(--ink);margin:4px 0;"><strong>第 3 步（导出成片）：</strong>点击顶部「截图 ▾」导出无水印 PNG、长截图、小红书 3:4 拼版、GIF 动图、WebM 录屏或剪映 .SRT 字幕。</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>常用快捷键与隐藏高效技巧</h2>
+            <table class="doc-table">
+              <thead><tr><th>操作 / 快捷键</th><th>效果说明</th><th>适用场景</th></tr></thead>
+              <tbody>
+                <tr><td><code>Ctrl + Z</code> / <code>Ctrl + Y</code></td><td>多步撤销 / 重做，误删消息或改坏排版可瞬间回退</td><td>精修对话顺序、测试不同文案</td></tr>
+                <tr><td>点击手机屏中任意消息气泡</td><td>弹出快捷操作：修改内容、切换发送者、上下移动、在此处插入、删除</td><td>局部微调，无需翻找长列表</td></tr>
+                <tr><td>顶部「槽位 ▾」（槽位 1~4）</td><td>把当前整套人设+对话存入本地快捷槽位，一键切换 4 个不同账号/剧本</td><td>同时连载多部系列短剧</td></tr>
+                <tr><td>顶部「纯净」按钮</td><td>隐藏侧边栏与工具条，仅保留居中手机屏</td><td>配合 OBS / 录屏软件手动录制</td></tr>
+                <tr><td>手机端轻点顶部聊天标题</td><td>唤出移动端 4 栏底部抽屉（身份 / 导出 / 页面 / 工具）</td><td>在手机浏览器或 Android App 上单手创作</td></tr>
+              </tbody>
+            </table>
+          </section>
+        </article>
+
+        <!-- ==================== CH 2 ==================== -->
+        <article class="chapter" id="ch-messages" data-group="一、快速上手" data-title="20种微信消息交互实验室">
+          <div class="ch-head">
+            <h1>20 种微信消息交互实验室</h1>
+            <p>微聊工坊完整还原 20 种真实微信消息样式与 109 个微信原生小黄脸表情（如 <code>[微笑]</code>、<code>[捂脸]</code>、<code>[旺柴]</code>）。下方点击任意类型即可实时试玩并查看对应 JSON 字段。</p>
+          </div>
+
+          <section class="card">
+            <div class="bar">
+              <h2>选择消息类型实时预览</h2>
+              <div class="btn-row">
+                <button type="button" class="btn" id="msgSideMe" aria-pressed="true">我发送（右侧绿气泡）</button>
+                <button type="button" class="btn" id="msgSideOther" aria-pressed="false">对方发送（左侧白气泡）</button>
+              </div>
+            </div>
+            <div class="btn-row" id="msgTypeBtns" style="margin-top:10px;"></div>
+
+            <div class="grid-2" style="margin-top:14px;">
+              <div>
+                <div class="mini-phone">
+                  <div class="mp-header">
+                    <span>‹ 12</span>
+                    <span>林夏</span>
+                    <span>···</span>
+                  </div>
+                  <div class="mp-body" id="msgLabPreview"></div>
+                </div>
+              </div>
+              <div>
+                <h3 style="margin-top:0;" id="msgLabTitle">文字消息（支持 @提及 / 链接高亮 / 引用回复）</h3>
+                <p class="note" id="msgLabDesc"></p>
+                <div style="margin-top:10px;">
+                  <label class="note" for="msgLabInput" style="display:block;margin-bottom:4px;"><strong>实时改字试一试：</strong></label>
+                  <input id="msgLabInput" class="field" type="text" value="周远，方案我看完了，明早 10 点直接推进！[旺柴]" />
+                </div>
+                <div class="bar" style="margin-top:12px;">
+                  <strong style="font-size:13px;">对应标准 JSON 结构（可直接用于 Max JSON 控制台 / API）</strong>
+                  <button type="button" class="btn" id="btnCopyMsgJson">复制 JSON</button>
+                </div>
+                <pre class="code-box" id="msgLabJson"></pre>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>表情包与 109 个原生小黄脸说明</h2>
+            <div class="grid-equal">
+              <div class="read" style="margin-top:0;">
+                <strong>109 个微信原生行内表情（全版本可用）</strong><br/>
+                在任意文字消息中输入 <code>[微笑]</code>、<code>[捂脸]</code>、<code>[破涕为笑]</code>、<code>[旺柴]</code>、<code>[玫瑰]</code> 等标准口令，或在输入框点击笑脸图标挑选，截图时像素级无偏移渲染。
+              </div>
+              <div class="read" style="margin-top:0;border-left-color:#6d28d9;background:#f5f2ff;">
+                <strong>100+ 热门斗图表情包 & 自定义上传 <span class="badge max">MAX</span></strong><br/>
+                Max 会员独享内置 100+ 精选真实表情包库（熊猫头/猫咪/职场吐槽等）以及本地 PNG/GIF 贴纸上传功能，大幅提升搞笑对话剧的完播率。
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <!-- ==================== CH 3 ==================== -->
+        <article class="chapter" id="ch-script" data-group="二、进阶创作与页面编辑" data-title="文本剧本批量生成（Pro 演练）">
+          <div class="ch-head">
+            <h1>文本剧本批量生成 <span class="badge pro">PRO</span></h1>
+            <p>告别一条一条点按钮！用最自然的中文写对话，微聊工坊会自动解析发言人、时间、红包、转账、语音与撤回，3 秒铺满整集剧情。下方可直接体验真实解析效果。</p>
+          </div>
+
+          <section class="card">
+            <div class="bar">
+              <h2>文本剧本实时解析演练器</h2>
+              <div class="btn-row" id="scriptPresetBtns">
+                <button type="button" class="btn" data-sp="0" aria-pressed="true">示例 1：情侣反转</button>
+                <button type="button" class="btn" data-sp="1" aria-pressed="false">示例 2：职场高情商</button>
+                <button type="button" class="btn" data-sp="2" aria-pressed="false">示例 3：电商售后对账</button>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-top:12px;">
+              <div>
+                <label class="note" for="scriptLabInput" style="display:block;margin-bottom:5px;">
+                  <strong>直接修改下方剧本（实时同步到右侧手机屏）：</strong>
+                </label>
+                <textarea id="scriptLabInput" class="code-area" style="min-height:260px;"></textarea>
+                <div class="read" id="scriptLabStats"></div>
+              </div>
+              <div>
+                <div class="mini-phone">
+                  <div class="mp-header">
+                    <span>‹</span>
+                    <span id="scriptPhoneTitle">林夏</span>
+                    <span>···</span>
+                  </div>
+                  <div class="mp-body" id="scriptLabPreview" style="min-height:290px;"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>文本剧本全语法速查表</h2>
+            <table class="doc-table">
+              <thead><tr><th>语法写法</th><th>解析结果</th><th>示例</th></tr></thead>
+              <tbody>
+                <tr><td><code>我: 内容</code> / <code>对方: 内容</code></td><td>生成右侧绿气泡 / 左侧白气泡</td><td><code>我: 今晚加班，不用等我吃饭了</code></td></tr>
+                <tr><td><code>[时间] 文本</code></td><td>生成灰色居中时间条</td><td><code>[时间] 昨天 23:42</code></td></tr>
+                <tr><td><code>[系统] 文本</code></td><td>生成系统提示语</td><td><code>[系统] 你已添加了林夏，现在可以开始聊天了</code></td></tr>
+                <tr><td><code>我: [红包 金额 祝福语]</code></td><td>生成真实橙色微信红包卡片</td><td><code>我: [红包 520 周年纪念快乐]</code></td></tr>
+                <tr><td><code>对方: [转账 金额 说明]</code></td><td>生成微信转账卡片</td><td><code>对方: [转账 1800 项目设计尾款]</code></td></tr>
+                <tr><td><code>对方: [语音 秒数 转文字]</code></td><td>生成语音条 + 下方转文字卡片</td><td><code>对方: [语音 8" 语音里说不清，你先看这个]</code></td></tr>
+                <tr><td><code>[撤回] 发言人</code></td><td>生成撤回提示（自己撤回带蓝色「重新编辑」）</td><td><code>[撤回] 对方</code></td></tr>
+              </tbody>
+            </table>
+            <div class="warn-box">
+              <strong>版本说明：</strong>免费版可运行内置演示剧本体验效果（只读不可修改）；升级 <span class="badge pro">PRO</span> 或 <span class="badge max">MAX</span> 后即可自由编辑、导入与一键生成任意长度剧本。
+            </div>
+          </section>
+        </article>
+
+        <!-- ==================== CH 4 ==================== -->
+        <article class="chapter" id="ch-pages" data-group="二、进阶创作与页面编辑" data-title="13+ 微信原生页面与全页编辑">
+          <div class="ch-head">
+            <h1>13+ 微信原生页面与全页面编辑</h1>
+            <p>不仅能做聊天截图！右侧「切页面」内置 13+ 高频微信界面（含最新还原的「我的零钱」「零钱通」「金色二维码收款」），且<strong>所有二级页面均支持点击屏幕或侧边按钮全字段编辑</strong>。</p>
+          </div>
+
+          <section class="card">
+            <div class="bar">
+              <h2>微信二级页面交互预览与实时改字体验</h2>
+              <div class="btn-row" id="pageLabBtns">
+                <button type="button" class="btn" data-pg="wallet" aria-pressed="true">我的零钱</button>
+                <button type="button" class="btn" data-pg="lqt" aria-pressed="false">零钱通</button>
+                <button type="button" class="btn" data-pg="qr" aria-pressed="false">金色二维码收款</button>
+                <button type="button" class="btn" data-pg="lock" aria-pressed="false">锁屏通知</button>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-top:14px;">
+              <div id="pageLabPhoneWrap"></div>
+              <div>
+                <h3 style="margin-top:0;">实时修改当前页面参数</h3>
+                <p class="note">在微聊工坊软件中，切到任意二级页面后，只需点击右侧 <strong>「✏️ 编辑当前页面文字 / 金额 / 数据」</strong> 或直接轻点屏幕上的数字/标题，即可弹出专属编辑器。</p>
+                <div id="pageLabControls" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;"></div>
+                <div class="read" style="margin-top:12px;">
+                  <strong>全页面编辑覆盖清单（共 11 个二级页面）：</strong><br/>
+                  我的零钱、零钱通、个人/二维码收款、红包详情、转账详情、账单详情、微信支付凭证、手机锁屏通知、语音/视频通话界面、新的朋友列表、合并聊天记录详情。
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>全部支持页面一览</h2>
+            <table class="doc-table">
+              <thead><tr><th>页面分类</th><th>包含页面</th><th>可编辑内容</th></tr></thead>
+              <tbody>
+                <tr><td><strong>核心社交页</strong></td><td>单聊 / 群聊、消息列表（微信首页）、朋友圈、个人资料主页</td><td>头像、昵称、微信号、地区、签名、朋友圈图文与点赞评论</td></tr>
+                <tr><td><strong>金融剧情页</strong></td><td>我的零钱、零钱通、金色二维码收款、红包详情、转账详情、账单详情、支付通知</td><td>余额、7日年化、累计收益、基金名、收款人、金额、时间、单号、备注</td></tr>
+                <tr><td><strong>氛围沉浸页</strong></td><td>手机锁屏通知、语音/视频通话、新的朋友验证、合并转发聊天记录</td><td>锁屏时间日期、多条推送文案、通话状态/时长、验证好友列表</td></tr>
+              </tbody>
+            </table>
+          </section>
+        </article>
+
+        <!-- ==================== CH 5 ==================== -->
+        <article class="chapter" id="ch-appearance" data-group="二、进阶创作与页面编辑" data-title="角色、壁纸美学与隐私打码">
+          <div class="ch-head">
+            <h1>角色管理、壁纸美学与隐私打码</h1>
+            <p>好看的视觉质感决定点赞率。通过「调外观」的壁纸模糊/压暗、深浅模式、机型外观（灵动岛/挖孔/无边框）与 Pro 隐私打码，让你的每张图都像精选实拍。</p>
+          </div>
+
+          <section class="card">
+            <h2>壁纸氛围与隐私打码交互实验室</h2>
+            <div class="grid-2" style="margin-top:10px;">
+              <div>
+                <div class="mini-phone" id="wpPhone">
+                  <div class="mp-header">
+                    <span>‹ 8</span>
+                    <span class="mp-name-blur">张顾问</span>
+                    <span>···</span>
+                  </div>
+                  <div class="mp-body" id="wpBody" style="position:relative;overflow:hidden;">
+                    <div id="wpBgLayer" style="position:absolute;inset:-16px;background:linear-gradient(135deg,#8ec5fc 0%,#e0c3fc 50%,#fbc2eb 100%);transition:filter 0.15s;"></div>
+                    <div id="wpDimLayer" style="position:absolute;inset:0;background:rgba(0,0,0,0.12);transition:background 0.15s;"></div>
+                    <div style="position:relative;z-index:2;">
+                      <div class="mp-center-tip" style="color:rgba(255,255,255,0.92);text-shadow:0 1px 2px rgba(0,0,0,0.35);">今天 14:20</div>
+                      <div class="mp-row">
+                        <div class="mp-avatar">张</div>
+                        <div class="mp-bubble">这套小红书分镜视觉很干净，背景稍微压暗一点文字更清晰。</div>
+                      </div>
+                      <div class="mp-row me">
+                        <div class="mp-avatar me">周</div>
+                        <div class="mp-bubble">明白，顺便把头像昵称一键打码，发出去也保护隐私！</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h3 style="margin-top:0;">拖动滑块实时调节画面质感</h3>
+                <div class="btn-row" id="wpPresets" style="margin-bottom:10px;">
+                  <button type="button" class="btn" data-wp="0" aria-pressed="true">极光渐变</button>
+                  <button type="button" class="btn" data-wp="1" aria-pressed="false">森林雾绿</button>
+                  <button type="button" class="btn" data-wp="2" aria-pressed="false">落日暖橙</button>
+                  <button type="button" class="btn" data-wp="3" aria-pressed="false">经典微信灰</button>
+                </div>
+                <label class="note" style="display:flex;justify-content:space-between;"><span>背景高斯模糊</span><strong id="wpBlurVal">2 px</strong></label>
+                <input id="wpBlur" type="range" min="0" max="14" value="2" />
+                <label class="note" style="display:flex;justify-content:space-between;margin-top:6px;"><span>背景压暗遮罩（提升气泡对比度）</span><strong id="wpDimVal">12%</strong></label>
+                <input id="wpDim" type="range" min="0" max="60" value="12" />
+                <div style="margin-top:12px;">
+                  <button type="button" class="btn" id="btnTogglePrivacyLab" aria-pressed="false">🔒 开启隐私打码 <span class="badge pro">PRO</span></button>
+                </div>
+                <div class="read">
+                  <strong>自定义上传聊天背景图 <span class="badge max">MAX</span>：</strong>Max 会员可在右侧「调外观」或微信「聊天信息」中上传任意本地照片作为聊天背景，支持搭配高斯模糊/压暗遮罩，并可一键「应用到全部会话」。<br/><br/><strong>全局换人设 <span class="badge pro">PRO</span>：</strong>写好一套爆款对话后，可在「管角色 → 全局换人设」一键把整段聊天里的头像、昵称和备注全部替换成新角色，10 秒复刻第二条爆款！
+                </div>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <!-- ==================== CH 6 ==================== -->
+        <article class="chapter" id="ch-export" data-group="三、导出与短视频变现" data-title="截图、长图、拼版与录屏">
+          <div class="ch-head">
+            <h1>截图、长图、小红书拼版与录屏</h1>
+            <p>内置零依赖原生 SVG 像素级渲染引擎，彻底告别传统网页截图常见的中文基线下沉、表情错位与模糊发虚，离线同样高清锐利。</p>
+          </div>
+
+          <section class="card">
+            <div class="bar">
+              <h2>导出效果与水印状态对比实验室</h2>
+              <div class="btn-row">
+                <button type="button" class="btn" id="expTierFree" aria-pressed="true">免费版视图（带防盗截斜纹）</button>
+                <button type="button" class="btn" id="expTierPro" aria-pressed="false">Pro / Max 视图（纯净无水印）</button>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-top:12px;">
+              <div>
+                <div class="mini-phone">
+                  <div class="mp-header"><span>‹</span><span>林夏</span><span>···</span></div>
+                  <div class="mp-body" style="min-height:210px;">
+                    <div class="mp-row"><div class="mp-avatar">林</div><div class="mp-bubble">免费版每天有 5 次软件内无水印高清导出额度，先预览满意再扣次。</div></div>
+                    <div class="mp-row me"><div class="mp-avatar me">周</div><div class="mp-bubble">升级 Pro 后彻底去掉斜纹水印，长图、拼版、GIF 和录屏全部放开！</div></div>
+                    <div class="mp-watermark show" id="expWatermark">
+                      <span>微聊工坊 · 免费预览</span>
+                      <span>微聊工坊 · 剧情演示</span>
+                      <span>微聊工坊 · 免费预览</span>
+                      <span>微聊工坊 · 剧情演示</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h3 style="margin-top:0;">6 大导出方式与推荐平台</h3>
+                <table class="doc-table">
+                  <thead><tr><th>导出模式</th><th>等级</th><th>最佳平台与用途</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>当前屏高清 PNG</strong></td><td><span class="badge free">FREE 5次/天</span></td><td>单张对话图、封面图、微信二级页展示</td></tr>
+                    <tr><td><strong>整段对话长截图</strong></td><td><span class="badge pro">PRO</span></td><td>公众号长文、微博长图、完整剧情一图看完</td></tr>
+                    <tr><td><strong>小红书 3:4 多图拼版</strong></td><td><span class="badge pro">PRO</span></td><td>小红书爆款图文笔记（自带标题栏与页码感）</td></tr>
+                    <tr><td><strong>动态气泡 GIF</strong></td><td><span class="badge pro">PRO</span></td><td>公众号插图、知乎回答、社群互动动图</td></tr>
+                    <tr><td><strong>对话录屏 WebM</strong></td><td><span class="badge pro">PRO</span></td><td>抖音/快手/视频号对话体短视频（带清脆微信提示音）</td></tr>
+                    <tr><td><strong>智能分页组图 9:16</strong></td><td><span class="badge max">MAX</span></td><td>按气泡边界精准切分，绝不把一条消息拦腰截断</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <!-- ==================== CH 7 ==================== -->
+        <article class="chapter" id="ch-json" data-group="四、Max 自动化与批量工厂" data-title="JSON 控制台与 4 套爆款模板">
+          <div class="ch-head">
+            <h1>JSON 控制台与 4 套爆款模板 <span class="badge max">MAX</span></h1>
+            <p>对高频创作者和工作室而言，JSON 是最精准的剧情资产格式：一键导入/导出完整场景、套用 4 套热门结构模板，还能直接交给 AI 生成或存档复用。</p>
+          </div>
+
+          <section class="card">
+            <div class="bar">
+              <h2>JSON 剧本校验与实时预览沙盒</h2>
+              <div class="btn-row" id="jsonTplBtns">
+                <button type="button" class="btn" data-jt="0" aria-pressed="true">模板 1：反转短剧</button>
+                <button type="button" class="btn" data-jt="1" aria-pressed="false">模板 2：职场爽文</button>
+                <button type="button" class="btn" data-jt="2" aria-pressed="false">模板 3：种草带货</button>
+                <button type="button" class="btn" data-jt="3" aria-pressed="false">模板 4：搞笑群聊</button>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:12px;">
+              <div>
+                <div class="bar" style="margin-bottom:5px;">
+                  <span class="note"><strong>在线试改 JSON（实时校验合法性）：</strong></span>
+                  <button type="button" class="btn" id="btnCopyLabJson">复制 JSON</button>
+                </div>
+                <textarea id="jsonLabArea" class="code-area" style="min-height:255px;"></textarea>
+                <div class="read" id="jsonLabStatus"></div>
+              </div>
+              <div>
+                <div class="mini-phone">
+                  <div class="mp-header"><span>‹</span><span id="jsonPhoneTitle">反转短剧</span><span>···</span></div>
+                  <div class="mp-body" id="jsonLabPreview" style="min-height:285px;"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <!-- ==================== CH 8 ==================== -->
+        <article class="chapter" id="ch-ai-srt" data-group="四、Max 自动化与批量工厂" data-title="AI 编剧联动与剪映 SRT 反导">
+          <div class="ch-head">
+            <h1>免费 AI 编剧联动与剪映 SRT / 台本反导 <span class="badge max">MAX</span></h1>
+            <p>不需要花钱买 AI API！用你平时免费的 DeepSeek、豆包、Kimi 或 ChatGPT 网页版，复制软件内置的「编剧指令」，AI 输出标准 JSON 后，一键从剪贴板导入微聊工坊直接出图，还能反导剪映 <code>.srt</code> 字幕和配音台本！</p>
+          </div>
+
+          <section class="card">
+            <h2>交互体验 1：免费 AI 编剧指令生成器</h2>
+            <div class="grid-3" style="margin-top:10px;">
+              <div>
+                <label class="note" for="aiGenre">题材风格</label>
+                <select id="aiGenre" class="field">
+                  <option value="悬疑反转">悬疑反转（高完播率）</option>
+                  <option value="情感治愈">情感治愈（高共鸣点赞）</option>
+                  <option value="职场爽文">职场反击（高评论互动）</option>
+                  <option value="好物种草">自然对话种草（带货转化）</option>
+                </select>
+              </div>
+              <div>
+                <label class="note" for="aiRoles">角色设定</label>
+                <input id="aiRoles" class="field" type="text" value="周远（甲方）与 林夏（设计师）" />
+              </div>
+              <div>
+                <label class="note" for="aiCount">目标消息条数</label>
+                <input id="aiCount" class="field" type="number" min="4" max="30" value="12" />
+              </div>
+            </div>
+            <div class="bar" style="margin-top:12px;">
+              <strong style="font-size:13.5px;">生成的专属指令（复制发给任意免费 AI 网页版即可）：</strong>
+              <button type="button" class="btn green" id="btnCopyAiPrompt">一键复制指令</button>
+            </div>
+            <pre class="code-box" id="aiPromptOut"></pre>
+          </section>
+
+          <section class="card">
+            <div class="bar">
+              <h2>交互体验 2：剪映 .SRT 字幕 & 配音台本实时反导</h2>
+              <div class="btn-row">
+                <button type="button" class="btn" id="btnSrtMode" aria-pressed="true">剪映 .SRT 字幕</button>
+                <button type="button" class="btn" id="btnDubMode" aria-pressed="false">配音演员台本 .TXT</button>
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <label class="note" style="display:flex;justify-content:space-between;">
+                <span>调节语速（实时重算时间轴）：</span>
+                <strong id="srtSpeedVal">5.0 字/秒</strong>
+              </label>
+              <input id="srtSpeed" type="range" min="3" max="8" step="0.5" value="5" />
+            </div>
+            <pre class="code-box" id="srtPreviewOut"></pre>
+          </section>
+        </article>
+
+        <!-- ==================== CH 9 ==================== -->
+        <article class="chapter" id="ch-api" data-group="四、Max 自动化与批量工厂" data-title="CSV 批量裂变与本地 HTTP API">
+          <div class="ch-head">
+            <h1>CSV 批量裂变工厂与本地 HTTP API <span class="badge max">MAX</span></h1>
+            <p>面向矩阵号、电商运营与 AI Agent 开发者：既支持在软件内直接用 CSV 表格一键批量替换变量出图，也在 Windows 桌面端内置本地 HTTP 服务（<code>127.0.0.1:17890</code>）与文件夹自动监听。</p>
+          </div>
+
+          <section class="card">
+            <h2>交互体验 1：CSV 批量裂变模拟器</h2>
+            <p class="note">在对话模板里写上 <code>{{姓名}}</code>、<code>{{城市}}</code>、<code>{{金额}}</code> 等变量，导入 CSV 表格即可一次批量生成几十套不重样截图。点击下方任意行查看裂变结果：</p>
+            <div class="grid-2" style="margin-top:10px;">
+              <div>
+                <table class="doc-table" id="csvTable">
+                  <thead><tr><th>操作</th><th>姓名</th><th>城市</th><th>金额</th></tr></thead>
+                  <tbody>
+                    <tr><td><button type="button" class="btn" data-csv="0" aria-pressed="true">预览第 1 条</button></td><td>林夏</td><td>上海</td><td>¥ 2,680</td></tr>
+                    <tr><td><button type="button" class="btn" data-csv="1" aria-pressed="false">预览第 2 条</button></td><td>陈默</td><td>杭州</td><td>¥ 4,900</td></tr>
+                    <tr><td><button type="button" class="btn" data-csv="2" aria-pressed="false">预览第 3 条</button></td><td>苏晴</td><td>成都</td><td>¥ 1,520</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="read" id="csvResultOut" style="margin-top:0;"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="bar">
+              <h2>交互体验 2：本地 HTTP API（<code>127.0.0.1:17890</code>）代码生成器</h2>
+              <div class="btn-row" id="apiLangBtns">
+                <button type="button" class="btn" data-lang="curl" aria-pressed="true">cURL 命令</button>
+                <button type="button" class="btn" data-lang="python" aria-pressed="false">Python 脚本</button>
+              </div>
+            </div>
+            <div class="btn-row" id="apiEpBtns" style="margin-top:10px;">
+              <button type="button" class="btn" data-ep="health" aria-pressed="true">GET /api/health</button>
+              <button type="button" class="btn" data-ep="load" aria-pressed="false">POST /api/scene/run</button>
+              <button type="button" class="btn" data-ep="screenshot" aria-pressed="false">POST /api/screenshot</button>
+              <button type="button" class="btn" data-ep="slice" aria-pressed="false">POST /api/screenshot/paginate</button>
+              <button type="button" class="btn" data-ep="watch" aria-pressed="false">POST /api/watch/start</button>
+            </div>
+            <div class="read" id="apiEpDesc"></div>
+            <div class="bar" style="margin-top:10px;">
+              <strong style="font-size:13px;">可直接复制运行的调用示例（需先启动桌面端并激活 Max）：</strong>
+              <button type="button" class="btn" id="btnCopyApiCode">复制代码</button>
+            </div>
+            <pre class="code-box" id="apiCodeOut"></pre>
+            <p class="note" style="margin-top:8px;">完整接口手册请查阅压缩包内附带的 <code>AGENT_API_MANUAL.md</code>，支持 Claude Desktop、Cursor、OpenClaw 等外部 AI 桌面助手直接调用。</p>
+          </section>
+        </article>
+
+        <!-- ==================== CH API REF ==================== -->
+        <article class="chapter" id="ch-api-ref" data-group="五、完整 API 参考手册（Max）" data-title="全部 48 个本地 HTTP 接口总表">
+          <div class="ch-head">
+            <h1>完整本地 HTTP API 参考手册（48 个接口） <span class="badge max">MAX</span></h1>
+            <p>启动 Windows 桌面版（Electron）后，软件自动在本地监听 <code>http://127.0.0.1:17890</code>（可通过环境变量 <code>WX_SIM_PORT</code> 自定义端口）。外部 Python、Node.js、n8n、Claude Desktop、Cursor 或 OpenClaw 均可零依赖直接驱动微聊工坊。</p>
+          </div>
+
+          <section class="card">
+            <h2>连接规范、鉴权与图片路径自动转换</h2>
+            <div class="grid-3" style="margin-top:8px;">
+              <div class="read" style="margin-top:0;">
+                <strong>1. 服务地址与格式</strong><br/>
+                固定本机环回地址 <code>http://127.0.0.1:17890</code>，所有 <code>POST/PATCH</code> 请求体均为 <code>application/json</code>（UTF-8），跨域 <code>CORS</code> 已默认放行。
+              </div>
+              <div class="read" style="margin-top:0;border-left-color:#6d28d9;background:#f5f2ff;">
+                <strong>2. Max 权限门控</strong><br/>
+                <code>/api/license</code>、<code>/api/license/activate</code>、<code>/api/health</code>、<code>/api/docs</code> 为公共接口；其余 44 个业务接口需激活 <span class="badge max">MAX</span>，未激活返回 <code>HTTP 403</code>。
+              </div>
+              <div class="read" style="margin-top:0;">
+                <strong>3. 本地图片直传免编码</strong><br/>
+                请求中的 <code>avatar</code>、<code>image</code>、<code>src</code>、<code>cover</code> 等字段可直接填本机绝对路径（如 <code>C:/img/a.png</code>），服务端自动读取并转为 Data URI。
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="bar">
+              <h2>全部 48 个接口交互检索表（点击「生成示例」即时调试）</h2>
+              <input id="fullApiSearch" class="field" style="max-width:260px;" type="search" placeholder="🔍 搜路径、方法或功能（如 gif / 朋友圈）" />
+            </div>
+            <div class="btn-row" id="fullApiCats" style="margin-top:10px;">
+              <button type="button" class="btn" data-cat="all" aria-pressed="true">全部</button>
+              <button type="button" class="btn" data-cat="sys" aria-pressed="false">授权与系统</button>
+              <button type="button" class="btn" data-cat="chat" aria-pressed="false">会话与消息</button>
+              <button type="button" class="btn" data-cat="ui" aria-pressed="false">角色、外观与二级页</button>
+              <button type="button" class="btn" data-cat="asset" aria-pressed="false">表情与贴纸库</button>
+              <button type="button" class="btn" data-cat="moment" aria-pressed="false">朋友圈</button>
+              <button type="button" class="btn" data-cat="scene" aria-pressed="false">剧本、模板、槽位与撤销</button>
+              <button type="button" class="btn" data-cat="export" aria-pressed="false">导出、录屏与监听</button>
+            </div>
+            <div class="api-scroll">
+              <table class="doc-table">
+                <thead>
+                  <tr>
+                    <th style="width:70px;">方法</th>
+                    <th style="width:235px;">接口路径</th>
+                    <th>功能说明与核心参数</th>
+                    <th style="width:68px;">权限</th>
+                    <th style="width:88px;">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="fullApiTbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card" id="fullApiInspectorCard">
+            <div class="bar">
+              <h2 id="inspTitle">接口调用示例生成器</h2>
+              <div class="btn-row" id="inspLangBtns">
+                <button type="button" class="btn" data-ilang="curl" aria-pressed="true">cURL</button>
+                <button type="button" class="btn" data-ilang="python" aria-pressed="false">Python</button>
+                <button type="button" class="btn" data-ilang="node" aria-pressed="false">Node.js</button>
+              </div>
+            </div>
+            <div class="read" id="inspMeta"></div>
+            <div class="grid-equal" style="margin-top:10px;">
+              <div>
+                <div class="bar">
+                  <strong style="font-size:13px;">请求代码（可直接复制运行）</strong>
+                  <button type="button" class="btn green" id="btnCopyInspCode">复制请求代码</button>
+                </div>
+                <pre class="code-box" id="inspCode"></pre>
+              </div>
+              <div>
+                <div class="bar">
+                  <strong style="font-size:13px;">典型 JSON 返回示例</strong>
+                  <span class="note" id="inspStatusTag">HTTP 200 OK</span>
+                </div>
+                <pre class="code-box" id="inspResp"></pre>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <!-- ==================== CH API COOKBOOK ==================== -->
+        <article class="chapter" id="ch-api-cookbook" data-group="五、完整 API 参考手册（Max）" data-title="Agent / Python 全自动出图实战">
+          <div class="ch-head">
+            <h1>Agent / Python 全自动出图实战 <span class="badge max">MAX</span></h1>
+            <p>把多个零散操作串成全自动流水线：无论是用 <code>POST /api/scene/run</code> 一步编排，还是用 Python 批量生成 9:16 组图 + 剪映 SRT + 录屏，或者开启收件箱文件夹全自动监听，这里都有现成模板。</p>
+          </div>
+
+          <section class="card">
+            <div class="bar">
+              <h2>实战脚本一键切换（可直接复制运行）</h2>
+              <div class="btn-row" id="cookBtns">
+                <button type="button" class="btn" data-cook="0" aria-pressed="true">实战 1：/api/scene/run 一步出片</button>
+                <button type="button" class="btn" data-cook="1" aria-pressed="false">实战 2：Python 组图 + SRT + 录屏</button>
+                <button type="button" class="btn" data-cook="2" aria-pressed="false">实战 3：文件夹收件箱无人值守</button>
+              </div>
+            </div>
+            <div class="read" id="cookDesc"></div>
+            <div class="bar" style="margin-top:10px;">
+              <strong style="font-size:13px;">完整可运行代码：</strong>
+              <button type="button" class="btn green" id="btnCopyCook">复制完整脚本</button>
+            </div>
+            <pre class="code-box" id="cookCode"></pre>
+          </section>
+
+          <section class="card">
+            <h2><code>POST /api/scene/run</code> 支持的全部 17 种编排动作（<code>steps[].action</code>）</h2>
+            <p class="note">只需发一次 HTTP POST，服务端就会按顺序执行并等待界面渲染完成，默认遇错即停（可传 <code>"stopOnError": false</code> 跳过单步错误）。</p>
+            <table class="doc-table">
+              <thead><tr><th>action 名称</th><th>作用说明</th><th>关键字段示例</th></tr></thead>
+              <tbody>
+                <tr><td><code>appearance</code></td><td>设置深浅主题、字号、状态栏、隐私打码</td><td><code>theme: "light"|"dark", statusTime: "21:30", privacyBlur: true</code></td></tr>
+                <tr><td><code>profile_me</code> / <code>profile_chat</code></td><td>修改「我」或当前会话对方的昵称/头像/在线状态</td><td><code>name, avatar, typing: true, unreadBadge: 3</code></td></tr>
+                <tr><td><code>create_chat</code> / <code>select_chat</code> / <code>clear_chat</code></td><td>新建单聊/群聊、切换会话、清空消息</td><td><code>name, isGroup: true, members: [...], select: true</code></td></tr>
+                <tr><td><code>message</code> / <code>messages_batch</code></td><td>追加单条或批量追加 20 种微信消息</td><td><code>sender: "me"|"other", type: "text"|"redpacket"|..., text</code></td></tr>
+                <tr><td><code>parse_text</code></td><td>直接丢入中文纯文本剧本自动解析</td><td><code>script: "我: 在吗\n对方: 在的", clearFirst: true</code></td></tr>
+                <tr><td><code>auto_time</code></td><td>按自然对话节奏自动插入居中时间条</td><td><code>startTime: "20:30", gapMinutes: 4</code></td></tr>
+                <tr><td><code>replace_persona</code></td><td>一键全局替换头像与昵称</td><td><code>oldName: "林夏", newName: "苏晴", newAvatar: "C:/a.png"</code></td></tr>
+                <tr><td><code>open_detail</code></td><td>切换到微信二级页面（零钱/零钱通/收款码/锁屏/通话等）</td><td><code>type: "wallet"|"lqt"|"qrCard"|"lockscreen"|"callScreen"</code></td></tr>
+                <tr><td><code>moments_publish</code> / <code>moments_open</code></td><td>发布朋友圈动态或打开朋友圈/好友相册</td><td><code>author, text, images: [...], likes: [...]</code></td></tr>
+                <tr><td><code>scroll</code> / <code>wait</code></td><td>精准滚动聊天区域或等待渲染毫秒数</td><td><code>position: "top"|"bottom"</code> / <code>ms: 200</code></td></tr>
+                <tr><td><code>screenshot</code></td><td>截取当前屏或整段长截图并落盘</td><td><code>savePath: "./out/01.png", fullScroll: false</code></td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="card">
+            <h2>常见错误码与排查指南</h2>
+            <table class="doc-table">
+              <thead><tr><th>HTTP 状态码</th><th>典型返回原因</th><th>解决方法</th></tr></thead>
+              <tbody>
+                <tr><td><code>403 Forbidden</code></td><td>未激活 Max 会员即调用业务接口</td><td>先调用 <code>POST /api/license/activate</code> 传入 <code>CSMAX-...</code> 卡密，或在软件右上角激活 Max</td></tr>
+                <tr><td><code>400 Bad Request</code></td><td>JSON 语法错误、缺少必填字段（如 <code>inboxDir</code>）</td><td>检查请求头 <code>Content-Type: application/json</code> 与必填参数</td></tr>
+                <tr><td><code>404 Not Found</code></td><td>指定的聊天 ID、消息 ID、朋友圈 ID 或槽位不存在</td><td>先调用 <code>GET /api/state</code> 或 <code>GET /api/slots</code> 核对最新 ID</td></tr>
+                <tr><td>连接被拒绝 (<code>ECONNREFUSED</code>)</td><td>桌面端尚未启动，或端口被 <code>WX_SIM_PORT</code> 修改</td><td>确认 Windows 桌面版已打开，调用 <code>GET http://127.0.0.1:17890/api/health</code> 测活</td></tr>
+              </tbody>
+            </table>
+          </section>
+        </article>
+
+        <!-- ==================== CH 10 ==================== -->
+        <article class="chapter" id="ch-pricing" data-group="六、版本选购与常见问题" data-title="免费版 / Pro / Max 对比与选型">
+          <div class="ch-head">
+            <h1>免费版 / Pro / Max 权益对比与智能选型</h1>
+            <p>不确定自己该选哪个版本？勾选你平时的创作需求，30 秒帮你算出最划算的方案，省下的时间远超一杯咖啡钱。</p>
+          </div>
+
+          <section class="card">
+            <h2>30 秒智能选型器（点击勾选你的需求）</h2>
+            <div class="btn-row" id="quizToggles" style="margin-top:10px;">
+              <button type="button" class="btn" data-q="clean" aria-pressed="false">需要彻底去掉防盗截斜纹水印</button>
+              <button type="button" class="btn" data-q="video" aria-pressed="false">需要长截图 / 小红书拼版 / GIF / 对话录屏</button>
+              <button type="button" class="btn" data-q="script" aria-pressed="false">想用文本剧本快速写对话 + 隐私打码</button>
+              <button type="button" class="btn" data-q="meme" aria-pressed="false">需要 100+ 斗图表情包 & 自定义贴纸</button>
+              <button type="button" class="btn" data-q="auto" aria-pressed="false">需要 AI 编剧 / 剪映 SRT / 9:16 分页 / 批量裂变 / API</button>
+            </div>
+            <div class="read" id="quizResult" style="margin-top:12px;"></div>
+            <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <a id="pricingBuyBtn" class="buy-cta" href="https://your-shop-link.example.com" target="_blank" rel="noopener noreferrer" style="padding:9px 18px;font-size:14.5px;">🛒 前往官方购买网站获取激活码 ↗</a>
+              <span class="note">发货即得离线激活码，无需注册账号，不绑定云端订阅。</span>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>三版本完整功能矩阵</h2>
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>核心功能模块</th>
+                  <th>免费体验版</th>
+                  <th>创作者 Pro <span class="badge pro">PRO</span></th>
+                  <th>工作室 Max <span class="badge max">MAX</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>20 种微信消息（不含表情包）与 109 个小黄脸</td><td>✅ 完整支持</td><td>✅ 完整支持</td><td>✅ 完整支持</td></tr>
+                <tr><td>📡 局域网文件传输助手（手机扫码直传文件/照片/文字，免填地址）</td><td>✅ 免费可用</td><td>✅ 免费可用</td><td>✅ 免费可用</td></tr>
+                <tr><td>13+ 微信原生页面（零钱/零钱通/收款码等）与全页编辑</td><td>✅ 带「剧情演示」角标</td><td>✅ 纯净无角标</td><td>✅ 纯净无角标</td></tr>
+                <tr><td>预览屏防盗截斜纹水印</td><td>显示斜纹水印</td><td>✅ 彻底隐藏</td><td>✅ 彻底隐藏</td></tr>
+                <tr><td>软件内高清无水印单屏截图</td><td>每日限 5 次</td><td>✅ 无限次</td><td>✅ 无限次</td></tr>
+                <tr><td>整段对话长截图 / 小红书 3:4 拼版 / GIF / 录屏 WebM</td><td>—</td><td>✅ 全部解锁</td><td>✅ 全部解锁</td></tr>
+                <tr><td>文本剧本批量解析</td><td>仅可试运行内置演示</td><td>✅ 自由编辑生成</td><td>✅ 自由编辑生成</td></tr>
+                <tr><td>隐私打码 & 全局换人设</td><td>—</td><td>✅ 解锁</td><td>✅ 解锁</td></tr>
+                <tr><td>100+ 内置斗图表情包 & 自定义贴纸上传</td><td>—</td><td>—</td><td>✅ 独家解锁</td></tr>
+                <tr><td>自定义上传聊天背景图（支持单聊/全局一键应用）</td><td>—</td><td>—</td><td>✅ 独家解锁</td></tr>
+                <tr><td>JSON 控制台自由编辑 & 4 套爆款模板一键套用</td><td>仅可试运行内置演示</td><td>仅可试运行内置演示</td><td>✅ 独家解锁</td></tr>
+                <tr><td>免费 AI 编剧指令 + 剪贴板出图 + 剪映 .SRT / 台本反导</td><td>—</td><td>—</td><td>✅ 独家解锁</td></tr>
+                <tr><td>按气泡边界 9:16 智能分页 + CSV 批量裂变工厂</td><td>—</td><td>—</td><td>✅ 独家解锁</td></tr>
+                <tr><td>桌面端本地 HTTP API（17890）& 文件夹自动监听</td><td>—</td><td>—</td><td>✅ 独家解锁</td></tr>
+              </tbody>
+            </table>
+          </section>
+        </article>
+
+        <!-- ==================== CH 11 ==================== -->
+        <article class="chapter" id="ch-faq" data-group="六、版本选购与常见问题" data-title="激活、安装与常见问题 FAQ">
+          <div class="ch-head">
+            <h1>卡密激活、多端安装与常见问题</h1>
+            <p>全离线校验，断网也能正常使用；支持网页单文件版、Windows 桌面安装版与 Android 手机版。</p>
+          </div>
+
+          <section class="card">
+            <h2>交互小工具：激活码格式自检器</h2>
+            <p class="note">如果你拿到卡密但提示格式有误，可粘贴到这里快速检查（本工具仅检查前缀与格式结构，不会上传网络）：</p>
+            <div class="bar" style="margin-top:8px;">
+              <input id="keyCheckInput" class="field" style="flex:1;min-width:220px;font-family:Consolas,monospace;" type="text" placeholder="例如：CSPRO-PERM-XXXXXX-XXXXXX 或 CSMAX-20261231-XXXXXX-XXXXXX" />
+              <button type="button" class="btn" id="btnCheckKey">检查格式</button>
+              <button type="button" class="btn" id="btnFillDemoKey">填入格式示例</button>
+            </div>
+            <div class="read" id="keyCheckOut">等待输入激活码…</div>
+          </section>
+
+          <section class="card" id="clientDownloadCard">
+            <div class="bar">
+              <h2>软件客户端下载中心（Windows .exe / Android .apk）</h2>
+              <span class="badge pro" id="dlVersionTag">v5.0 正式版</span>
+            </div>
+            <p class="note">支持三端离线运行。点击下方按钮直接下载对应平台安装包（管理员可在代码顶部 <code>STORE_CONFIG</code> 中一键替换为自己的网盘/官网直链）：</p>
+            <div class="grid-3" style="margin-top:10px;">
+              <div class="read" style="margin-top:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                <div>
+                  <strong>💻 Windows 桌面版 (.exe)</strong><br/>
+                  <span class="note">适配 Win10 / Win11（64位）· 内置独立窗口、<code>127.0.0.1:17890</code> 本地 HTTP API 与收件箱文件夹自动监听。</span>
+                </div>
+                <a id="cardExeLink" class="buy-cta" href="https://your-download-link.example.com/ChatStudio-Setup.exe" target="_blank" rel="noopener noreferrer" style="justify-content:center;background:#153f38;color:#fff;">⬇ 下载 Windows 安装包 (.exe)</a>
+              </div>
+              <div class="read" style="margin-top:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                <div>
+                  <strong>📱 Android 手机版 (.apk)</strong><br/>
+                  <span class="note">适配 Android 8.0+ · 竖屏触控优化，轻点聊天标题随时唤出 4 栏底部创作抽屉，随时随地写短剧。</span>
+                </div>
+                <a id="cardApkLink" class="buy-cta" href="https://your-download-link.example.com/ChatStudio-Android.apk" target="_blank" rel="noopener noreferrer" style="justify-content:center;background:#07c160;color:#fff;">⬇ 下载 Android 安装包 (.apk)</a>
+              </div>
+              <div class="read" style="margin-top:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                <div>
+                  <strong>🌐 浏览器免安装版 (.html)</strong><br/>
+                  <span class="note">无需安装，双击单文件 <code>wechat_simulator.html</code> 即可在 Chrome / Edge 中离线使用全部网页创作功能。</span>
+                </div>
+                <button type="button" class="btn" id="btnCopyDlLinks" style="width:100%;">📋 复制双端下载链接</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>常见问题 FAQ</h2>
+            <details class="faq" open>
+              <summary>激活码需要联网验证吗？换电脑或清浏览器缓存怎么办？</summary>
+              <p>微聊工坊采用纯本地离线签名校验，完全不需要联网。激活状态保存在当前浏览器或桌面端的本地存储中；如果你清理了浏览器缓存或更换设备，重新输入原激活码即可再次激活。</p>
+            </details>
+            <details class="faq">
+              <summary>免费版每天 5 次无水印截图什么时候扣次？</summary>
+              <p>点击「截图」后会先弹出带防盗水印的预览窗口，你可以反复调整满意后再点「确认导出无水印图」，只有真正导出无水印成图时才会扣减 1 次（每天零点自动重置为 5 次）。</p>
+            </details>
+            <details class="faq">
+              <summary>为什么别人截图会文字错位，微聊工坊不会？</summary>
+              <p>微聊工坊采用自研原生 SVG <code>foreignObject</code> 矢量直出渲染引擎，所有中文字体基线、109 个高清小黄脸表情与阴影都由浏览器原生排版引擎直接光栅化，像素级还原屏幕所见。</p>
+            </details>
+            <details class="faq">
+              <summary>免费版「局域网文件传输助手（扫码快传）」怎么用？</summary>
+              <p>手机和电脑连接同一个 Wi-Fi 后，在 Windows 桌面版点击顶部「快传」（或右侧「调外观 → 局域网文件传输助手」）即可自动开启本地服务（端口 <code>17891</code>）并显示真实二维码。直接用手机微信或系统相机扫一扫就能打开类似「微信文件传输助手」的互传页（免填地址、免装 App），或在 Android 手机版「工具 → 局域网文件传输助手」里点「📷 扫码连接」，即可免流量双向互传图片、视频、压缩包和文字（单文件最高支持 300MB，自动保存到电脑下载目录的 <code>ChatStudio_LAN_Transfer</code>）。</p>
+            </details>
+            <details class="faq">
+              <summary>我可以把旧的聊天数据备份下来吗？</summary>
+              <p>可以！在右侧「调外观」最底部点击「导出 JSON 备份」即可把全部会话、角色头像与设置打包成 <code>.json</code> 文件，随时一键导入恢复。</p>
+            </details>
+            <details class="faq">
+              <summary>合规使用说明</summary>
+              <p>微聊工坊仅限短视频剧情创作、产品原型设计、教学科普与娱乐整活使用，严禁用于伪造转账记录、诈骗、虚假宣传或任何违法违规用途。</p>
+            </details>
+          </section>
+
+          <section class="card" id="contactAuthorCard">
+            <h2>联系作者（售后咨询 / 功能建议 / 交流合作）</h2>
+            <p class="note">遇到任何使用问题、定制需求或购买售后，欢迎通过以下平台找到作者，点击按钮即可一键复制账号：</p>
+            <div class="grid-equal" style="margin-top:10px;">
+              <div class="read" style="margin-top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <div><strong>QQ</strong><div style="font-family:Consolas,monospace;font-size:15px;font-weight:700;margin-top:2px;">2975967362</div></div>
+                <button type="button" class="btn" data-copy-contact="2975967362" data-copy-name="QQ">复制 QQ</button>
+              </div>
+              <div class="read" style="margin-top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <div><strong>小红书（XHS）</strong><div style="font-family:Consolas,monospace;font-size:15px;font-weight:700;margin-top:2px;">787814995</div></div>
+                <button type="button" class="btn" data-copy-contact="787814995" data-copy-name="小红书">复制小红书</button>
+              </div>
+              <div class="read" style="margin-top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <div><strong>B站（Bilibili）</strong><div style="font-family:Consolas,monospace;font-size:15px;font-weight:700;margin-top:2px;">1436336606</div></div>
+                <button type="button" class="btn" data-copy-contact="1436336606" data-copy-name="B站">复制 B站</button>
+              </div>
+              <div class="read" style="margin-top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <div><strong>抖音</strong><div style="font-family:Consolas,monospace;font-size:15px;font-weight:700;margin-top:2px;">74579078619</div></div>
+                <button type="button" class="btn" data-copy-contact="74579078619" data-copy-name="抖音">复制抖音</button>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <div class="pager">
+          <button type="button" class="btn" id="btnPrevCh">← 上一节</button>
+          <button type="button" class="btn primary" id="btnNextCh">下一节 →</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    "use strict";
+    // =========================================================
+    // 统一购买链接配置（日后只需修改这一行，全页所有购买入口自动同步）
+    // =========================================================
+    const STORE_CONFIG = {
+      purchaseUrl: "https://your-shop-link.example.com",
+      exeDownloadUrl: "https://your-download-link.example.com/ChatStudio-Setup.exe",
+      apkDownloadUrl: "https://your-download-link.example.com/ChatStudio-Android.apk",
+      latestVersion: "v5.0 正式版"
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const chapters = [...document.querySelectorAll("article.chapter")];
+    const navLinksWrap = $("navLinks");
+    const mobileNav = $("mobileNav");
+    const linkMap = new Map();
+    let currentId = chapters[0].id;
+
+    // Sync purchase & client download links
+    ["topBuyLink", "asideBuyLink", "pricingBuyBtn"].forEach((id) => {
+      const el = $(id);
+      if (el) el.href = STORE_CONFIG.purchaseUrl;
+    });
+    ["asideExeLink", "cardExeLink"].forEach((id) => {
+      const el = $(id);
+      if (el) el.href = STORE_CONFIG.exeDownloadUrl;
+    });
+    ["asideApkLink", "cardApkLink"].forEach((id) => {
+      const el = $(id);
+      if (el) el.href = STORE_CONFIG.apkDownloadUrl;
+    });
+    if ($("dlVersionTag")) $("dlVersionTag").textContent = STORE_CONFIG.latestVersion;
+    if ($("topJumpDownload")) {
+      $("topJumpDownload").addEventListener("click", () => {
+        selectChapter("ch-faq");
+        setTimeout(() => {
+          const card = $("clientDownloadCard");
+          if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 60);
+      });
+    }
+    if ($("btnCopyDlLinks")) {
+      $("btnCopyDlLinks").addEventListener("click", () => {
+        copyText(`微聊工坊 ChatStudio (${STORE_CONFIG.latestVersion}) 客户端下载：\nWindows (.exe): ${STORE_CONFIG.exeDownloadUrl}\nAndroid (.apk): ${STORE_CONFIG.apkDownloadUrl}`);
+      });
+    }
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("已复制到剪贴板")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast("已复制到剪贴板"); } catch { showToast("请手动选中复制"); }
+      ta.remove();
+    }
+
+    // Build Left TOC & Mobile Dropdown
+    function buildNav(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      navLinksWrap.innerHTML = "";
+      mobileNav.innerHTML = "";
+      linkMap.clear();
+      let lastGroup = "";
+      let optgroup = null;
+      chapters.forEach((ch) => {
+        const g = ch.dataset.group;
+        const t = ch.dataset.title;
+        if (q && !(g + " " + t + " " + ch.textContent.slice(0, 400)).toLowerCase().includes(q)) return;
+        if (g !== lastGroup) {
+          lastGroup = g;
+          const h2 = document.createElement("h2");
+          h2.textContent = g;
+          navLinksWrap.appendChild(h2);
+          optgroup = document.createElement("optgroup");
+          optgroup.label = g;
+          mobileNav.appendChild(optgroup);
+        }
+        const a = document.createElement("a");
+        a.className = "nav-item";
+        a.href = "#" + ch.id;
+        a.textContent = t;
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          selectChapter(ch.id);
+        });
+        navLinksWrap.appendChild(a);
+        linkMap.set(ch.id, a);
+
+        const opt = document.createElement("option");
+        opt.value = ch.id;
+        opt.textContent = t;
+        optgroup.appendChild(opt);
+      });
+      if (linkMap.has(currentId)) linkMap.get(currentId).setAttribute("aria-current", "page");
+      if (mobileNav.querySelector(`option[value="${currentId}"]`)) mobileNav.value = currentId;
+    }
+
+    function selectChapter(id, updateHash = true) {
+      const target = chapters.find((c) => c.id === id) || chapters[0];
+      currentId = target.id;
+      chapters.forEach((c) => c.classList.toggle("active", c.id === currentId));
+      linkMap.forEach((a, key) => {
+        if (key === currentId) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
+      if (mobileNav.querySelector(`option[value="${currentId}"]`)) mobileNav.value = currentId;
+      $("currentBreadcrumb").textContent = `${target.dataset.group} / ${target.dataset.title}`;
+      document.title = `${target.dataset.title} · 微聊工坊帮助中心`;
+      const idx = chapters.indexOf(target);
+      $("btnPrevCh").disabled = idx <= 0;
+      $("btnNextCh").disabled = idx >= chapters.length - 1;
+      $("stage").scrollTop = 0;
+      if (updateHash) {
+        try { history.replaceState(null, "", "#" + currentId); } catch {}
+      }
+    }
+
+    $("toggleNav").addEventListener("click", function () {
+      const nav = $("nav");
+      nav.hidden = !nav.hidden;
+      this.setAttribute("aria-expanded", String(!nav.hidden));
+      this.textContent = nav.hidden ? "展开目录" : "收起目录";
+    });
+    $("navSearch").addEventListener("input", (e) => buildNav(e.target.value));
+    mobileNav.addEventListener("change", () => selectChapter(mobileNav.value));
+    $("btnPrevCh").addEventListener("click", () => {
+      const idx = chapters.findIndex((c) => c.id === currentId);
+      if (idx > 0) selectChapter(chapters[idx - 1].id);
+    });
+    $("btnNextCh").addEventListener("click", () => {
+      const idx = chapters.findIndex((c) => c.id === currentId);
+      if (idx < chapters.length - 1) selectChapter(chapters[idx + 1].id);
+    });
+
+    // ==================== CH 1: Workspace Hotspots ====================
+    const WS_ZONES = {
+      topbar: {
+        title: "① 顶部快捷控制栏",
+        body: "集中了最高频的效率操作：多步撤销/重做（Ctrl+Z/Y）、4 组场景快捷槽位（一键存取不同剧本）、深色/浅色微信模式切换、免费的「快传（手机扫码互传文件）」入口、纯净预览开关，以及统一的「截图 ▾」导出中心（单图/长图/拼版/GIF/录屏/分页/SRT/CSV）。"
+      },
+      phone: {
+        title: "② 393×830 高保真手机预览屏",
+        body: "严格按真机比例还原微信视觉。轻点任意一条消息气泡即可直接修改文字、切换发送人、上下挪动或在中间插入新消息；切换到「我的零钱 / 零钱通 / 收款码」等二级页时，点击屏幕上的金额与标题就能直接编辑。"
+      },
+      rolebar: {
+        title: "③ 屏幕外置身份切换栏",
+        body: "特意放在手机外框之外，确保导出截图 100% 干净不穿帮。点击角色头像即可秒切当前发言人，单手打字也能像两台手机对聊一样丝滑。"
+      },
+      header: {
+        title: "④ 会员状态、帮助与购买入口",
+        body: "一眼查看当前版本（免费版 / 创作者 Pro / 工作室 Max）与今日免费无水印剩余次数；点击会员徽章可输入离线卡密秒级解锁，旁边的「帮助」与「购买」按钮随时直达本手册与发卡网站。"
+      },
+      tabs: {
+        title: "⑤ 右侧四大创作工作区",
+        body: "按创作链路拆分为「写对话」「切页面」「管角色」「调外观」四个固定面板，避免来回弹窗打断思路；桌面端常驻展示，手机端自动收纳为底部抽屉。"
+      }
+    };
+    function renderWsZone(key) {
+      const z = WS_ZONES[key] || WS_ZONES.topbar;
+      document.querySelectorAll("#wsHotspots .ws-zone").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.zone === key));
+      });
+      $("wsZoneDetail").innerHTML = `<strong>${z.title}</strong><p style="margin:6px 0 0;">${z.body}</p>`;
+    }
+    document.querySelectorAll("#wsHotspots .ws-zone").forEach((btn) => {
+      btn.addEventListener("click", () => renderWsZone(btn.dataset.zone));
+    });
+
+    // ==================== CH 2: 20 Message Types Lab ====================
+    const MSG_TYPES = [
+      { id: "text", name: "文字/引用", title: "文字消息（支持 @提及 / 链接高亮 / 引用回复）", desc: "支持 109 个微信原生小黄脸口令（如 [旺柴]），自动高亮 @昵称、网址与手机号，还可附带下方灰色引用条。", sample: "周远，方案我看完了，明早 10 点直接推进！[旺柴]" },
+      { id: "redpacket", name: "红包", title: "微信红包卡片", desc: "经典橙金配色，支持自定义祝福语、金额与「已领取 / 未领取」状态，点击卡片还能进入红包详情页。", sample: "恭喜发财，大吉大利" },
+      { id: "transfer", name: "转账", title: "微信转账卡片", desc: "支持自定义金额、转账说明与「待收款 / 已收款 / 已退还」三种状态，点击可进入转账详情页。", sample: "2680.00" },
+      { id: "voice", name: "语音+转文字", title: "语音条 + 语音转文字", desc: "自动按时长拉伸语音气泡宽度，支持未读小红点以及气泡下方独立的白色转文字卡片。", sample: "我已经到楼下咖啡厅了，你下来吧" },
+      { id: "sticker", name: "表情包 MAX", title: "100+ 热门斗图表情包（Max 独享）", desc: "无气泡底框直接展示高清贴纸，Max 会员可直接从内置 100+ 表情库一键发送或上传本地图片。", sample: "收到！马上安排" },
+      { id: "file", name: "文件卡片", title: "办公文件卡片（Word / PDF / Excel / ZIP）", desc: "自带真实折角 SVG 图标（W / PDF / X / P / ZIP），完美适配职场与商务剧情。", sample: "2026Q4项目报价单_终版.pdf" },
+      { id: "location", name: "位置定位", title: "腾讯地图位置卡片", desc: "内嵌圆角地图矢量预览、居中绿色定位大头针与底部「腾讯地图」标识。", sample: "国贸大厦A座 · 朝阳区建国门外大街" },
+      { id: "link", name: "文章链接", title: "公众号 / 网页分享卡片", desc: "还原微信最新无分割线排版，配右侧 54×54 缩略图与底部来源图标。", sample: "为什么爆款对话体短视频完播率这么高？" },
+      { id: "video", name: "竖屏视频", title: "3:4 竖屏小视频消息", desc: "真实白圈播放按钮与右下角时长角标，支持自定义封面图与时长。", sample: "0:18" },
+      { id: "music", name: "音乐分享", title: "QQ音乐 / 网易云音乐横版卡片", desc: "深灰圆角播放器 + 封面图 + 底部平台角标，情绪渲染利器。", sample: "晴天 - 周杰伦" },
+      { id: "recall", name: "撤回/重编", title: "撤回消息提示", desc: "支持「对方撤回了一条消息」以及自己撤回时自带蓝色「重新编辑」字样。", sample: "你撤回了一条消息" },
+      { id: "friendVerify", name: "朋友验证", title: "好友验证 / 被删提醒", desc: "红色感叹号配合经典灰色提示 + 蓝色「发送朋友验证」，情感反转剧必备。", sample: "林夏开启了朋友验证，你还不是他（她）朋友" }
+    ];
+    let msgCur = MSG_TYPES[0];
+    let msgSide = "me";
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderMsgLab() {
+      const val = $("msgLabInput").value || msgCur.sample;
+      $("msgLabTitle").textContent = msgCur.title;
+      $("msgLabDesc").textContent = msgCur.desc;
+      const isMe = msgSide === "me";
+      const av = `<div class="mp-avatar ${isMe ? "me" : ""}">${isMe ? "周" : "林"}</div>`;
+      let inner = "";
+      let jsonObj = { type: msgCur.id, sender: msgSide };
+
+      if (msgCur.id === "text") {
+        inner = `<div class="mp-row ${isMe ? "me" : ""}">${av}<div class="mp-bubble">${escapeHtml(val)}</div></div>`;
+        jsonObj.text = val;
+      } else if (msgCur.id === "redpacket") {
+        inner = `<div class="mp-row ${isMe ? "me" : ""}">${av}<div class="mp-rp"><div class="mp-rp-top"><span style="font-size:22px;">🧧</span><div><div style="font-size:13px;font-weight:600;">${escapeHtml(val)}</div><div style="font-size:11px;opacity:.9;">点击查看红包</div></div></div><div class="mp-rp-foot">微信红包</div></div></div>`;
+        jsonObj.text = val; jsonObj.amount = "520.00"; jsonObj.opened = false;
+      } else if (msgCur.id === "transfer") {
+        inner = `<div class="mp-row ${isMe ? "me" : ""}">${av}<div class="mp-rp"><div class="mp-rp-top"><span style="font-size:20px;">⇄</span><div><div style="font-size:15px;font-weight:700;">¥${escapeHtml(val)}</div><div style="font-size:11px;opacity:.9;">请收款</div></div></div><div class="mp-rp-foot">微信转账</div></div></div>`;
+        jsonObj.amount = val; jsonObj.note = "请收款"; jsonObj.status = "pending";
+      } else if (msgCur.id === "voice") {
+        inner = `<div class="mp-row ${isMe ? "me" : ""}">${av}<div><div class="mp-bubble" style="display:flex;align-items:center;gap:14px;min-width:110px;"><span>((•</span><span style="margin-left:auto;font-size:12px;">8"</span></div><div class="mp-bubble" style="background:#fff;margin-top:5px;font-size:12.5px;color:#333;">${escapeHtml(val)}</div></div></div>`;
+        jsonObj.duration = 8; jsonObj.transcript = val;
+      } else if (msgCur.id === "sticker") {
+        inner = `<div class="mp-row ${isMe ? "me" : ""}">${av}<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;text-align:center;"><div style="font-size:38px;line-height:1;">🐼</div><div style="font-size:12px;font-weight:700;color:#222;margin-top:4px;">${escapeHtml(val)}</div></div></div>`;
+        jsonObj.stickerLabel = val;
+      } else if (msgCur.id === "file") {
+        inner = `<div class="mp-row ${isMe ? "me" : ""}">${av}<div class="mp-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><div style="font-size:13px;font-weight:600;">${escapeHtml(val)}</div><div style="font-size:11px;color:#888;margin-top:3px;">2.4 MB</div></div><div style="width:36px;height:42px;border-radius:4px;background:#e53935;color:#fff;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;">PDF</div></div></div>`;
+        jsonObj.fileName = val; jsonObj.fileSize = "2.4 MB"; jsonObj.fileType = "pdf";
+      } else if (msgCur.id === "location") {
+        inner = `<div class="mp-row ${isMe ? "me" : ""}">${av}<div class="mp-card" style="padding:0;overflow:hidden;"><div style="padding:8px 10px;"><div style="font-size:13px;font-weight:600;">${escapeHtml(val)}</div><div style="font-size:11px;color:#888;">腾讯地图</div></div><div style="height:68px;background:linear-gradient(135deg,#dff2e4,#cde5f5);display:flex;align-items:center;justify-content:center;font-size:22px;">📍</div></div></div>`;
+        jsonObj.locationName = val;
+      } else if (msgCur.id === "link") {
+        inner = `<div class="mp-row ${isMe ? "me" : ""}">${av}<div class="mp-card"><div style="font-size:13px;font-weight:600;line-height:1.35;">${escapeHtml(val)}</div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;"><span style="font-size:11px;color:#888;">拆解 10 万+ 爆款对话体的 3 个核心节奏…</span><span style="width:40px;height:40px;border-radius:4px;background:#d4e8de;display:flex;align-items:center;justify-content:center;flex:none;">📖</span></div></div></div>`;
+        jsonObj.title = val; jsonObj.desc = "拆解 10 万+ 爆款对话体的 3 个核心节奏";
+      } else if (msgCur.id === "video") {
+        inner = `<div class="mp-row ${isMe ? "me" : ""}">${av}<div style="width:118px;height:156px;border-radius:7px;background:linear-gradient(160deg,#233b35,#0f1c19);color:#fff;position:relative;display:flex;align-items:center;justify-content:center;"><div style="width:36px;height:36px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;padding-left:3px;">▶</div><span style="position:absolute;right:7px;bottom:5px;font-size:11px;">${escapeHtml(val)}</span></div></div>`;
+        jsonObj.duration = val;
+      } else if (msgCur.id === "music") {
+        inner = `<div class="mp-row ${isMe ? "me" : ""}">${av}<div><div style="width:215px;height:66px;border-radius:7px;background:#3a3d42;color:#fff;display:flex;align-items:center;gap:10px;padding:8px;"><div style="width:48px;height:48px;border-radius:5px;background:#1f2937;display:flex;align-items:center;justify-content:center;font-size:20px;">🎵</div><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(val)}</div><div style="font-size:11px;color:#9ca3af;">点击播放</div></div><span>▶</span></div><div style="display:inline-block;margin-top:4px;background:#fff;padding:2px 7px;border-radius:4px;font-size:10.5px;color:#555;">QQ音乐</div></div></div>`;
+        jsonObj.title = val; jsonObj.platform = "QQ音乐";
+      } else if (msgCur.id === "recall") {
+        inner = `<div class="mp-center-tip">${escapeHtml(val)} ${isMe ? '<span style="color:#576b95;">重新编辑</span>' : ""}</div>`;
+        jsonObj.text = val;
+      } else if (msgCur.id === "friendVerify") {
+        inner = `<div class="mp-row me">${av}<div class="mp-bubble">在吗？刚才想跟你说件事</div><span style="color:#fa5151;font-weight:700;align-self:center;">!</span></div><div class="mp-center-tip">${escapeHtml(val)}。<span style="color:#576b95;">发送朋友验证</span></div>`;
+        jsonObj.text = val;
+      }
+      $("msgLabPreview").innerHTML = inner;
+      $("msgLabJson").textContent = JSON.stringify(jsonObj, null, 2);
+    }
+
+    MSG_TYPES.forEach((m, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn";
+      b.textContent = m.name;
+      b.setAttribute("aria-pressed", String(idx === 0));
+      b.addEventListener("click", () => {
+        msgCur = m;
+        $("msgLabInput").value = m.sample;
+        [...$("msgTypeBtns").children].forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
+        renderMsgLab();
+      });
+      $("msgTypeBtns").appendChild(b);
+    });
+    $("msgSideMe").addEventListener("click", () => {
+      msgSide = "me";
+      $("msgSideMe").setAttribute("aria-pressed", "true");
+      $("msgSideOther").setAttribute("aria-pressed", "false");
+      renderMsgLab();
+    });
+    $("msgSideOther").addEventListener("click", () => {
+      msgSide = "other";
+      $("msgSideMe").setAttribute("aria-pressed", "false");
+      $("msgSideOther").setAttribute("aria-pressed", "true");
+      renderMsgLab();
+    });
+    $("msgLabInput").addEventListener("input", renderMsgLab);
+    $("btnCopyMsgJson").addEventListener("click", () => copyText($("msgLabJson").textContent));
+
+    // ==================== CH 3: Text Script Parser Lab ====================
+    const SCRIPT_PRESETS = [
+      {
+        title: "林夏",
+        text: `[时间] 昨晚 23:18\n对方: 你是不是忘记今天是什么日子了？\n我: 怎么可能，我一直记着呢\n对方: 那怎么到现在一点动静都没有\n我: [红包 520 周年纪念快乐]\n我: 抬头看窗外，我在楼下等你[旺柴]`
+      },
+      {
+        title: "张总监",
+        text: `[时间] 今天 09:05\n对方: 周远，早会 PPT 改完了吗？客户十点就到。\n我: 刚发到您邮箱了，核心数据页我还补了两版备选方案。\n对方: [语音 6" 效率真高，一会儿会议室直接由你来讲]\n我: 收到，马上过去！`
+      },
+      {
+        title: "客服小安",
+        text: `[时间] 14:30\n我: 你好，刚才那笔订单多拍了一件能退差价吗？\n对方: 帮您核实好啦，马上给您原路退回差价~\n对方: [转账 168.00 差价退还]\n[系统] 你已确认收款`
+      }
+    ];
+
+    function parseAndRenderScript() {
+      const raw = $("scriptLabInput").value;
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      let html = "";
+      let count = 0;
+      lines.forEach((line) => {
+        if (line.startsWith("[时间]")) {
+          html += `<div class="mp-center-tip">${escapeHtml(line.replace("[时间]", "").trim())}</div>`;
+          return;
+        }
+        if (line.startsWith("[系统]")) {
+          html += `<div class="mp-center-tip">${escapeHtml(line.replace("[系统]", "").trim())}</div>`;
+          return;
+        }
+        if (line.startsWith("[撤回]")) {
+          const who = line.replace("[撤回]", "").trim() || "对方";
+          html += `<div class="mp-center-tip">${escapeHtml(who)}撤回了一条消息</div>`;
+          return;
+        }
+        const m = line.match(/^(我|对方)[:：]\s*(.+)$/);
+        const isMe = m ? m[1] === "我" : false;
+        const body = m ? m[2] : line;
+        const av = `<div class="mp-avatar ${isMe ? "me" : ""}">${isMe ? "周" : "对"}</div>`;
+        count++;
+
+        const rp = body.match(/^\[红包\s+(\S+)(?:\s+(.+))?\]$/);
+        const tf = body.match(/^\[转账\s+(\S+)(?:\s+(.+))?\]$/);
+        const vc = body.match(/^\[语音\s+(\d+)"?(?:\s+(.+))?\]$/);
+        if (rp) {
+          html += `<div class="mp-row ${isMe ? "me" : ""}">${av}<div class="mp-rp"><div class="mp-rp-top"><span style="font-size:20px;">🧧</span><div><div style="font-size:12.5px;font-weight:600;">${escapeHtml(rp[2] || "恭喜发财")}</div><div style="font-size:10.5px;opacity:.9;">¥${escapeHtml(rp[1])}</div></div></div><div class="mp-rp-foot">微信红包</div></div></div>`;
+        } else if (tf) {
+          html += `<div class="mp-row ${isMe ? "me" : ""}">${av}<div class="mp-rp"><div class="mp-rp-top"><span style="font-size:19px;">⇄</span><div><div style="font-size:14px;font-weight:700;">¥${escapeHtml(tf[1])}</div><div style="font-size:10.5px;opacity:.9;">${escapeHtml(tf[2] || "请收款")}</div></div></div><div class="mp-rp-foot">微信转账</div></div></div>`;
+        } else if (vc) {
+          html += `<div class="mp-row ${isMe ? "me" : ""}">${av}<div><div class="mp-bubble" style="display:flex;gap:12px;"><span>((•</span><span>${escapeHtml(vc[1])}"</span></div>${vc[2] ? `<div class="mp-bubble" style="background:#fff;margin-top:4px;font-size:12px;">${escapeHtml(vc[2])}</div>` : ""}</div></div>`;
+        } else {
+          html += `<div class="mp-row ${isMe ? "me" : ""}">${av}<div class="mp-bubble">${escapeHtml(body)}</div></div>`;
+        }
+      });
+      $("scriptLabPreview").innerHTML = html || `<div class="mp-center-tip">请在左侧输入剧本…</div>`;
+      $("scriptLabStats").innerHTML = `已实时解析 <strong>${count} 条气泡</strong>（共 ${lines.length} 行）· 预计短视频录屏时长约 <strong>${Math.max(3, count * 2.4).toFixed(1)} 秒</strong>`;
+    }
+
+    document.querySelectorAll("#scriptPresetBtns button").forEach((b) => {
+      b.addEventListener("click", () => {
+        const p = SCRIPT_PRESETS[Number(b.dataset.sp)];
+        document.querySelectorAll("#scriptPresetBtns button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        $("scriptPhoneTitle").textContent = p.title;
+        $("scriptLabInput").value = p.text;
+        parseAndRenderScript();
+      });
+    });
+    $("scriptLabInput").addEventListener("input", parseAndRenderScript);
+
+    // ==================== CH 4: Secondary Pages Editor Lab ====================
+    const pageState = {
+      cur: "wallet",
+      walletBalance: "130.21",
+      lqtBalance: "527.96",
+      lqtRate: "0.9030%",
+      lqtTotal: "347.83",
+      qrName: "周远(**远)",
+      lockSender: "林夏",
+      lockText: "明天方案确认好了，记得带上合同！"
+    };
+
+    function renderPageLab() {
+      const wrap = $("pageLabPhoneWrap");
+      const ctrl = $("pageLabControls");
+      document.querySelectorAll("#pageLabBtns button").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.pg === pageState.cur));
+      });
+
+      if (pageState.cur === "wallet") {
+        wrap.innerHTML = `
+          <div class="mini-phone" style="background:#fff;">
+            <div style="display:flex;justify-content:space-between;padding:10px 14px;font-size:13px;color:#111;"><span>‹</span><span>零钱明细</span></div>
+            <div style="text-align:center;padding:22px 16px 26px;">
+              <div style="width:46px;height:46px;border-radius:50%;background:#f7b900;color:#fff;font-size:24px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">¥</div>
+              <div style="margin-top:12px;font-size:14px;color:#222;">我的零钱</div>
+              <div style="margin-top:4px;font-size:32px;font-weight:700;color:#111;">¥ ${escapeHtml(pageState.walletBalance)}</div>
+              <div style="margin-top:8px;font-size:12.5px;color:#c98a18;">转入零钱通，能赚又能花 ›</div>
+              <div style="margin-top:26px;display:flex;flex-direction:column;gap:9px;align-items:center;">
+                <div style="width:155px;padding:9px;border-radius:7px;background:#07c160;color:#fff;font-weight:600;font-size:13.5px;">充值</div>
+                <div style="width:155px;padding:9px;border-radius:7px;background:#f2f2f2;color:#222;font-weight:600;font-size:13.5px;">提现</div>
+              </div>
+            </div>
+          </div>`;
+        ctrl.innerHTML = `<label class="note">零钱余额（元）<input id="plWallet" class="field" type="text" value="${escapeHtml(pageState.walletBalance)}" /></label>`;
+        $("plWallet").addEventListener("input", (e) => { pageState.walletBalance = e.target.value; renderPageLabPhoneOnly(); });
+      } else if (pageState.cur === "lqt") {
+        wrap.innerHTML = `
+          <div class="mini-phone" style="background:linear-gradient(180deg,#e9b10b 0%,#f5c518 45%,#f6f6f6 45%);">
+            <div style="display:flex;justify-content:space-between;padding:10px 14px;color:#fff;font-size:13px;"><span>‹</span><span>···</span></div>
+            <div style="text-align:center;color:#fff;padding-bottom:14px;">
+              <div style="width:34px;height:34px;border-radius:50%;background:#fff;color:#e5a908;display:inline-flex;align-items:center;justify-content:center;font-size:16px;">💎</div>
+              <div style="font-size:15px;font-weight:600;margin-top:4px;">零钱通</div>
+              <div style="font-size:11px;opacity:.92;">🛡 资金安全保障中 ›</div>
+            </div>
+            <div style="margin:0 12px 16px;background:#fff;border-radius:10px;padding:16px 12px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.06);">
+              <div style="font-size:12px;color:#666;">账户余额</div>
+              <div style="font-size:28px;font-weight:700;color:#111;margin:2px 0 4px;">¥ ${escapeHtml(pageState.lqtBalance)}</div>
+              <div style="font-size:11.5px;color:#576b95;margin-bottom:12px;">资金明细</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid #f0f0f0;padding-top:10px;">
+                <div><div style="font-size:11px;color:#888;">7日年化收益率</div><div style="font-size:16px;font-weight:700;color:#111;">${escapeHtml(pageState.lqtRate)}</div></div>
+                <div><div style="font-size:11px;color:#888;">累计收益</div><div style="font-size:16px;font-weight:700;color:#111;">¥${escapeHtml(pageState.lqtTotal)}</div></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+                <div style="padding:7px;border-radius:6px;background:#f5f5f5;color:#d69b06;font-weight:600;font-size:13px;">转出</div>
+                <div style="padding:7px;border-radius:6px;background:#e8b00a;color:#fff;font-weight:600;font-size:13px;">转入</div>
+              </div>
+            </div>
+          </div>`;
+        ctrl.innerHTML = `
+          <label class="note">账户余额（元）<input id="plLqtBal" class="field" type="text" value="${escapeHtml(pageState.lqtBalance)}" /></label>
+          <label class="note">7日年化收益率<input id="plLqtRate" class="field" type="text" value="${escapeHtml(pageState.lqtRate)}" /></label>
+          <label class="note">累计收益（元）<input id="plLqtTot" class="field" type="text" value="${escapeHtml(pageState.lqtTotal)}" /></label>`;
+        $("plLqtBal").addEventListener("input", (e) => { pageState.lqtBalance = e.target.value; renderPageLabPhoneOnly(); });
+        $("plLqtRate").addEventListener("input", (e) => { pageState.lqtRate = e.target.value; renderPageLabPhoneOnly(); });
+        $("plLqtTot").addEventListener("input", (e) => { pageState.lqtTotal = e.target.value; renderPageLabPhoneOnly(); });
+      } else if (pageState.cur === "qr") {
+        wrap.innerHTML = `
+          <div class="mini-phone" style="background:#e5b20d;">
+            <div style="display:flex;justify-content:space-between;padding:10px 14px;color:#fff;font-size:14px;font-weight:600;"><span>‹</span><span>二维码收款</span><span style="opacity:0;">‹</span></div>
+            <div style="margin:6px 14px 16px;background:#fff;border-radius:10px;padding:14px;text-align:center;">
+              <div style="text-align:left;font-size:13px;font-weight:600;color:#222;border-bottom:1px solid #f2f2f2;padding-bottom:8px;">👤 个人收款码</div>
+              <div style="margin:10px 0 8px;font-size:14px;color:#222;font-weight:600;">${escapeHtml(pageState.qrName)}</div>
+              <div style="width:126px;height:126px;margin:0 auto;border:6px solid #111;border-radius:6px;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#111 0% 25%,#fff 0% 50%) 50%/18px 18px;position:relative;">
+                <span style="width:32px;height:32px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,0.2);">😊</span>
+              </div>
+              <div style="display:flex;justify-content:center;gap:12px;margin-top:12px;font-size:11.5px;color:#576b95;"><span>收款设置</span><span>保存收款码</span><span>更多设置</span></div>
+            </div>
+          </div>`;
+        ctrl.innerHTML = `<label class="note">收款码展示昵称<input id="plQrName" class="field" type="text" value="${escapeHtml(pageState.qrName)}" /></label>`;
+        $("plQrName").addEventListener("input", (e) => { pageState.qrName = e.target.value; renderPageLabPhoneOnly(); });
+      } else {
+        wrap.innerHTML = `
+          <div class="mini-phone" style="background:linear-gradient(160deg,#1f3a4d,#0f1c26);color:#fff;padding:18px 14px 28px;">
+            <div style="text-align:center;margin-top:8px;">
+              <div style="font-size:12px;opacity:.85;">12月2日 星期三</div>
+              <div style="font-size:44px;font-weight:600;line-height:1.1;margin-top:4px;">22:18</div>
+            </div>
+            <div style="margin-top:26px;background:rgba(255,255,255,0.16);backdrop-filter:blur(8px);border-radius:14px;padding:11px 12px;">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;opacity:.85;"><span>💬 微信</span><span>现在</span></div>
+              <div style="font-size:13.5px;font-weight:700;margin-top:4px;">${escapeHtml(pageState.lockSender)}</div>
+              <div style="font-size:12.5px;opacity:.95;margin-top:2px;">${escapeHtml(pageState.lockText)}</div>
+            </div>
+          </div>`;
+        ctrl.innerHTML = `
+          <label class="note">推送发送人<input id="plLockS" class="field" type="text" value="${escapeHtml(pageState.lockSender)}" /></label>
+          <label class="note">推送文案<input id="plLockT" class="field" type="text" value="${escapeHtml(pageState.lockText)}" /></label>`;
+        $("plLockS").addEventListener("input", (e) => { pageState.lockSender = e.target.value; renderPageLabPhoneOnly(); });
+        $("plLockT").addEventListener("input", (e) => { pageState.lockText = e.target.value; renderPageLabPhoneOnly(); });
+      }
+    }
+
+    function renderPageLabPhoneOnly() {
+      const activeEl = document.activeElement;
+      const activeId = activeEl ? activeEl.id : null;
+      const selStart = activeEl && typeof activeEl.selectionStart === "number" ? activeEl.selectionStart : null;
+      renderPageLab();
+      if (activeId && $(activeId)) {
+        $(activeId).focus();
+        if (selStart !== null) $(activeId).setSelectionRange(selStart, selStart);
+      }
+    }
+
+    document.querySelectorAll("#pageLabBtns button").forEach((b) => {
+      b.addEventListener("click", () => {
+        pageState.cur = b.dataset.pg;
+        renderPageLab();
+      });
+    });
+
+    // ==================== CH 5: Wallpaper & Privacy Lab ====================
+    const WP_LIST = [
+      "linear-gradient(135deg,#8ec5fc 0%,#e0c3fc 50%,#fbc2eb 100%)",
+      "linear-gradient(135deg,#1d4e42 0%,#3a8d74 55%,#a8d5ba 100%)",
+      "linear-gradient(135deg,#f6d365 0%,#fda085 100%)",
+      "#ededed"
+    ];
+    function updateWpLab() {
+      const blur = $("wpBlur").value;
+      const dim = $("wpDim").value;
+      $("wpBlurVal").textContent = `${blur} px`;
+      $("wpDimVal").textContent = `${dim}%`;
+      $("wpBgLayer").style.filter = `blur(${blur}px)`;
+      $("wpDimLayer").style.background = `rgba(0,0,0,${(dim / 100).toFixed(2)})`;
+    }
+    document.querySelectorAll("#wpPresets button").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#wpPresets button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        $("wpBgLayer").style.background = WP_LIST[Number(b.dataset.wp)];
+      });
+    });
+    $("wpBlur").addEventListener("input", updateWpLab);
+    $("wpDim").addEventListener("input", updateWpLab);
+    $("btnTogglePrivacyLab").addEventListener("click", function () {
+      const on = this.getAttribute("aria-pressed") !== "true";
+      this.setAttribute("aria-pressed", String(on));
+      $("wpPhone").classList.toggle("blur-on", on);
+      this.innerHTML = on ? '🔓 关闭隐私打码 <span class="badge pro">PRO</span>' : '🔒 开启隐私打码 <span class="badge pro">PRO</span>';
+    });
+
+    // ==================== CH 6: Export Watermark Lab ====================
+    $("expTierFree").addEventListener("click", () => {
+      $("expTierFree").setAttribute("aria-pressed", "true");
+      $("expTierPro").setAttribute("aria-pressed", "false");
+      $("expWatermark").classList.add("show");
+    });
+    $("expTierPro").addEventListener("click", () => {
+      $("expTierFree").setAttribute("aria-pressed", "false");
+      $("expTierPro").setAttribute("aria-pressed", "true");
+      $("expWatermark").classList.remove("show");
+    });
+
+    // ==================== CH 7: JSON Console Lab ====================
+    const JSON_TEMPLATES = [
+      { title: "反转短剧", messages: [{ sender: "other", text: "我们分手吧，我觉得你不思进取。" }, { sender: "me", text: "好，那我名下那套江景房过户手续先暂停了。" }, { sender: "other", text: "等等！我刚才被盗号了！！" }] },
+      { title: "职场爽文", messages: [{ sender: "other", text: "周六全员免费加班，不来的扣绩效。" }, { sender: "me", text: "好的总监，我顺便把劳动法加班规定也发群里同步一下？" }, { sender: "other", text: "咳咳，那大家周末好好休息，周一再说。" }] },
+      { title: "种草带货", messages: [{ sender: "other", text: "救命！你昨天拍的那个桌面氛围灯在哪买的？" }, { sender: "me", text: "就评论区置顶那个，百元出头还能手机调色。" }, { sender: "other", text: "已下单，太绝了！" }] },
+      { title: "创作项目群(6)", messages: [{ sender: "other", text: "今晚 8 点前必须出 10 套小红书图文！" }, { sender: "me", text: "别慌，我用微聊工坊 Max 批量裂变，3 分钟就导完了。" }] }
+    ];
+    function renderJsonLab() {
+      const raw = $("jsonLabArea").value;
+      try {
+        const obj = JSON.parse(raw);
+        const msgs = Array.isArray(obj.messages) ? obj.messages : [];
+        $("jsonPhoneTitle").textContent = obj.title || "未命名会话";
+        $("jsonLabPreview").innerHTML = msgs.map((m) => {
+          const isMe = m.sender === "me";
+          return `<div class="mp-row ${isMe ? "me" : ""}"><div class="mp-avatar ${isMe ? "me" : ""}">${isMe ? "我" : "对"}</div><div class="mp-bubble">${escapeHtml(m.text || "")}</div></div>`;
+        }).join("") || `<div class="mp-center-tip">messages 数组为空</div>`;
+        $("jsonLabStatus").innerHTML = `✅ <strong>JSON 校验通过</strong> · 识别到会话「${escapeHtml(obj.title || "未命名")}」，共 <strong>${msgs.length} 条消息</strong>。`;
+      } catch (err) {
+        $("jsonLabStatus").innerHTML = `<span style="color:var(--danger);font-weight:700;">❌ JSON 语法错误：</span>${escapeHtml(err.message)}`;
+      }
+    }
+    document.querySelectorAll("#jsonTplBtns button").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#jsonTplBtns button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        $("jsonLabArea").value = JSON.stringify(JSON_TEMPLATES[Number(b.dataset.jt)], null, 2);
+        renderJsonLab();
+      });
+    });
+    $("jsonLabArea").addEventListener("input", renderJsonLab);
+    $("btnCopyLabJson").addEventListener("click", () => copyText($("jsonLabArea").value));
+
+    // ==================== CH 8: AI Prompt + SRT Lab ====================
+    function updateAiPrompt() {
+      const genre = $("aiGenre").value;
+      const roles = $("aiRoles").value.trim() || "主角A 与 主角B";
+      const count = $("aiCount").value || 12;
+      $("aiPromptOut").textContent = `你是「微聊工坊 ChatStudio」专业对话体编剧。\n请围绕「${genre}」题材，为角色「${roles}」创作一段共 ${count} 条消息的微信对话剧本。\n要求：\n1. 前 3 句制造强悬念钩子，结尾有情绪或信息反转；\n2. 严格只输出一个合法 JSON 对象（不要多余解释），格式如下：\n{\n  "title": "聊天标题",\n  "messages": [\n    { "sender": "other", "type": "text", "text": "台词内容" },\n    { "sender": "me", "type": "redpacket", "amount": "520", "text": "祝福语" }\n  ]\n}`;
+    }
+    ["aiGenre", "aiRoles", "aiCount"].forEach((id) => $(id).addEventListener("input", updateAiPrompt));
+    $("btnCopyAiPrompt").addEventListener("click", () => copyText($("aiPromptOut").textContent));
+
+    let srtMode = "srt";
+    const SAMPLE_LINES = [
+      { who: "林夏", text: "你昨天说的那个方案，客户居然直接拍板了！" },
+      { who: "周远", text: "真的假的？我以为至少还得改三轮。" },
+      { who: "林夏", text: "不仅没改，还把下季度的预算一起签了！" }
+    ];
+    function fmtSrtTime(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(Math.floor(sec % 60)).padStart(2, "0");
+      const ms = String(Math.round((sec % 1) * 1000)).padStart(3, "0");
+      return `${h}:${m}:${s},${ms}`;
+    }
+    function renderSrtLab() {
+      const speed = Number($("srtSpeed").value);
+      $("srtSpeedVal").textContent = `${speed.toFixed(1)} 字/秒`;
+      if (srtMode === "srt") {
+        let t = 0;
+        $("srtPreviewOut").textContent = SAMPLE_LINES.map((l, i) => {
+          const dur = Math.max(1.4, l.text.length / speed);
+          const block = `${i + 1}\n${fmtSrtTime(t)} --> ${fmtSrtTime(t + dur)}\n${l.who}：${l.text}`;
+          t += dur + 0.35;
+          return block;
+        }).join("\n\n");
+      } else {
+        $("srtPreviewOut").textContent = "=== 微聊工坊 · 配音演员台本 ===\n\n" + SAMPLE_LINES.map((l, i) => `【第 ${i + 1} 句 · ${l.who}】\n${l.text}\n（建议语气：自然口语，语速约 ${speed.toFixed(1)} 字/秒）`).join("\n\n");
+      }
+    }
+    $("btnSrtMode").addEventListener("click", () => { srtMode = "srt"; $("btnSrtMode").setAttribute("aria-pressed", "true"); $("btnDubMode").setAttribute("aria-pressed", "false"); renderSrtLab(); });
+    $("btnDubMode").addEventListener("click", () => { srtMode = "dub"; $("btnSrtMode").setAttribute("aria-pressed", "false"); $("btnDubMode").setAttribute("aria-pressed", "true"); renderSrtLab(); });
+    $("srtSpeed").addEventListener("input", renderSrtLab);
+
+    // ==================== CH 9: CSV + API Lab ====================
+    const CSV_ROWS = [
+      { name: "林夏", city: "上海", amount: "¥ 2,680" },
+      { name: "陈默", city: "杭州", amount: "¥ 4,900" },
+      { name: "苏晴", city: "成都", amount: "¥ 1,520" }
+    ];
+    function renderCsvRow(i) {
+      const r = CSV_ROWS[i];
+      document.querySelectorAll("#csvTable button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.csv) === i)));
+      $("csvResultOut").innerHTML = `<strong>第 ${i + 1} 条自动裂变结果：</strong><p style="margin:6px 0 0;">对方：你好 <strong>${r.name}</strong>，我们在 <strong>${r.city}</strong> 的合作尾款 <strong>${r.amount}</strong> 已安排结算，请查收！</p><p class="note" style="margin:6px 0 0;">导出文件名：<code>批量出图_${i + 1}_${r.name}.png</code></p>`;
+    }
+    document.querySelectorAll("#csvTable button").forEach((b) => b.addEventListener("click", () => renderCsvRow(Number(b.dataset.csv))));
+
+    const API_DOCS = {
+      health: {
+        desc: "检查桌面端本地 API 服务是否正常运行，以及当前激活等级（无需 Max 权限即可调用）。",
+        curl: `curl http://127.0.0.1:17890/api/health`,
+        python: `import requests\nprint(requests.get("http://127.0.0.1:17890/api/health").json())`
+      },
+      load: {
+        desc: "单次请求按顺序编排整场剧本（改外观 → 建聊天 → 批量发消息 → 截图保存），最适合 AI Agent 一键调用。",
+        curl: `curl -X POST http://127.0.0.1:17890/api/scene/run \\\n  -H "Content-Type: application/json" \\\n  -d '{"steps":[{"action":"create_chat","name":"林夏","select":true},{"action":"message","sender":"other","type":"text","text":"方案通过啦！"},{"action":"screenshot","savePath":"./output/scene_01.png"}]}'`,
+        python: `import requests\npayload = {"steps": [{"action": "create_chat", "name": "林夏", "select": True}, {"action": "message", "sender": "other", "type": "text", "text": "方案通过啦！"}, {"action": "screenshot", "savePath": "./output/scene_01.png"}]}\nprint(requests.post("http://127.0.0.1:17890/api/scene/run", json=payload).json())`
+      },
+      screenshot: {
+        desc: "触发高清无水印 PNG 截图（支持 fullScroll:true 导出长截图），可直接保存至 savePath 或返回 Base64。",
+        curl: `curl -X POST http://127.0.0.1:17890/api/screenshot \\\n  -H "Content-Type: application/json" \\\n  -d '{"savePath":"./output/scene_01.png","fullScroll":false}'`,
+        python: `import requests\nr = requests.post("http://127.0.0.1:17890/api/screenshot", json={"savePath": "./output/scene_01.png", "fullScroll": False})\nprint(r.json())`
+      },
+      slice: {
+        desc: "按消息气泡物理边界自动切分 9:16 竖屏组图，绝不截断文字气泡，适合短视频批量图文。",
+        curl: `curl -X POST http://127.0.0.1:17890/api/screenshot/paginate \\\n  -H "Content-Type: application/json" \\\n  -d '{"outDir":"./output/slices","prefix":"ep01","omitBase64":true}'`,
+        python: `import requests\nr = requests.post("http://127.0.0.1:17890/api/screenshot/paginate", json={"outDir": "./output/slices", "prefix": "ep01", "omitBase64": True})\nprint(r.json())`
+      },
+      watch: {
+        desc: "启动桌面端「收件箱文件夹自动监听」：往目录丢入任意 .json 剧本，软件自动渲染出图并归档！",
+        curl: `curl -X POST http://127.0.0.1:17890/api/watch/start \\\n  -H "Content-Type: application/json" \\\n  -d '{"inboxDir":"./inbox","outDir":"./out"}'`,
+        python: `import requests\nr = requests.post("http://127.0.0.1:17890/api/watch/start", json={"inboxDir": "./inbox", "outDir": "./out"})\nprint(r.json())`
+      }
+    };
+    let apiEp = "health", apiLang = "curl";
+    function renderApiLab() {
+      const d = API_DOCS[apiEp];
+      $("apiEpDesc").textContent = d.desc;
+      $("apiCodeOut").textContent = d[apiLang];
+    }
+    document.querySelectorAll("#apiEpBtns button").forEach((b) => {
+      b.addEventListener("click", () => {
+        apiEp = b.dataset.ep;
+        document.querySelectorAll("#apiEpBtns button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        renderApiLab();
+      });
+    });
+    document.querySelectorAll("#apiLangBtns button").forEach((b) => {
+      b.addEventListener("click", () => {
+        apiLang = b.dataset.lang;
+        document.querySelectorAll("#apiLangBtns button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        renderApiLab();
+      });
+    });
+    $("btnCopyApiCode").addEventListener("click", () => copyText($("apiCodeOut").textContent));
+
+    // ==================== CH 10: Tier Recommender Quiz ====================
+    const quizPicked = new Set();
+    function updateQuiz() {
+      if (quizPicked.has("auto") || quizPicked.has("meme")) {
+        $("quizResult").innerHTML = `推荐方案：<span class="badge max">工作室 MAX</span> — 你需要表情包库、AI 编剧联动、9:16 分页、CSV 批量裂变或本地 HTTP API，<strong>工作室 Max</strong> 一站式拉满自动化效率，批量出图效率可提升 5~10 倍！`;
+      } else if (quizPicked.has("clean") || quizPicked.has("video") || quizPicked.has("script")) {
+        $("quizResult").innerHTML = `推荐方案：<span class="badge pro">创作者 PRO</span> — <strong>创作者 Pro</strong> 彻底去除斜纹水印与角标，解锁长截图、小红书拼版、GIF、WebM 录屏、文本剧本与隐私打码，性价比最高！`;
+      } else {
+        $("quizResult").innerHTML = `当前建议：先用 <strong>免费体验版</strong> 上手体验（每日赠送 5 次软件内无水印单屏导出），勾选上方任意进阶需求即可查看推荐版本。`;
+      }
+    }
+    document.querySelectorAll("#quizToggles button").forEach((b) => {
+      b.addEventListener("click", () => {
+        const k = b.dataset.q;
+        if (quizPicked.has(k)) quizPicked.delete(k); else quizPicked.add(k);
+        b.setAttribute("aria-pressed", String(quizPicked.has(k)));
+        updateCatBadges();
+    renderFullApiTable();
+    renderInspector();
+    renderCook(0);
+    updateQuiz();
+      });
+    });
+
+    // ==================== CH 11: License Key Format Checker ====================
+    function checkKeyFormat() {
+      const raw = $("keyCheckInput").value.trim().toUpperCase();
+      if (!raw) { $("keyCheckOut").textContent = "请先输入激活码再检查。"; return; }
+      const parts = raw.split("-");
+      if (parts.length !== 4 || !["CSPRO", "CSMAX"].includes(parts[0])) {
+        $("keyCheckOut").innerHTML = `<span style="color:var(--danger);font-weight:700;">❌ 格式不正确：</span>标准激活码由 4 段组成，且必须以 <code>CSPRO-</code>（Pro 版）或 <code>CSMAX-</code>（Max 版）开头。`;
+        return;
+      }
+      const tier = parts[0] === "CSMAX" ? '<span class="badge max">工作室 MAX</span>' : '<span class="badge pro">创作者 PRO</span>';
+      const exp = parts[1] === "PERM" ? "永久授权" : (/^\d{8}$/.test(parts[1]) ? `有效期至 ${parts[1].slice(0,4)}-${parts[1].slice(4,6)}-${parts[1].slice(6,8)}` : "有效期段格式异常");
+      $("keyCheckOut").innerHTML = `✅ <strong>格式结构合规</strong> · 识别等级：${tier} · 授权类型：<strong>${exp}</strong>（请回到微聊工坊主界面点击左上/右上角会员徽章完成离线激活）。`;
+    }
+    $("btnCheckKey").addEventListener("click", checkKeyFormat);
+    $("btnFillDemoKey").addEventListener("click", () => {
+      $("keyCheckInput").value = "CSMAX-PERM-DEMO01-ABC123";
+      checkKeyFormat();
+    });
+
+    // ==================== CH API REF: All 48 Real Endpoints ====================
+    const FULL_API_LIST = [
+      // 授权与系统 (5)
+      { cat: "sys", method: "GET", path: "/api/health", gate: "公共", desc: "健康检查，返回运行状态、当前会话数与 apiPort。", body: null, resp: { ok: true, status: "ready", apiPort: 17890 } },
+      { cat: "sys", method: "GET", path: "/api/docs", gate: "公共", desc: "获取机器可读的完整 API 文档 JSON（适合 AI Agent 启动时自发现）。", body: null, resp: { name: "ChatStudio Local API", version: "5.0.0", endpoints: ["..."] } },
+      { cat: "sys", method: "GET", path: "/api/license", gate: "公共", desc: "查询当前激活等级（free / pro / max）、卡密有效期与剩余免费次数。", body: null, resp: { tier: "max", label: "工作室 Max（永久）", valid: true } },
+      { cat: "sys", method: "POST", path: "/api/license/activate", gate: "公共", desc: "通过接口离线激活 Pro 或 Max 卡密。", body: { key: "CSMAX-PERM-STUDIO-XXXXXX" }, resp: { ok: true, tier: "max", label: "工作室 Max（永久）" } },
+      { cat: "sys", method: "GET", path: "/api/state", gate: "MAX", desc: "读取软件当前完整状态（所有会话、当前选中会话、消息列表、外观配置）。", body: null, resp: { ok: true, activeChatId: "chat_1", chats: ["..."], theme: "light" } },
+
+      // 会话与消息 (10)
+      { cat: "chat", method: "POST", path: "/api/chats", gate: "MAX", desc: "新建私聊或多人大群，支持传本地头像路径并自动切换选中。", body: { name: "创作项目沟通群", isGroup: true, memberCount: 6, select: true }, resp: { ok: true, chatId: "chat_1733120001" } },
+      { cat: "chat", method: "POST", path: "/api/chats/select", gate: "MAX", desc: "按 chatId 或会话名称切换当前显示的聊天窗口。", body: { name: "林夏" }, resp: { ok: true, activeChatId: "chat_1" } },
+      { cat: "chat", method: "POST", path: "/api/chats/clear", gate: "MAX", desc: "清空指定会话或当前会话中的所有聊天记录。", body: { chatId: "chat_1" }, resp: { ok: true, cleared: 12 } },
+      { cat: "chat", method: "DELETE", path: "/api/chats/:id", gate: "MAX", desc: "按 ID 删除指定会话。", body: null, resp: { ok: true, deletedId: "chat_2" } },
+      { cat: "chat", method: "POST", path: "/api/messages", gate: "MAX", desc: "向当前会话追加单条消息，支持全部 20 种微信消息类型（text/image/sticker/voice/call/redpacket/transfer/file/location/video/link/miniprogram/contact/channels/music/chatrecord/time/system/recall/friendVerify）。", body: { sender: "other", type: "redpacket", amount: "520.00", text: "周年纪念快乐", opened: false }, resp: { ok: true, messageId: "msg_101" } },
+      { cat: "chat", method: "POST", path: "/api/messages/batch", gate: "MAX", desc: "一次批量写入多条消息（可选 clearFirst: true 先清空旧消息）。", body: { clearFirst: true, messages: [{ sender: "other", type: "text", text: "方案确认了吗？" }, { sender: "me", type: "text", text: "刚定稿，马上发你[旺柴]" }] }, resp: { ok: true, added: 2 } },
+      { cat: "chat", method: "PATCH", path: "/api/messages/:id", gate: "MAX", desc: "局部修改已发送消息的文本、金额、已领状态或发送人。", body: { text: "已修改为最终版文案", opened: true }, resp: { ok: true, messageId: "msg_101" } },
+      { cat: "chat", method: "DELETE", path: "/api/messages/:id", gate: "MAX", desc: "按 ID 删除单条消息气泡。", body: null, resp: { ok: true, deletedId: "msg_101" } },
+      { cat: "chat", method: "POST", path: "/api/messages/auto-time", gate: "MAX", desc: "按对话节奏自动在合适位置插入灰色居中时间分隔条。", body: { startTime: "21:10", gapMinutes: 3 }, resp: { ok: true, inserted: 3 } },
+      { cat: "chat", method: "POST", path: "/api/text/parse", gate: "MAX", desc: "传入中文自然文本剧本（我:/对方:/[红包]/[转账]/[时间]）一键解析成消息列表。", body: { clearFirst: true, script: "[时间] 22:00\n对方: 睡了吗？\n我: [红包 200 还没呢]" }, resp: { ok: true, parsedCount: 3 } },
+
+      // 角色、外观与二级页 (6)
+      { cat: "ui", method: "PATCH", path: "/api/profile/me", gate: "MAX", desc: "修改「我」的昵称、微信号、地区与本地头像路径。", body: { name: "周远", wechatId: "zhouyuan_studio", avatar: "C:/avatars/me.png" }, resp: { ok: true } },
+      { cat: "ui", method: "PATCH", path: "/api/profile/chat", gate: "MAX", desc: "修改当前会话对方昵称、备注、头像、顶部「对方正在输入…」及未读角标。", body: { name: "林夏", typing: true, unreadBadge: 12 }, resp: { ok: true } },
+      { cat: "ui", method: "PATCH", path: "/api/appearance", gate: "MAX", desc: "切换深浅模式、字号、状态栏时间/电量/5G/网速、机型挖孔、壁纸模糊压暗与隐私打码。", body: { theme: "light", statusTime: "22:09", battery: 88, network: "5G", privacyBlur: false }, resp: { ok: true } },
+      { cat: "ui", method: "POST", path: "/api/scroll", gate: "MAX", desc: "精准控制聊天窗口滚动（支持 top / bottom 或具体像素 offset）。", body: { position: "bottom" }, resp: { ok: true, scrollTop: 640 } },
+      { cat: "ui", method: "POST", path: "/api/detail/open", gate: "MAX", desc: "打开任意微信原生二级页面（wallet 我的零钱 / lqt 零钱通 / qrCard 收款码 / transferDetail / redpacketDetail / billDetail / payNotice / lockscreen / callScreen / newFriends / chat）并可同时传入该页数据。", body: { type: "lqt", balance: "527.96", rate7d: "0.9030%", totalProfit: "347.83" }, resp: { ok: true, view: "lqt" } },
+      { cat: "ui", method: "POST", path: "/api/persona/replace", gate: "MAX", desc: "全局一键换人设：批量替换整段对话中指定角色的昵称与头像。", body: { oldName: "林夏", newName: "苏晴", newAvatar: "C:/avatars/suqing.png" }, resp: { ok: true, replacedCount: 8 } },
+
+      // 表情与贴纸库 (4)
+      { cat: "asset", method: "GET", path: "/api/emojis", gate: "MAX", desc: "查询 109 个微信原生小黄脸口令目录（支持 ?q=关键词&index=0&includeData=1）。", body: null, resp: { ok: true, total: 109, items: [{ index: 0, code: "[微笑]" }] } },
+      { cat: "asset", method: "GET", path: "/api/stickers", gate: "MAX", desc: "检索内置 100+ 表情包与已注册自定义贴纸（支持 ?q=关键词）。", body: null, resp: { ok: true, count: 100, items: [{ stickerIndex: 0, desc: "收到" }] } },
+      { cat: "asset", method: "POST", path: "/api/stickers/register", gate: "MAX", desc: "批量注册本地文件夹（dirPath）或图片列表（items）到自定义表情包库。", body: { dirPath: "C:/my_memes", category: "职场吐槽", tags: "打工人 老板" }, resp: { ok: true, registered: 16 } },
+      { cat: "asset", method: "DELETE", path: "/api/stickers/custom", gate: "MAX", desc: "清空所有通过接口或手工上传的自定义贴纸。", body: null, resp: { ok: true, cleared: true } },
+
+      // 朋友圈 (5)
+      { cat: "moment", method: "GET", path: "/api/moments", gate: "MAX", desc: "读取朋友圈动态列表（支持 ?author=昵称 筛选指定好友动态）。", body: null, resp: { ok: true, count: 3, items: ["..."] } },
+      { cat: "moment", method: "POST", path: "/api/moments", gate: "MAX", desc: "发布一条新的朋友圈图文动态（支持最多 9 张本地图片、定位与点赞名单）。", body: { author: "林夏", text: "今天的新方案客户一遍过！", images: ["C:/img/p1.jpg"], likes: ["周远", "张顾问"] }, resp: { ok: true, momentId: "mom_01" } },
+      { cat: "moment", method: "POST", path: "/api/moments/open", gate: "MAX", desc: "将手机屏切换到朋友圈首页，或指定好友的个人相册页。", body: { author: "林夏" }, resp: { ok: true, view: "moments" } },
+      { cat: "moment", method: "POST", path: "/api/moments/comment", gate: "MAX", desc: "给指定朋友圈动态追加评论或回复。", body: { momentId: "mom_01", author: "周远", replyTo: "林夏", text: "今晚必须加鸡腿！" }, resp: { ok: true } },
+      { cat: "moment", method: "DELETE", path: "/api/moments/:id", gate: "MAX", desc: "按 ID 删除指定朋友圈动态。", body: null, resp: { ok: true, deletedId: "mom_01" } },
+
+      // 剧本、模板、槽位与撤销 (10)
+      { cat: "scene", method: "GET", path: "/api/scene/export", gate: "MAX", desc: "导出当前完整场景 JSON（含人设、消息、外观与配置，可用于归档或二次修改）。", body: null, resp: { ok: true, scene: { title: "林夏", messages: ["..."] } } },
+      { cat: "scene", method: "POST", path: "/api/scene/import", gate: "MAX", desc: "一键导入完整场景 JSON 并立即刷新手机屏。", body: { title: "林夏", messages: [{ sender: "other", type: "text", text: "在吗？" }] }, resp: { ok: true } },
+      { cat: "scene", method: "POST", path: "/api/scene/run", gate: "MAX", desc: "多步骤剧本流水线：单次请求顺序执行建聊、发消息、换页、等待与多张截图。", body: { steps: [{ action: "create_chat", name: "林夏", select: true }, { action: "message", sender: "me", type: "text", text: "出发了" }, { action: "screenshot", savePath: "./out/01.png" }] }, resp: { ok: true, completedSteps: 3, screenshots: [{ step: 2, savedPath: "./out/01.png" }] } },
+      { cat: "scene", method: "POST", path: "/api/templates/apply", gate: "MAX", desc: "一键套用内置 4 套爆款对话剧情模板（id: 0~3）。", body: { templateId: 0 }, resp: { ok: true, applied: "反转短剧" } },
+      { cat: "scene", method: "POST", path: "/api/scene/export-script", gate: "MAX", desc: "将当前屏幕对话反导出为标准配音台本（.txt）或结构化剧本（.json）。", body: { format: "txt" }, resp: { ok: true, content: "=== 配音台本 ===\n1. 林夏：..." } },
+      { cat: "scene", method: "GET", path: "/api/slots", gate: "MAX", desc: "列出本地 1~4 号快捷场景槽位的存储摘要。", body: null, resp: { ok: true, slots: [{ slot: 1, title: "林夏", count: 8 }] } },
+      { cat: "scene", method: "POST", path: "/api/slots/save", gate: "MAX", desc: "将当前场景存入指定快捷槽位（1~4）。", body: { slot: 1 }, resp: { ok: true, slot: 1 } },
+      { cat: "scene", method: "POST", path: "/api/slots/load", gate: "MAX", desc: "从指定快捷槽位（1~4）瞬间恢复整套剧本与人设。", body: { slot: 1 }, resp: { ok: true, slot: 1 } },
+      { cat: "scene", method: "POST", path: "/api/history/undo", gate: "MAX", desc: "撤销上一步操作。", body: {}, resp: { ok: true } },
+      { cat: "scene", method: "POST", path: "/api/history/redo", gate: "MAX", desc: "重做已撤销的操作。", body: {}, resp: { ok: true } },
+
+      // 导出、录屏与监听 (8)
+      { cat: "export", method: "POST", path: "/api/screenshot", gate: "MAX", desc: "导出高清无水印 PNG（fullScroll: true 导出整段长截图；savePath 直接写盘；omitBase64: true 节省返回体积）。", body: { savePath: "./out/chat.png", fullScroll: false, omitBase64: true }, resp: { ok: true, width: 786, height: 1660, savedPath: "./out/chat.png" } },
+      { cat: "export", method: "POST", path: "/api/screenshot/paginate", gate: "MAX", desc: "按消息气泡物理边界智能分页切图（9:16 组图），绝不拦腰截断气泡。", body: { outDir: "./out/pages", prefix: "ep01", omitBase64: true }, resp: { ok: true, pageCount: 4, pages: [{ page: 1, savedPath: "./out/pages/ep01_01.png" }] } },
+      { cat: "export", method: "POST", path: "/api/collage", gate: "MAX", desc: "生成小红书 3:4 多图拼版成图并落盘。", body: { savePath: "./out/xhs_collage.png", title: "职场高情商回复合集", omitBase64: true }, resp: { ok: true, savedPath: "./out/xhs_collage.png" } },
+      { cat: "export", method: "POST", path: "/api/video/gif", gate: "MAX", desc: "逐条渲染动态气泡并编码导出纯本地 GIF89a 动图。", body: { savePath: "./out/demo.gif", delayMs: 900, omitBase64: true }, resp: { ok: true, frames: 8, savedPath: "./out/demo.gif" } },
+      { cat: "export", method: "POST", path: "/api/video/record", gate: "MAX", desc: "自动逐条播放对话并录制高清 WebM 视频（含微信清脆提示音）。", body: { savePath: "./out/demo.webm", stepMs: 1200, sound: true, omitBase64: true }, resp: { ok: true, mimeType: "video/webm", savedPath: "./out/demo.webm" } },
+      { cat: "export", method: "POST", path: "/api/scene/export-srt", gate: "MAX", desc: "导出带精准时间轴的剪映 .SRT 字幕文件，可直接拖入剪映轨道。", body: { savePath: "./out/ep01.srt", charsPerSec: 5 }, resp: { ok: true, savedPath: "./out/ep01.srt", cueCount: 12 } },
+      { cat: "export", method: "POST", path: "/api/watch/start", gate: "MAX", desc: "启动桌面端「收件箱文件夹自动监听」：往 inboxDir 放入 .json 剧本即自动渲染出图到 outDir。", body: { inboxDir: "C:/chatstudio/inbox", outDir: "C:/chatstudio/out" }, resp: { ok: true, active: true, inboxDir: "C:/chatstudio/inbox", outDir: "C:/chatstudio/out" } },
+      { cat: "export", method: "POST", path: "/api/watch/stop", gate: "MAX", desc: "停止收件箱自动监听。", body: {}, resp: { ok: true, active: false, processedCount: 14 } },
+      { cat: "export", method: "GET", path: "/api/watch/status", gate: "MAX", desc: "查询收件箱自动监听状态、已处理文件数、最近成功文件与错误信息。", body: null, resp: { ok: true, active: true, processedCount: 14, lastFile: "ep14.json", lastError: null } }
+    ];
+
+    let fullApiCat = "all";
+    let inspCurrent = FULL_API_LIST[0];
+    let inspLang = "curl";
+
+    function updateCatBadges() {
+      const counts = { all: FULL_API_LIST.length };
+      FULL_API_LIST.forEach((ep) => { counts[ep.cat] = (counts[ep.cat] || 0) + 1; });
+      const labels = {
+        all: "全部", sys: "授权与系统", chat: "会话与消息", ui: "角色、外观与二级页",
+        asset: "表情与贴纸库", moment: "朋友圈", scene: "剧本、模板、槽位与撤销", export: "导出、录屏与监听"
+      };
+      document.querySelectorAll("#fullApiCats button").forEach((b) => {
+        const c = b.dataset.cat;
+        b.textContent = `${labels[c]} (${counts[c] || 0})`;
+      });
+    }
+
+    function buildInspSnippet(ep, lang) {
+      const url = `http://127.0.0.1:17890${ep.path.replace(":id", "msg_101")}`;
+      const hasBody = ep.body !== null && ["POST", "PATCH"].includes(ep.method);
+      const bodyStr = hasBody ? JSON.stringify(ep.body, null, 2) : "";
+      const bodyOneLine = hasBody ? JSON.stringify(ep.body) : "";
+      if (lang === "curl") {
+        if (!hasBody) return `curl -X ${ep.method} "${url}"`;
+        return `curl -X ${ep.method} "${url}" \\\n  -H "Content-Type: application/json" \\\n  -d '${bodyOneLine}'`;
+      }
+      if (lang === "python") {
+        const m = ep.method.toLowerCase();
+        if (!hasBody) return `import requests\n\nr = requests.${m}("${url}")\nprint(r.status_code, r.json())`;
+        return `import requests\n\npayload = ${bodyStr.replace(/\btrue\b/g, "True").replace(/\bfalse\b/g, "False").replace(/\bnull\b/g, "None")}\nr = requests.${m}("${url}", json=payload)\nprint(r.status_code, r.json())`;
+      }
+      if (!hasBody) return `const res = await fetch("${url}", { method: "${ep.method}" });\nconsole.log(await res.json());`;
+      return `const res = await fetch("${url}", {\n  method: "${ep.method}",\n  headers: { "Content-Type": "application/json" },\n  body: JSON.stringify(${bodyStr})\n});\nconsole.log(await res.json());`;
+    }
+
+    function renderInspector() {
+      const ep = inspCurrent;
+      $("inspTitle").innerHTML = `<span class="m-badge m-${ep.method}">${ep.method}</span> <code class="api-path">${escapeHtml(ep.path)}</code>`;
+      $("inspMeta").innerHTML = `<strong>说明：</strong>${escapeHtml(ep.desc)} · 权限要求：${ep.gate === "MAX" ? '<span class="badge max">工作室 MAX</span>' : '<span class="badge free">公共免鉴权</span>'}`;
+      $("inspCode").textContent = buildInspSnippet(ep, inspLang);
+      $("inspResp").textContent = JSON.stringify(ep.resp, null, 2);
+      document.querySelectorAll("#inspLangBtns button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ilang === inspLang)));
+    }
+
+    function renderFullApiTable() {
+      const q = ($("fullApiSearch").value || "").trim().toLowerCase();
+      const rows = FULL_API_LIST.filter((ep) => {
+        if (fullApiCat !== "all" && ep.cat !== fullApiCat) return false;
+        if (q && !(ep.method + " " + ep.path + " " + ep.desc).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      $("fullApiTbody").innerHTML = rows.map((ep) => {
+        const idx = FULL_API_LIST.indexOf(ep);
+        const gateHtml = ep.gate === "MAX" ? '<span class="badge max">MAX</span>' : '<span class="badge free">公共</span>';
+        return `<tr>
+          <td><span class="m-badge m-${ep.method}">${ep.method}</span></td>
+          <td><span class="api-path">${escapeHtml(ep.path)}</span></td>
+          <td>${escapeHtml(ep.desc)}</td>
+          <td>${gateHtml}</td>
+          <td><button type="button" class="btn" data-pick-api="${idx}" style="padding:3px 9px;font-size:12.5px;">生成示例</button></td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px;">没有匹配的接口，请换个关键词试试。</td></tr>`;
+    }
+
+    document.querySelectorAll("#fullApiCats button").forEach((b) => {
+      b.addEventListener("click", () => {
+        fullApiCat = b.dataset.cat;
+        document.querySelectorAll("#fullApiCats button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        renderFullApiTable();
+      });
+    });
+    $("fullApiSearch").addEventListener("input", renderFullApiTable);
+    $("fullApiTbody").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-pick-api]");
+      if (!btn) return;
+      inspCurrent = FULL_API_LIST[Number(btn.dataset.pickApi)];
+      renderInspector();
+      $("fullApiInspectorCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      showToast(`已载入 ${inspCurrent.method} ${inspCurrent.path} 示例`);
+    });
+    document.querySelectorAll("#inspLangBtns button").forEach((b) => {
+      b.addEventListener("click", () => {
+        inspLang = b.dataset.ilang;
+        renderInspector();
+      });
+    });
+    $("btnCopyInspCode").addEventListener("click", () => copyText($("inspCode").textContent));
+
+    // ==================== CH API COOKBOOK ====================
+    const COOKBOOK_SCRIPTS = [
+      {
+        desc: "最推荐给 AI Agent 使用的单次编排模式：一条 POST /api/scene/run 请求即可完成主题设定、建会话、批量发消息、自动插时间与高清截图落盘。",
+        code: [
+          'import requests',
+          '',
+          'BASE = "http://127.0.0.1:17890"',
+          'payload = {',
+          '  "omitBase64": True,',
+          '  "steps": [',
+          '    {"action": "appearance", "theme": "light", "statusTime": "22:15", "battery": 86, "network": "5G"},',
+          '    {"action": "create_chat", "name": "林夏", "select": True},',
+          '    {"action": "messages_batch", "clearFirst": True, "messages": [',
+          '      {"sender": "other", "type": "text", "text": "你是不是忘了今天是什么日子？"},',
+          '      {"sender": "me", "type": "redpacket", "amount": "520.00", "text": "周年纪念快乐"},',
+          '      {"sender": "me", "type": "text", "text": "抬头看窗外，我在楼下等你[旺柴]"}',
+          '    ]},',
+          '    {"action": "auto_time", "startTime": "22:12", "gapMinutes": 2},',
+          '    {"action": "wait", "ms": 200},',
+          '    {"action": "screenshot", "savePath": "./output/ep01_main.png", "fullScroll": False}',
+          '  ]',
+          '}',
+          'res = requests.post(f"{BASE}/api/scene/run", json=payload).json()',
+          'print("出图完成:", res["screenshots"])'
+        ].join("\n")
+      },
+      {
+        desc: "短视频工作室全套素材一次生成：先把纯文本剧本灌入软件，再连续调用 9:16 智能分页切图、剪映 .SRT 字幕与 WebM 带声录屏。",
+        code: [
+          'import requests',
+          '',
+          'BASE = "http://127.0.0.1:17890"',
+          '',
+          '# 1. 直接解析中文剧本',
+          'script = "[时间] 昨晚 23:40\\n对方: 老板说周六全员免费加班。\\n我: 好的，我顺便把劳动法加班规定发群里同步一下？\\n对方: 咳咳，那大家周末好好休息吧[捂脸]"',
+          'requests.post(f"{BASE}/api/text/parse", json={"clearFirst": True, "script": script})',
+          '',
+          '# 2. 按气泡边界切分 9:16 竖屏组图',
+          'pages = requests.post(f"{BASE}/api/screenshot/paginate", json={"outDir": "./output/ep02_pages", "prefix": "p", "omitBase64": True}).json()',
+          '',
+          '# 3. 导出剪映 .SRT 字幕',
+          'srt = requests.post(f"{BASE}/api/scene/export-srt", json={"savePath": "./output/ep02.srt", "charsPerSec": 5}).json()',
+          '',
+          '# 4. 录制带微信提示音的 WebM 视频',
+          'vid = requests.post(f"{BASE}/api/video/record", json={"savePath": "./output/ep02.webm", "stepMs": 1200, "sound": True, "omitBase64": True}).json()',
+          '',
+          'print("分页数:", pages["pageCount"], "字幕:", srt["savedPath"], "录屏:", vid["savedPath"])'
+        ].join("\n")
+      },
+      {
+        desc: "零代码全自动流水线：开启桌面端收件箱监听后，任何脚本或 AI 只要往 inbox 文件夹写入 .json 剧本文件，微聊工坊每 1.5 秒自动渲染 PNG 并归档，无需再写请求循环。",
+        code: [
+          'import requests, time',
+          '',
+          'BASE = "http://127.0.0.1:17890"',
+          '',
+          '# 1. 启动收件箱文件夹自动监听',
+          'r = requests.post(f"{BASE}/api/watch/start", json={',
+          '  "inboxDir": "./chatstudio_inbox",',
+          '  "outDir": "./chatstudio_output"',
+          '}).json()',
+          'print("监听已启动:", r)',
+          '',
+          '# 2. 随时查询处理进度',
+          'time.sleep(3)',
+          'print("当前进度:", requests.get(f"{BASE}/api/watch/status").json())',
+          '',
+          '# 3. 需要结束时停止监听',
+          '# requests.post(f"{BASE}/api/watch/stop")'
+        ].join("\n")
+      }
+    ];
+
+    function renderCook(idx) {
+      const c = COOKBOOK_SCRIPTS[idx] || COOKBOOK_SCRIPTS[0];
+      document.querySelectorAll("#cookBtns button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.cook) === idx)));
+      $("cookDesc").textContent = c.desc;
+      $("cookCode").textContent = c.code;
+    }
+    document.querySelectorAll("#cookBtns button").forEach((b) => {
+      b.addEventListener("click", () => renderCook(Number(b.dataset.cook)));
+    });
+    $("btnCopyCook").addEventListener("click", () => copyText($("cookCode").textContent));
+
+    document.querySelectorAll("button[data-copy-contact]").forEach((b) => {
+      b.addEventListener("click", () => copyText(b.dataset.copyContact));
+    });
+
+    // Init all interactive modules
+    buildNav();
+    renderWsZone("topbar");
+    renderMsgLab();
+    $("scriptLabInput").value = SCRIPT_PRESETS[0].text;
+    parseAndRenderScript();
+    renderPageLab();
+    updateWpLab();
+    $("jsonLabArea").value = JSON.stringify(JSON_TEMPLATES[0], null, 2);
+    renderJsonLab();
+    updateAiPrompt();
+    renderSrtLab();
+    renderCsvRow(0);
+    renderApiLab();
+    updateQuiz();
+
+    const initHash = location.hash ? location.hash.slice(1) : "";
+    selectChapter(initHash || chapters[0].id, false);
+    window.addEventListener("hashchange", () => {
+      const h = location.hash.slice(1);
+      if (h) selectChapter(h, false);
+    });
+  </script>
+</body>
+</html>

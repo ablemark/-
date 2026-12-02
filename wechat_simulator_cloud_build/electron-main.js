@@ -1,4 +1,5 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
+const os = require('os');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -16,7 +17,7 @@ function createWindow() {
     height: 920,
     minWidth: 420,
     minHeight: 700,
-    title: '微信模拟器',
+    title: '微聊工坊 ChatStudio · 对话体分镜创作工作台',
     autoHideMenuBar: true,
     backgroundColor: '#141619',
     webPreferences: {
@@ -27,6 +28,24 @@ function createWindow() {
     }
   });
   mainWindow.loadFile(path.join(__dirname, 'www', 'index.html'));
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) {
+      shell.openExternal(url);
+      return { action: 'deny' };
+    }
+    if (url.startsWith('file://') && url.includes('wechat_help.html')) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: 1180,
+          height: 820,
+          autoHideMenuBar: true,
+          title: '微聊工坊 · 交互式帮助中心'
+        }
+      };
+    }
+    return { action: 'deny' };
+  });
   mainWindow.on('closed', () => { mainWindow = null; });
 }
 
@@ -69,7 +88,7 @@ function normalizeImageFields(obj) {
   if (!obj || typeof obj !== 'object') return obj;
   if (Array.isArray(obj)) return obj.map(normalizeImageFields);
   const copy = { ...obj };
-  ['avatar', 'src', 'wallpaperImg', 'wallpaper', 'image', 'thumb', 'cardAvatar', 'senderAvatar', 'authorAvatar'].forEach(k => {
+  ['avatar', 'src', 'wallpaperImg', 'wallpaper', 'image', 'thumb', 'cardAvatar', 'senderAvatar', 'authorAvatar', 'toAvatar'].forEach(k => {
     if (copy[k]) copy[k] = maybeFileToDataUri(copy[k]);
   });
   if (copy.quote && typeof copy.quote === 'object') copy.quote = normalizeImageFields(copy.quote);
@@ -78,6 +97,8 @@ function normalizeImageFields(obj) {
   if (Array.isArray(copy.messages)) copy.messages = copy.messages.map(normalizeImageFields);
   if (Array.isArray(copy.items)) copy.items = copy.items.map(normalizeImageFields);
   if (Array.isArray(copy.recipients)) copy.recipients = copy.recipients.map(normalizeImageFields);
+  if (Array.isArray(copy.mappings)) copy.mappings = copy.mappings.map(normalizeImageFields);
+  if (Array.isArray(copy.requests)) copy.requests = copy.requests.map(normalizeImageFields);
   return copy;
 }
 
@@ -112,10 +133,12 @@ function sendJson(res, status, data) {
 function getApiDocs() {
   return {
     name: 'WeChat Simulator Local Agent API',
-    version: '3.0.0',
+    version: '5.0.0',
     baseUrl: `http://${API_HOST}:${API_PORT}`,
     endpoints: [
       { method: 'GET', path: '/api/health', desc: 'Check app status, theme, fontSize, activeChatId' },
+      { method: 'GET', path: '/api/license', desc: 'Check current license tier (free | pro | max)' },
+      { method: 'POST', path: '/api/license/activate', desc: 'Activate Pro or Max license key', body: '{ key: "CSMAX-..." }' },
       { method: 'GET', path: '/api/docs', desc: 'Return this machine-readable API schema' },
       { method: 'GET', path: '/api/state', desc: 'Get full simulator state, chats, members, and active messages' },
       { method: 'GET', path: '/api/stickers', desc: 'List or search built-in 100 + custom stickers by keyword (?q=奶龙)', query: '?q=keyword' },
@@ -152,7 +175,16 @@ function getApiDocs() {
       { method: 'POST', path: '/api/history/redo', desc: 'Redo previously undone action' },
       { method: 'GET', path: '/api/slots', desc: 'List 4 local scene quick-switch slots' },
       { method: 'POST', path: '/api/slots/save', desc: 'Save current scene to quick slot 1..4', body: '{ slot: 1, label?: "课题组" }' },
-      { method: 'POST', path: '/api/slots/load', desc: 'Load saved scene from quick slot 1..4', body: '{ slot: 1 }' }
+      { method: 'POST', path: '/api/slots/load', desc: 'Load saved scene from quick slot 1..4', body: '{ slot: 1 }' },
+      { method: 'POST', path: '/api/persona/replace', desc: 'Globally replace role names/avatars across chats, quotes, @mentions and Moments', body: '{ fromName?, toName?, toAvatar?, mappings?: [{ fromName, toName, toAvatar? }] }' },
+      { method: 'POST', path: '/api/templates/apply', desc: '[Max] Apply preset creator storyboard template (work | campus | love | antifraud)', body: '{ template: "work"|"campus"|"love"|"antifraud", chatId? }' },
+      { method: 'POST', path: '/api/scene/export-script', desc: '[Max] Reverse-export active chat to voiceover .txt or /api/scene/run .json', body: '{ chatId?, format?: "txt"|"json" }' },
+      { method: 'POST', path: '/api/screenshot/paginate', desc: '[Max] Auto-split long chat by bubble boundaries into multiple 9:16 PNGs (never cuts bubbles)', body: '{ outDir?: "C:\\\\out", prefix?: "page", cssSize?: false }' },
+      { method: 'POST', path: '/api/scene/export-srt', desc: '[Max] Export Jianying-ready .srt subtitle timeline aligned to chat messages', body: '{ chatId?, intervalMs?: 1200, includeSpeaker?: true, savePath? }' },
+      { method: 'POST', path: '/api/watch/start', desc: '[Max] Start desktop inbox folder auto-watcher (drop .json scripts to auto-render PNGs)', body: '{ inboxDir: "C:\\\\inbox", outDir: "C:\\\\output" }' },
+      { method: 'POST', path: '/api/watch/stop', desc: '[Max] Stop inbox folder auto-watcher' },
+      { method: 'GET', path: '/api/watch/status', desc: '[Max] Check inbox folder watcher status and processed count' },
+      { method: 'POST', path: '/api/collage', desc: 'Compose 1-4 screenshots into Xiaohongshu 3:4, horizontal or 2x2 showcase PNG', body: '{ images: ["path_or_dataUrl"], layout?: "xhs_3_4"|"horizontal"|"grid_2x2", bgTheme?: "mint"|"warm"|"lavender"|"dark", title?, savePath? }' }
     ]
   };
 }
@@ -295,6 +327,98 @@ async function captureScreenshotInternal(body = {}) {
   }
 }
 
+
+const MAX_PUBLIC_ROUTES = new Set(['/api/health', '/api/docs', '/api/license', '/api/license/activate']);
+async function checkMaxApiAccess(pathname) {
+  if (MAX_PUBLIC_ROUTES.has(pathname)) return { ok: true };
+  const lic = await sendToRenderer('getLicense', {});
+  if (lic && lic.tier === 'max') return { ok: true, license: lic };
+  return {
+    ok: false,
+    error: '本地自动化 HTTP API 仅限「微聊工坊 工作室 Max 版」使用，请先在软件右上角或调用 POST /api/license/activate 激活 CSMAX 卡密',
+    currentTier: (lic && lic.tier) || 'free',
+    requiredTier: 'max'
+  };
+}
+
+
+let watchState = { active: false, inboxDir: null, outDir: null, timer: null, busy: false, processedCount: 0, lastFile: null, lastError: null };
+
+async function runSceneStepsInternal(steps, options = {}) {
+  const results = [];
+  const screenshots = [];
+  for (let i = 0; i < steps.length; i++) {
+    const st = normalizeImageFields(steps[i] || {});
+    const act = String(st.action || '').toLowerCase();
+    let r = { ok: false, error: 'Unknown step action: ' + act };
+    if (act === 'appearance') r = await sendToRenderer('updateAppearance', st);
+    else if (act === 'profile_me') r = await sendToRenderer('updateMyProfile', st);
+    else if (act === 'profile_chat') r = await sendToRenderer('updateChatProfile', st);
+    else if (act === 'create_chat') r = await sendToRenderer('createChat', st);
+    else if (act === 'select_chat') r = await sendToRenderer('selectChat', st);
+    else if (act === 'clear_chat') r = await sendToRenderer('clearMessages', st);
+    else if (act === 'message') r = await sendToRenderer('addMessage', st);
+    else if (act === 'messages_batch') r = await sendToRenderer('addMessagesBatch', st);
+    else if (act === 'scroll') r = await sendToRenderer('scrollView', st);
+    else if (act === 'moments_publish') r = await sendToRenderer('postMoment', st);
+    else if (act === 'moments_open') r = await sendToRenderer('openMoments', st);
+    else if (act === 'open_detail') r = await sendToRenderer('openDetail', st);
+    else if (act === 'auto_time') r = await sendToRenderer('autoTimestamps', st);
+    else if (act === 'parse_text') r = await sendToRenderer('parseFreeText', st);
+    else if (act === 'replace_persona') r = await sendToRenderer('replacePersona', st);
+    else if (act === 'wait') {
+      await new Promise(resWait => setTimeout(resWait, Math.max(0, Math.min(10000, Number(st.ms) || 150))));
+      r = { ok: true, waitedMs: Number(st.ms) || 150 };
+    } else if (act === 'screenshot') {
+      if (!st.savePath && options.defaultOutDir) {
+        st.savePath = path.join(options.defaultOutDir, `${options.filePrefix || 'shot'}_${String(i + 1).padStart(2, '0')}.png`);
+      }
+      r = await captureScreenshotInternal(st);
+      screenshots.push({ step: i, savedPath: r.savedPath, width: r.width, height: r.height, fullScroll: r.fullScroll });
+      if (options.omitBase64 !== false && r.savedPath) {
+        r = { ok: r.ok, width: r.width, height: r.height, fullScroll: r.fullScroll, bytes: r.bytes, savedPath: r.savedPath };
+      }
+    }
+    results.push({ step: i, action: act, result: r });
+    if (r && r.ok === false && options.stopOnError !== false) break;
+  }
+  return { ok: true, completedSteps: results.length, totalSteps: steps.length, screenshots, results };
+}
+
+async function pollWatchInboxOnce() {
+  if (!watchState.active || watchState.busy || !watchState.inboxDir) return;
+  watchState.busy = true;
+  try {
+    const files = fs.readdirSync(watchState.inboxDir).filter(fn => fn.toLowerCase().endsWith('.json')).sort();
+    for (const fn of files) {
+      const full = path.join(watchState.inboxDir, fn);
+      if (!fs.existsSync(full) || !fs.statSync(full).isFile()) continue;
+      const base = path.basename(fn, path.extname(fn));
+      try {
+        const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+        const steps = Array.isArray(parsed.steps)
+          ? parsed.steps
+          : (Array.isArray(parsed) ? [{ action: 'clear_chat' }, { action: 'messages_batch', messages: parsed }, { action: 'screenshot', fullScroll: true }] : []);
+        if (steps.length) {
+          await runSceneStepsInternal(steps, { defaultOutDir: watchState.outDir, filePrefix: base, omitBase64: true });
+        }
+        const doneDir = path.join(watchState.inboxDir, 'done');
+        fs.mkdirSync(doneDir, { recursive: true });
+        fs.renameSync(full, path.join(doneDir, `${base}_${Date.now()}.json`));
+        watchState.processedCount++;
+        watchState.lastFile = fn;
+        watchState.lastError = null;
+      } catch (e) {
+        watchState.lastError = `${fn}: ${e && e.message ? e.message : String(e)}`;
+      }
+    }
+  } catch (e) {
+    watchState.lastError = String(e && e.message ? e.message : e);
+  } finally {
+    watchState.busy = false;
+  }
+}
+
 function startApiServer() {
   apiServer = http.createServer(async (req, res) => {
     if (req.method === 'OPTIONS') {
@@ -310,6 +434,18 @@ function startApiServer() {
     const pathname = urlObj.pathname;
 
     try {
+      if (req.method === 'GET' && pathname === '/api/license') {
+        return sendJson(res, 200, await sendToRenderer('getLicense', {}));
+      }
+      if (req.method === 'POST' && pathname === '/api/license/activate') {
+        const body = await readJsonBody(req);
+        const result = await sendToRenderer('activateLicense', body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+      const maxGate = await checkMaxApiAccess(pathname);
+      if (!maxGate.ok) {
+        return sendJson(res, 403, maxGate);
+      }
       if (req.method === 'GET' && pathname === '/api/docs') {
         return sendJson(res, 200, getApiDocs());
       }
@@ -479,6 +615,7 @@ function startApiServer() {
           else if (act === 'open_detail') r = await sendToRenderer('openDetail', st);
           else if (act === 'auto_time') r = await sendToRenderer('autoTimestamps', st);
           else if (act === 'parse_text') r = await sendToRenderer('parseFreeText', st);
+          else if (act === 'replace_persona') r = await sendToRenderer('replacePersona', st);
           else if (act === 'wait') {
             await new Promise(resWait => setTimeout(resWait, Math.max(0, Math.min(10000, Number(st.ms) || 150))));
             r = { ok: true, waitedMs: Number(st.ms) || 150 };
@@ -578,6 +715,89 @@ function startApiServer() {
         });
       }
 
+      if (req.method === 'POST' && pathname === '/api/persona/replace') {
+        const body = normalizeImageFields(await readJsonBody(req));
+        const result = await sendToRenderer('replacePersona', body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+      if (req.method === 'POST' && pathname === '/api/templates/apply') {
+        const body = await readJsonBody(req);
+        const result = await sendToRenderer('applyCreatorTemplate', body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+      if (req.method === 'POST' && pathname === '/api/scene/export-script') {
+        const body = await readJsonBody(req);
+        const result = await sendToRenderer('exportDialogueScript', body);
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+      if (req.method === 'POST' && pathname === '/api/screenshot/paginate') {
+        const body = await readJsonBody(req);
+        const plan = await sendToRenderer('getPaginatePlan', {});
+        if (!plan || !plan.ok) return sendJson(res, 400, plan || { ok: false, error: 'Failed to compute pagination' });
+        const outDir = body && body.outDir ? path.resolve(String(body.outDir)) : null;
+        const prefix = (body && body.prefix) ? String(body.prefix) : 'page';
+        if (outDir) fs.mkdirSync(outDir, { recursive: true });
+        const pages = [];
+        for (let i = 0; i < plan.offsets.length; i++) {
+          await sendToRenderer('scrollView', { offset: plan.offsets[i] });
+          await new Promise(r => setTimeout(r, 70));
+          const savePath = outDir ? path.join(outDir, `${prefix}_${String(i + 1).padStart(2, '0')}.png`) : undefined;
+          const cap = await captureScreenshotInternal({ savePath, cssSize: !!(body && body.cssSize) });
+          pages.push({ page: i + 1, scrollTop: plan.offsets[i], width: cap.width, height: cap.height, savedPath: cap.savedPath, base64: (body && body.omitBase64 && cap.savedPath) ? undefined : cap.base64 });
+        }
+        return sendJson(res, 200, { ok: true, pageCount: pages.length, pages });
+      }
+      if (req.method === 'POST' && pathname === '/api/scene/export-srt') {
+        const body = await readJsonBody(req);
+        const result = await sendToRenderer('exportSrt', body);
+        if (!result || !result.ok) return sendJson(res, 400, result || { ok: false, error: 'SRT export failed' });
+        let savedPath = null;
+        if (body && body.savePath) {
+          const absPath = path.resolve(String(body.savePath));
+          fs.mkdirSync(path.dirname(absPath), { recursive: true });
+          fs.writeFileSync(absPath, result.content, 'utf8');
+          savedPath = absPath;
+        }
+        return sendJson(res, 200, { ...result, savedPath });
+      }
+      if (req.method === 'POST' && pathname === '/api/watch/start') {
+        const body = await readJsonBody(req);
+        if (!body || !body.inboxDir) return sendJson(res, 400, { ok: false, error: 'inboxDir is required' });
+        const inboxDir = path.resolve(String(body.inboxDir));
+        const outDir = path.resolve(String(body.outDir || path.join(inboxDir, 'output')));
+        fs.mkdirSync(inboxDir, { recursive: true });
+        fs.mkdirSync(outDir, { recursive: true });
+        if (watchState.timer) clearInterval(watchState.timer);
+        watchState = { active: true, inboxDir, outDir, timer: setInterval(pollWatchInboxOnce, 1500), busy: false, processedCount: 0, lastFile: null, lastError: null };
+        pollWatchInboxOnce();
+        return sendJson(res, 200, { ok: true, active: true, inboxDir, outDir });
+      }
+      if (req.method === 'POST' && pathname === '/api/watch/stop') {
+        if (watchState.timer) clearInterval(watchState.timer);
+        watchState.active = false; watchState.timer = null;
+        return sendJson(res, 200, { ok: true, active: false, processedCount: watchState.processedCount });
+      }
+      if (req.method === 'GET' && pathname === '/api/watch/status') {
+        return sendJson(res, 200, { ok: true, active: watchState.active, inboxDir: watchState.inboxDir, outDir: watchState.outDir, processedCount: watchState.processedCount, lastFile: watchState.lastFile, lastError: watchState.lastError });
+      }
+      if (req.method === 'POST' && pathname === '/api/collage') {
+        const body = normalizeImageFields(await readJsonBody(req));
+        const result = await sendToRenderer('createCollage', body, 30000);
+        if (!result || !result.ok) return sendJson(res, 400, result || { ok: false, error: 'Collage failed' });
+        let savedPath = null;
+        if (body && body.savePath && result.base64) {
+          const absPath = path.resolve(String(body.savePath));
+          fs.mkdirSync(path.dirname(absPath), { recursive: true });
+          const rawB64 = result.base64.split(',')[1];
+          fs.writeFileSync(absPath, Buffer.from(rawB64, 'base64'));
+          savedPath = absPath;
+        }
+        return sendJson(res, 200, {
+          ok: true, layout: result.layout, width: result.width, height: result.height, count: result.count,
+          savedPath, base64: (body && body.omitBase64 && savedPath) ? undefined : result.base64
+        });
+      }
+
       sendJson(res, 404, { ok: false, error: `Unknown endpoint: ${req.method} ${pathname}`, docs: `http://${API_HOST}:${API_PORT}/api/docs` });
     } catch (err) {
       sendJson(res, 500, { ok: false, error: String(err && err.message ? err.message : err) });
@@ -589,6 +809,359 @@ function startApiServer() {
   });
 }
 
+
+// =========================================================================
+// 局域网文件传输助手（类似微信文件传输助手，免费版可用，零依赖流式直传）
+// =========================================================================
+const LAN_PORT = Number(process.env.WX_LAN_PORT || 17891);
+let lanServer = null;
+let lanItems = []; // { id, kind:'text'|'file', from:'pc'|'mobile', text, fileName, fileSize, mimeType, isImage, filePath, createdAt }
+let lanSaveDir = null;
+
+function ensureLanSaveDir() {
+  if (!lanSaveDir) {
+    const base = app.getPath ? app.getPath('downloads') : os.homedir();
+    lanSaveDir = path.join(base, 'ChatStudio_LAN_Transfer');
+  }
+  fs.mkdirSync(lanSaveDir, { recursive: true });
+  return lanSaveDir;
+}
+
+function getLanIpv4Urls(port) {
+  const nets = os.networkInterfaces();
+  const list = [];
+  for (const name of Object.keys(nets)) {
+    for (const ni of nets[name] || []) {
+      if (ni.family === 'IPv4' && !ni.internal) {
+        list.push(ni.address);
+      }
+    }
+  }
+  list.sort((a, b) => {
+    const score = (ip) => ip.startsWith('192.168.') ? 0 : (ip.startsWith('10.') ? 1 : (ip.startsWith('172.') ? 2 : 3));
+    return score(a) - score(b);
+  });
+  return list.map((ip) => `http://${ip}:${port}`);
+}
+
+function guessSimpleMime(filename) {
+  const ext = path.extname(filename || '').toLowerCase();
+  const map = {
+    '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp',
+    '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.mp3': 'audio/mpeg', '.wav': 'audio/wav',
+    '.pdf': 'application/pdf', '.zip': 'application/zip', '.apk': 'application/vnd.android.package-archive',
+    '.exe': 'application/octet-stream', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json; charset=utf-8',
+    '.doc': 'application/msword', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    '.xls': 'application/vnd.ms-excel', '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  };
+  return map[ext] || 'application/octet-stream';
+}
+
+function sanitizeLanFileName(rawName) {
+  const base = path.basename(String(rawName || 'file.bin')).replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').trim();
+  return base || `file_${Date.now()}.bin`;
+}
+
+function serializeLanItems() {
+  return lanItems.map((it) => ({
+    id: it.id,
+    kind: it.kind,
+    from: it.from,
+    text: it.text || '',
+    fileName: it.fileName || '',
+    fileSize: it.fileSize || 0,
+    mimeType: it.mimeType || '',
+    isImage: !!it.isImage,
+    createdAt: it.createdAt,
+    downloadPath: it.kind === 'file' ? `/lan/file/${encodeURIComponent(it.id)}` : ''
+  }));
+}
+
+function getLanMobileWebHtml() {
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>微聊工坊 · 局域网文件传输助手</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#ededed;color:#111;display:flex;flex-direction:column}
+header{background:#ededed;border-bottom:1px solid #dcdcdc;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+header h1{font-size:16px;margin:0;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#07c160;display:inline-block}
+.sub{font-size:12px;color:#666}
+#feed{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:flex-start;gap:8px}
+.row.me{flex-direction:row-reverse}
+.av{width:36px;height:36px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;background:#07c160}
+.row.pc .av{background:#2b6cb0}
+.bubble{max-width:78%;background:#fff;border-radius:7px;padding:9px 11px;word-break:break-word;box-shadow:0 1px 1px rgba(0,0,0,.04)}
+.row.me .bubble{background:#95ec69}
+.meta{font-size:11px;color:#777;margin-top:5px;display:flex;align-items:center;gap:10px}
+.meta a,.meta button{font:inherit;font-size:12px;color:#576b95;background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
+.thumb{max-width:190px;max-height:190px;border-radius:6px;display:block;margin-bottom:6px;background:#f4f4f4}
+.fcard{display:flex;align-items:center;gap:10px;min-width:190px}
+.fico{width:38px;height:42px;border-radius:5px;background:#153f38;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.fname{font-size:13.5px;font-weight:600;line-height:1.3;word-break:break-all}
+.fsize{font-size:11.5px;color:#777;margin-top:2px}
+footer{background:#f7f7f7;border-top:1px solid #dcdcdc;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;flex-shrink:0}
+input[type=text]{flex:1;padding:9px 11px;border:1px solid #ddd;border-radius:7px;background:#fff;font:inherit;outline:none}
+button.btn{border:0;border-radius:7px;padding:9px 13px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.btn-file{background:#fff;border:1px solid #ccc;color:#222}
+.btn-send{background:#07c160;color:#fff}
+#prog{display:none;padding:6px 12px;background:#e6f7ee;color:#115e38;font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="dot"></span>文件传输助手（局域网）</h1>
+  <span class="sub" id="st">已连接电脑</span>
+</header>
+<div id="prog"></div>
+<div id="feed"></div>
+<footer>
+  <input id="filePick" type="file" multiple hidden>
+  <button class="btn btn-file" id="btnPick" type="button">📎 传文件</button>
+  <input id="txt" type="text" placeholder="发文字给电脑...">
+  <button class="btn btn-send" id="btnSend" type="button">发送</button>
+</footer>
+<script>
+const $=id=>document.getElementById(id);
+const fmtSize=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(2)+' MB';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+let lastSig='';
+async function refresh(){
+  try{
+    const r=await fetch('/lan/list').then(x=>x.json());
+    if(!r.ok)return;
+    const sig=JSON.stringify(r.items.map(i=>i.id));
+    if(sig===lastSig)return;
+    lastSig=sig;
+    const feed=$('feed');
+    if(!r.items.length){
+      feed.innerHTML='<div style="text-align:center;color:#888;margin-top:36px;font-size:13.5px;">暂无传输记录<br>点击下方「📎 传文件」或发文字即可与电脑秒传</div>';
+      return;
+    }
+    feed.innerHTML=r.items.map(it=>{
+      const isMe=it.from==='mobile';
+      let content='';
+      if(it.kind==='text'){
+        content='<div>'+esc(it.text)+'</div><div class="meta"><span>'+(isMe?'手机':'电脑')+' · '+it.createdAt+'</span><button type="button" data-copy="'+esc(it.text)+'">复制</button></div>';
+      }else{
+        const ext=(it.fileName.split('.').pop()||'FILE').slice(0,4).toUpperCase();
+        content=(it.isImage?'<img class="thumb" src="'+it.downloadPath+'?inline=1" alt="">':'')
+          +'<div class="fcard"><div class="fico">'+esc(ext)+'</div><div><div class="fname">'+esc(it.fileName)+'</div><div class="fsize">'+fmtSize(it.fileSize)+'</div></div></div>'
+          +'<div class="meta"><span>'+(isMe?'手机':'电脑')+' · '+it.createdAt+'</span><a href="'+it.downloadPath+'" download="'+esc(it.fileName)+'">⬇ 下载文件</a></div>';
+      }
+      return '<div class="row '+(isMe?'me':'pc')+'"><div class="av">'+(isMe?'手机':'电脑')+'</div><div class="bubble">'+content+'</div></div>';
+    }).join('');
+    feed.scrollTop=feed.scrollHeight;
+  }catch(e){$('st').textContent='连接中断';}
+}
+$('feed').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-copy]');if(!b)return;
+  const t=b.dataset.copy;
+  if(navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>{});
+  b.textContent='已复制';setTimeout(()=>b.textContent='复制',1200);
+});
+$('btnSend').onclick=async()=>{
+  const text=$('txt').value.trim();if(!text)return;
+  $('txt').value='';
+  await fetch('/lan/text',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,from:'mobile'})});
+  lastSig='';refresh();
+};
+$('txt').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnSend').click();});
+$('btnPick').onclick=()=>$('filePick').click();
+$('filePick').onchange=async e=>{
+  const files=[...e.target.files];if(!files.length)return;
+  const p=$('prog');p.style.display='block';
+  for(let i=0;i<files.length;i++){
+    const f=files[i];
+    p.textContent='正在上传 ('+(i+1)+'/'+files.length+'): '+f.name+' ('+fmtSize(f.size)+')...';
+    await fetch('/lan/upload',{method:'POST',headers:{'X-File-Name':encodeURIComponent(f.name),'X-From':'mobile','Content-Type':f.type||'application/octet-stream'},body:f});
+  }
+  p.style.display='none';e.target.value='';lastSig='';refresh();
+};
+refresh();setInterval(refresh,1600);
+</script>
+</body>
+</html>`;
+}
+
+function nowTimeStr() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+}
+
+function startLanServer() {
+  if (lanServer) {
+    return { ok: true, active: true, port: LAN_PORT, urls: getLanIpv4Urls(LAN_PORT), saveDir: ensureLanSaveDir() };
+  }
+  const dir = ensureLanSaveDir();
+  return new Promise((resolve) => {
+    const srv = http.createServer(async (req, res) => {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-File-Name, X-From');
+      if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+
+      const u = new URL(req.url, `http://127.0.0.1:${LAN_PORT}`);
+      const p = u.pathname;
+      try {
+        if (req.method === 'GET' && p === '/') {
+          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+          return res.end(getLanMobileWebHtml());
+        }
+        if (req.method === 'GET' && p === '/lan/info') {
+          return sendJson(res, 200, { ok: true, hostName: os.hostname(), port: LAN_PORT, urls: getLanIpv4Urls(LAN_PORT), saveDir: dir, count: lanItems.length });
+        }
+        if (req.method === 'GET' && p === '/lan/list') {
+          return sendJson(res, 200, { ok: true, items: serializeLanItems() });
+        }
+        if (req.method === 'POST' && p === '/lan/text') {
+          const body = await readJsonBody(req);
+          const text = String((body && body.text) || '').trim();
+          if (!text) return sendJson(res, 400, { ok: false, error: 'text is required' });
+          const item = { id: `lan_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, kind: 'text', from: body.from === 'pc' ? 'pc' : 'mobile', text, createdAt: nowTimeStr() };
+          lanItems.push(item);
+          return sendJson(res, 200, { ok: true, item: serializeLanItems().slice(-1)[0] });
+        }
+        if (req.method === 'POST' && p === '/lan/upload') {
+          let rawName = 'file.bin';
+          try { rawName = decodeURIComponent(req.headers['x-file-name'] || 'file.bin'); } catch {}
+          const safeName = sanitizeLanFileName(rawName);
+          const from = req.headers['x-from'] === 'pc' ? 'pc' : 'mobile';
+          const id = `lan_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+          const outPath = path.join(ensureLanSaveDir(), `${Date.now()}_${safeName}`);
+          const ws = fs.createWriteStream(outPath);
+          let totalBytes = 0;
+          const MAX_BYTES = 300 * 1024 * 1024;
+          let aborted = false;
+          req.on('data', (chunk) => {
+            totalBytes += chunk.length;
+            if (totalBytes > MAX_BYTES && !aborted) {
+              aborted = true;
+              ws.destroy();
+              try { fs.unlinkSync(outPath); } catch {}
+              sendJson(res, 413, { ok: false, error: '单文件超过 300MB 上限' });
+              req.destroy();
+              return;
+            }
+            if (!aborted) ws.write(chunk);
+          });
+          req.on('end', () => {
+            if (aborted) return;
+            ws.end(() => {
+              const mimeType = String(req.headers['content-type'] || '') || guessSimpleMime(safeName);
+              const isImage = /^image\//i.test(mimeType) || /\.(png|jpe?g|gif|webp)$/i.test(safeName);
+              lanItems.push({ id, kind: 'file', from, fileName: safeName, fileSize: totalBytes, mimeType, isImage, filePath: outPath, createdAt: nowTimeStr() });
+              sendJson(res, 200, { ok: true, item: serializeLanItems().slice(-1)[0] });
+            });
+          });
+          req.on('error', () => { ws.destroy(); });
+          return;
+        }
+        if (req.method === 'GET' && p.startsWith('/lan/file/')) {
+          const id = decodeURIComponent(p.slice('/lan/file/'.length));
+          const it = lanItems.find((x) => x.id === id && x.kind === 'file');
+          if (!it || !fs.existsSync(it.filePath)) return sendJson(res, 404, { ok: false, error: 'File not found' });
+          const inline = u.searchParams.get('inline') === '1';
+          const stat = fs.statSync(it.filePath);
+          res.writeHead(200, {
+            'Content-Type': it.mimeType || guessSimpleMime(it.fileName),
+            'Content-Length': stat.size,
+            'Content-Disposition': `${inline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(it.fileName)}`
+          });
+          fs.createReadStream(it.filePath).pipe(res);
+          return;
+        }
+        if (req.method === 'DELETE' && p.startsWith('/lan/item/')) {
+          const id = decodeURIComponent(p.slice('/lan/item/'.length));
+          const idx = lanItems.findIndex((x) => x.id === id);
+          if (idx === -1) return sendJson(res, 404, { ok: false, error: 'Item not found' });
+          lanItems.splice(idx, 1);
+          return sendJson(res, 200, { ok: true });
+        }
+        sendJson(res, 404, { ok: false, error: 'Not found' });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, error: String(err && err.message ? err.message : err) });
+      }
+    });
+    srv.on('error', (err) => {
+      resolve({ ok: false, active: false, error: String(err && err.message ? err.message : err) });
+    });
+    srv.listen(LAN_PORT, '0.0.0.0', () => {
+      lanServer = srv;
+      console.log(`[ChatStudio LAN Transfer] Listening on 0.0.0.0:${LAN_PORT}`);
+      resolve({ ok: true, active: true, port: LAN_PORT, urls: getLanIpv4Urls(LAN_PORT), saveDir: dir });
+    });
+  });
+}
+
+function stopLanServer() {
+  if (lanServer) {
+    try { lanServer.close(); } catch {}
+    lanServer = null;
+  }
+  return { ok: true, active: false };
+}
+
+ipcMain.handle('lan:start', async () => await startLanServer());
+ipcMain.handle('lan:stop', async () => stopLanServer());
+ipcMain.handle('lan:status', async () => ({
+  ok: true,
+  active: !!lanServer,
+  port: LAN_PORT,
+  urls: getLanIpv4Urls(LAN_PORT),
+  saveDir: ensureLanSaveDir(),
+  count: lanItems.length
+}));
+ipcMain.handle('lan:list', async () => ({ ok: true, items: serializeLanItems() }));
+ipcMain.handle('lan:sendText', async (_e, { text }) => {
+  const t = String(text || '').trim();
+  if (!t) return { ok: false, error: '内容不能为空' };
+  lanItems.push({ id: `lan_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, kind: 'text', from: 'pc', text: t, createdAt: nowTimeStr() });
+  return { ok: true, items: serializeLanItems() };
+});
+ipcMain.handle('lan:pickAndSendFiles', async () => {
+  const res = await dialog.showOpenDialog(mainWindow, {
+    title: '选择要发送到手机的文件',
+    properties: ['openFile', 'multiSelections']
+  });
+  if (res.canceled || !res.filePaths || !res.filePaths.length) return { ok: true, added: 0, items: serializeLanItems() };
+  let added = 0;
+  for (const fp of res.filePaths) {
+    if (!fs.existsSync(fp)) continue;
+    const stat = fs.statSync(fp);
+    const fileName = path.basename(fp);
+    const mimeType = guessSimpleMime(fileName);
+    const isImage = /^image\//i.test(mimeType) || /\.(png|jpe?g|gif|webp)$/i.test(fileName);
+    lanItems.push({
+      id: `lan_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      kind: 'file',
+      from: 'pc',
+      fileName,
+      fileSize: stat.size,
+      mimeType,
+      isImage,
+      filePath: fp,
+      createdAt: nowTimeStr()
+    });
+    added++;
+  }
+  return { ok: true, added, items: serializeLanItems() };
+});
+ipcMain.handle('lan:deleteItem', async (_e, { id }) => {
+  const idx = lanItems.findIndex((x) => x.id === id);
+  if (idx !== -1) lanItems.splice(idx, 1);
+  return { ok: true, items: serializeLanItems() };
+});
+ipcMain.handle('lan:openFolder', async () => {
+  const dir = ensureLanSaveDir();
+  await shell.openPath(dir);
+  return { ok: true, saveDir: dir };
+});
+
 app.whenReady().then(() => {
   createWindow();
   startApiServer();
@@ -596,5 +1169,6 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => {
   if (apiServer) apiServer.close();
+  if (lanServer) lanServer.close();
   if (process.platform !== 'darwin') app.quit();
 });

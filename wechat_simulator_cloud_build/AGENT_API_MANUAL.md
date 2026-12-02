@@ -43,6 +43,8 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
   
   
   
+  
+  
   ```
 
   * For a single chat, set `"isGroup": false` and optionally `"avatar"` and `"patSuffix"`.
@@ -77,6 +79,8 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
      
      
      
+     
+     
      ```
 
      Optional quote: `"quote": { "sender": "林小夏", "text": "下班一起走吗" }`
@@ -85,6 +89,8 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
 
      ```
      { "type": "time", "content": "21:30" }
+     
+     
      
      
      
@@ -99,6 +105,8 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
      
      
      
+     
+     
      ```
 
   4. **Voice Message**:
@@ -109,12 +117,16 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
      
      
      
+     
+     
      ```
 
   5. **Red Packet (微信红包)**:
 
      ```
      { "type": "redpacket", "sender": "me", "greeting": "恭喜发财，大吉大利", "claimed": false }
+     
+     
      
      
      
@@ -136,6 +148,8 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
      
      
      
+     
+     
      ```
 
      (`statusText` can be `"已被接收"` or `"已收款"`; set `"received": false` for pending bright-orange state.)
@@ -148,12 +162,16 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
      
      
      
+     
+     
      ```
 
   8. **Image**:
 
      ```
      { "type": "image", "sender": "me", "src": "C:\Pictures\photo.jpg" }
+     
+     
      
      
      
@@ -168,6 +186,8 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
        
        
        
+       
+       
        ```
 
      * **By keyword / mood search (`stickerQuery` + optional `variant`: `0`, `1`, `2`...)**:
@@ -177,12 +197,16 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
        
        
        
+       
+       
        ```
 
      * **By custom local image path or base64**:
 
        ```
        { "type": "sticker", "sender": "me", "src": "C:\Pictures\my_meme.png" }
+       
+       
        
        
        
@@ -204,6 +228,8 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
   
   
   
+  
+  
   ```
 
 * **Edit Existing Message**: `PATCH /api/messages/:id`
@@ -218,6 +244,8 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
 
   ```
   { "name": "陈屿", "wxid": "chenyu_0819", "avatar": "C:\\me.jpg", "patSuffix": "的小脑袋", "walletBalance": "2,580.00" }
+  
+  
   
   
   
@@ -254,6 +282,8 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
   
   
   
+  
+  
   ```
 
 ### 2.5 Clean Mobile-Sized Screenshot (Zero Non-WeChat UI)
@@ -266,6 +296,8 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
 
   ```
   { "savePath": "C:\\Users\\Alice\\Desktop\\wechat_shot.png" }
+  
+  
   
   
   
@@ -303,6 +335,8 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
   }
   
   
+  
+  
   ```
 
   * `author`: Exact name of `"me"` or any friend (e.g. `"王老师(导)"`, `"陈师兄"`, `"小师妹"`). Avatar is auto-matched from contacts unless `avatar` is explicitly provided.
@@ -330,6 +364,8 @@ This document is a **machine- and human-readable reference** for AI Agents (Work
     "replyTo": "陈师兄",
     "text": "今晚聚餐庆祝[庆祝]"
   }
+  
+  
   
   
   ```
@@ -398,6 +434,8 @@ mshot = requests.post(f"{BASE}/api/screenshot", json={
     "savePath": r"C:\Users\Public\wang_moments.png"
 }).json()
 print("Saved Moments screenshot:", mshot["savedPath"])
+
+
 
 
 
@@ -603,28 +641,94 @@ Every single entry below has been **visually verified 1-to-1 against the exact b
 
 * 自动逐条播放当前对话、叠加「对方正在输入…」停顿与微信提示音，导出 2× 清晰度竖屏 `.webm` 视频。
 
----
-
 ## 10. v3.0 新增原生场景、后期打码与动图导出接口
 
-- **视频号与音乐卡片 (`POST /api/messages`)**：
-  - `type: "channels"`：`{ sender, title, author, authorAvatar?, thumb?, pauseMs? }`
-  - `type: "music"`：`{ sender, title, artist, sourceName?: "QQ音乐", thumb?, pauseMs? }`
-  - 任意消息均支持 `pauseMs`（如 `2500`）控制录屏与 GIF 导出时的单条停留时长。
-- **锁屏推送 / 通话中 / 记录搜索 / 群公告 (`POST /api/detail/open`)**：
-  - `type: "lockscreen"`：`{ time?: "22:48", date?: "11月29日 星期日", wallpaper?, notifications: [{ title, text, time }] }`
-  - `type: "callScreen"`：`{ name?, avatar?, callType?: "voice"|"video", status?: "connected"|"ringing"|"calling", duration?: "08:26" }`
-  - `type: "chatSearch"`：`{ chatId?, query: "关键词" }`
-  - `type: "groupNotice"`：`{ chatId?, author?, time?, text, show?: true }`
-- **隐私打码、机型外观与顶部悬浮推送 (`PATCH /api/appearance`)**：
-  - `privacyMask: { avatars: true, names: true, numbers: true }`
-  - `deviceStyle: "island" | "punchhole" | "classic" | "none"`
-  - `topBanner: { show: true, title: "王老师(导)", text: "收到新消息", time: "现在" }`（传 `null` 关闭）
-- **时间戳自动递增 & 自由文本解析 & 撤销重做**：
-  - `POST /api/messages/auto-time`：`{ startTime?: "20:00", everyN?: 3, stepMinutes?: 2, replaceExisting?: true }`
-  - `POST /api/text/parse`：`{ text: "张三 20:15\n今晚开会\n我: 收到", clearFirst?: false }`
-  - `POST /api/history/undo` / `POST /api/history/redo`（界面端支持 `Ctrl+Z` / `Ctrl+Y` 与消息拖拽排序）
-- **多场景快捷槽位（1–4）**：
-  - `GET /api/slots`、`POST /api/slots/save` (`{ slot: 1, label }`)、`POST /api/slots/load` (`{ slot: 1 }`)
-- **动态 GIF 导出 (`POST /api/video/gif`)**：
-  - `{ chatId?, startIdx?: 0, endIdx?, intervalMs?: 900, savePath?: "C:\\out\\clip.gif", omitBase64?: true }`
+* **视频号与音乐卡片 (`POST /api/messages`)**：
+
+  * `type: "channels"`：`{ sender, title, author, authorAvatar?, thumb?, pauseMs? }`
+
+  * `type: "music"`：`{ sender, title, artist, sourceName?: "QQ音乐", thumb?, pauseMs? }`
+
+  * 任意消息均支持 `pauseMs`（如 `2500`）控制录屏与 GIF 导出时的单条停留时长。
+
+* **锁屏推送 / 通话中 / 记录搜索 / 群公告 (`POST /api/detail/open`)**：
+
+  * `type: "lockscreen"`：`{ time?: "22:48", date?: "11月29日 星期日", wallpaper?, notifications: [{ title, text, time }] }`
+
+  * `type: "callScreen"`：`{ name?, avatar?, callType?: "voice"|"video", status?: "connected"|"ringing"|"calling", duration?: "08:26" }`
+
+  * `type: "chatSearch"`：`{ chatId?, query: "关键词" }`
+
+  * `type: "groupNotice"`：`{ chatId?, author?, time?, text, show?: true }`
+
+* **隐私打码、机型外观与顶部悬浮推送 (`PATCH /api/appearance`)**：
+
+  * `privacyMask: { avatars: true, names: true, numbers: true }`
+
+  * `deviceStyle: "island" | "punchhole" | "classic" | "none"`
+
+  * `topBanner: { show: true, title: "王老师(导)", text: "收到新消息", time: "现在" }`（传 `null` 关闭）
+
+* **时间戳自动递增 & 自由文本解析 & 撤销重做**：
+
+  * `POST /api/messages/auto-time`：`{ startTime?: "20:00", everyN?: 3, stepMinutes?: 2, replaceExisting?: true }`
+
+  * `POST /api/text/parse`：`{ text: "张三 20:15\n今晚开会\n我: 收到", clearFirst?: false }`
+
+  * `POST /api/history/undo` / `POST /api/history/redo`（界面端支持 `Ctrl+Z` / `Ctrl+Y` 与消息拖拽排序）
+
+* **多场景快捷槽位（1–4）**：
+
+  * `GET /api/slots`、`POST /api/slots/save` (`{ slot: 1, label }`)、`POST /api/slots/load` (`{ slot: 1 }`)
+
+* **动态 GIF 导出 (`POST /api/video/gif`)**：
+
+  * `{ chatId?, startIdx?: 0, endIdx?, intervalMs?: 900, savePath?: "C:\\out\\clip.gif", omitBase64?: true }`
+
+## 11. v4.0 新增服务通知、好友验证、收款码、拼版与换人设接口
+
+* **被删好友验证灰条 (`POST /api/messages`)**：
+
+  * `type: "friendVerify"`：`{ targetName?: "陈师兄", content?: "自定义验证提示（默认自动生成并附蓝色发送朋友验证）" }`
+
+* **微信支付服务通知 / 新的朋友 / 收款码与二维码名片 (`POST /api/detail/open`)**：
+
+  * `type: "payNotice"`：`{ time?: "21:18", title?: "收款到账通知", subtitle?: "收款金额", amount?: "¥5,200.00", payer?, remark?, summary?, notices?: [...] }`
+
+  * `type: "newFriends"`：`{ requests: [{ name, avatar?, msg, status: "pending"|"added" }] }`
+
+  * `type: "qrCard"`：`{ mode: "pay"|"profile"|"group", name?, avatar?, amount?: "520.00", region?, hint? }`
+
+* **壁纸模糊与压暗调节 (`PATCH /api/profile/chat`)**：
+
+  * 支持 `wallpaperBlur` (`0..12`) 与 `wallpaperDim` (`0..65`)，仅作用于背景层，气泡文字保持锐利。
+
+* **一键全局换人设 (`POST /api/persona/replace`)**：
+
+  * `{ fromName: "陈师兄", toName: "李总监", toAvatar?: "本地路径" }` 或批量 `{ mappings: [...] }`，同步替换聊天标题、群成员、引用、`@提及` 与朋友圈。
+
+* **多图一键拼版成片 (`POST /api/collage`)**：
+
+  * `{ images: ["C:\\out\\1.png", "C:\\out\\2.png"], layout: "xhs_3_4"|"horizontal"|"grid_2x2", bgTheme: "mint"|"warm"|"lavender"|"dark", title: "真实聊天记录", savePath: "C:\\out\\cover.png" }`
+
+## 12. 工作室 Max 版权限与新增创作接口
+
+* **API 鉴权**：除 `/api/health`、`/api/docs`、`/api/license`、`/api/license/activate` 外，所有本地自动化 HTTP 接口均需激活 **Max 版**（`CSMAX-...`），否则返回 HTTP `403`。
+
+* **激活接口 (`POST /api/license/activate`)**：`{ key: "CSMAX-..." }`。
+
+* **一键套用爆款剧情模板 (`POST /api/templates/apply`)**：`{ template: "work"|"campus"|"love"|"antifraud", chatId? }`。
+
+* **对话反导配音台本 / 标准剧本 (`POST /api/scene/export-script`)**：`{ chatId?, format: "txt"|"json" }`。
+
+## 13. v5.0 Max 自动化生产工厂接口
+
+* **按气泡边界智能分页切片 (`POST /api/screenshot/paginate`)**：`{ outDir?: "C:\\out", prefix?: "page", cssSize?: false, omitBase64?: true }` — 自动按气泡边界分页，绝不截断消息气泡，连续输出多张 9:16 组图。
+
+* **导出剪映时间轴字幕 (`POST /api/scene/export-srt`)**：`{ chatId?, intervalMs?: 1200, includeSpeaker?: true, savePath?: "C:\\out\\sub.srt" }` — 自动对齐每条消息停顿时长生成标准 `.srt` 字幕。
+
+* **桌面端收件箱文件夹自动监听**：
+
+  * `POST /api/watch/start`：`{ inboxDir: "C:\\inbox", outDir: "C:\\output" }` — 任何外部 AI 往 `inboxDir` 写入 `.json` 剧本文件，软件后台自动静默渲染输出 PNG 到 `outDir`，并将已处理剧本归档至 `inboxDir/done/`。
+
+  * `GET /api/watch/status` / `POST /api/watch/stop` — 查询或停止监听。

@@ -1,6 +1,10 @@
 {
   "appId": "com.custom.wechatsimulator",
-  "appName": "微信模拟器",
+  "appName": "微聊工坊",
   "webDir": "www",
-  "bundledWebRuntime": false
+  "bundledWebRuntime": false,
+  "server": {
+    "cleartext": true,
+    "androidScheme": "http"
+  }
 }
